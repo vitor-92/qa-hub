@@ -27,6 +27,12 @@ setup("create the owner and viewer accounts", async ({ playwright }) => {
 
   const shared = await ownerApi.createWorkspace(`E2E Shared ${uniqueId()}`);
   await ownerApi.addMember(shared.id, viewer.email, "viewer");
+  const sharedProject = await ownerApi.createProject(shared.id, "SHR", "Shared library");
+  const sharedCase = await ownerApi.createCase(shared.id, sharedProject.id, {
+    title: "Viewer can read a case",
+    priority: "high",
+    steps: [{ action: "Open the case", expected_result: "Every field is read-only" }],
+  });
 
   await ownerRequest.storageState({ path: STORAGE_STATE.owner });
 
@@ -44,7 +50,13 @@ setup("create the owner and viewer accounts", async ({ playwright }) => {
   });
   writeFileSync(STORAGE_STATE.viewer, JSON.stringify(viewerState, null, 2));
 
-  const run: RunData = { owner, viewer, sharedWorkspace: { id: shared.id, name: shared.name } };
+  const run: RunData = {
+    owner,
+    viewer,
+    sharedWorkspace: { id: shared.id, name: shared.name },
+    sharedProject: { id: sharedProject.id, key: sharedProject.key },
+    sharedCase: { key: sharedCase.key, title: sharedCase.title },
+  };
   writeFileSync(RUN_FILE, JSON.stringify(run, null, 2));
 
   await Promise.all([ownerRequest.dispose(), viewerRequest.dispose()]);

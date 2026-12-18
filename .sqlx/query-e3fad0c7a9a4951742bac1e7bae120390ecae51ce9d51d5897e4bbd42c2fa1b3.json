@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into test_case_steps (id, case_id, position, action, test_data, expected_result)\n        select u.id, $1, u.position, u.action, u.test_data, u.expected_result\n        from unnest($2::uuid[], $3::int[], $4::text[], $5::text[], $6::text[])\n            as u (id, position, action, test_data, expected_result)\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Int4Array",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e3fad0c7a9a4951742bac1e7bae120390ecae51ce9d51d5897e4bbd42c2fa1b3"
+}

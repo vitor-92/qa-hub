@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select case_id, action, test_data, expected_result\n        from test_case_steps where case_id = any($1) order by case_id, position\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "case_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_case_steps",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "action",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_case_steps",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "test_data",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_case_steps",
+            "name": "test_data"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "expected_result",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_case_steps",
+            "name": "expected_result"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "aee88143dbe3a6d7ff2aef2fb725ffdceca18ee80d9c2ef59ba467da3aa59a24"
+}

@@ -1,8 +1,10 @@
 import { test as base } from "@playwright/test";
 
-import { QaHubApi, type Workspace } from "./api";
+import { QaHubApi, type Project, type Workspace } from "./api";
 import { BASE_URL } from "./env";
 import { AppShell } from "./pages/app-shell";
+import { CaseLibraryPage } from "./pages/case-library-page";
+import { CasePage } from "./pages/case-page";
 import { LoginPage } from "./pages/login-page";
 import { MembersPage } from "./pages/members-page";
 import { ProjectsPage } from "./pages/projects-page";
@@ -20,6 +22,8 @@ interface Fixtures {
    * so tests that change members or projects never see each other's data.
    */
   workspace: Workspace;
+  /** A project in `workspace`, the only one, so the Tests pages show it. Key `CHK`. */
+  project: Project;
   /** Registers a separate account, without signing this page in as it. */
   createUser: (label: string) => Promise<TestUser>;
   shell: AppShell;
@@ -27,6 +31,8 @@ interface Fixtures {
   registerPage: RegisterPage;
   membersPage: MembersPage;
   projectsPage: ProjectsPage;
+  libraryPage: CaseLibraryPage;
+  casePage: CasePage;
 }
 
 export const test = base.extend<Fixtures>({
@@ -42,6 +48,10 @@ export const test = base.extend<Fixtures>({
     const workspace = await api.createWorkspace(`E2E ${testInfo.title.slice(0, 40)} ${uniqueId()}`);
     await context.addCookies([{ name: "qa_workspace", value: workspace.id, url: BASE_URL, httpOnly: true }]);
     await use(workspace);
+  },
+
+  project: async ({ api, workspace }, use) => {
+    await use(await api.createProject(workspace.id, "CHK", "Checkout"));
   },
 
   createUser: async ({ playwright }, use) => {
@@ -70,6 +80,12 @@ export const test = base.extend<Fixtures>({
   },
   projectsPage: async ({ page }, use) => {
     await use(new ProjectsPage(page));
+  },
+  libraryPage: async ({ page }, use) => {
+    await use(new CaseLibraryPage(page));
+  },
+  casePage: async ({ page }, use) => {
+    await use(new CasePage(page));
   },
 });
 

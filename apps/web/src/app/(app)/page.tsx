@@ -21,12 +21,12 @@ export default async function DashboardPage() {
   const workspace = await loadActiveWorkspace();
   const detail = workspace.status === "ready" ? workspace.detail : null;
 
-  // Projects and members come from the workspace; the other modules do not
-  // report numbers yet, so their tiles render the empty state.
+  // Projects, members and test cases come from the workspace; the other
+  // modules do not report numbers yet, so their tiles render the empty state.
   const stats: readonly { id: StatId; value: number | null }[] = [
     { id: "projects", value: detail?.active_project_count ?? null },
     { id: "members", value: detail?.member_count ?? null },
-    { id: "testCases", value: null },
+    { id: "testCases", value: detail?.test_case_count ?? null },
     { id: "activeCycles", value: null },
     { id: "passRate", value: null },
     { id: "repositories", value: null },

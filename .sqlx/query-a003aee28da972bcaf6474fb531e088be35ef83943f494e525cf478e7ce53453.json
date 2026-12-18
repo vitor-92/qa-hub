@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        with recursive subtree as (\n            select id from test_folders where project_id = $1 and id = $2\n            union all\n            select f.id from test_folders f join subtree s on f.parent_id = s.id\n        )\n        select count(*) as \"count!\" from test_cases\n        where project_id = $1 and folder_id in (select id from subtree)\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a003aee28da972bcaf6474fb531e088be35ef83943f494e525cf478e7ce53453"
+}

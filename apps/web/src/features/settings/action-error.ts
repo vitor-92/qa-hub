@@ -17,6 +17,15 @@ interface ActionErrorContext {
   conflict?: ActionErrorKey;
 }
 
+/** Error codes with their own copy, whatever the action. */
+const CODE_KEYS: Partial<Record<string, ActionErrorKey>> = {
+  last_owner: "lastOwner",
+  version_conflict: "versionConflict",
+  folder_not_empty: "folderNotEmpty",
+  project_archived: "projectArchived",
+  payload_too_large: "fileTooLarge",
+};
+
 /**
  * Maps a failed API call from the settings pages to a message. Codes the API
  * documents get their own copy; other request errors show the API's message;
@@ -30,8 +39,9 @@ export function describeActionError(error: unknown, context: ActionErrorContext 
     return { kind: "translated", key: "unknown" };
   }
 
-  if (error.code === "last_owner") {
-    return { kind: "translated", key: "lastOwner" };
+  const byCode = CODE_KEYS[error.code];
+  if (byCode) {
+    return { kind: "translated", key: byCode };
   }
   if (error.status === 403) {
     return { kind: "translated", key: "forbidden" };

@@ -1,0 +1,1012 @@
+{
+  "projects": [
+    {
+      "key": "CHK",
+      "folders": [
+        "Cart",
+        "Shipping",
+        "Promotions",
+        "Payment",
+        "Payment/Credit card",
+        "Payment/Pix",
+        "Payment/Boleto",
+        "Order confirmation",
+        "Security",
+        "Accessibility",
+        "Performance"
+      ],
+      "cases": [
+        {
+          "folder": "",
+          "title": "Guest buys one in-stock item with Pix from product page to confirmation page",
+          "objective": "Smoke check of the full checkout happy path for a guest shopper, run on every deploy to staging and production.",
+          "preconditions": "Product SKU ACM-TSHIRT-M has stock >= 5. Pix sandbox provider is reachable. Browser has no session cookie.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "e2e",
+          "automation": "automated",
+          "labels": ["smoke", "guest", "pix", "happy-path"],
+          "estimated_minutes": 10,
+          "owner": "tester@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "Open the product page and click 'Add to cart'.", "test_data": "SKU ACM-TSHIRT-M, R$ 79.90", "expected_result": "Mini cart shows 1 item and subtotal R$ 79.90." },
+            { "action": "Go to checkout and choose 'Continue as guest'. Fill in personal data.", "test_data": "Name: Ana Souza; CPF 529.982.247-25; e-mail ana.souza@mailinator.com", "expected_result": "Personal data step is accepted and the shipping step opens." },
+            { "action": "Enter the CEP, fill the number and pick the cheapest shipping option.", "test_data": "CEP 01310-100, number 1578", "expected_result": "Street, district and city are filled automatically (Av. Paulista, Bela Vista, Sao Paulo/SP). Order total includes shipping." },
+            { "action": "Select Pix and click 'Place order'.", "test_data": "", "expected_result": "QR code and Pix copy-paste code are displayed with a 30:00 countdown." },
+            { "action": "Simulate payment in the Pix sandbox.", "test_data": "Sandbox endpoint POST /simulate/pix/paid", "expected_result": "Within 10 s the page redirects to the confirmation page with an order number and status 'Payment confirmed'." }
+          ],
+          "links": [
+            { "kind": "confluence_page", "ref": "https://acme.atlassian.net/wiki/spaces/QA/pages/229384/Checkout+Smoke+Suite", "title": "Checkout smoke suite" }
+          ]
+        },
+        {
+          "folder": "Cart",
+          "title": "Cart quantity field accepts 1 and 99 and rejects 0 and 100",
+          "objective": "Boundary value check of the per-line quantity limit (1 to 99) in the cart, both in the UI and on the server.",
+          "preconditions": "Product ACM-MUG-01 has stock >= 150. Shopper has the product in the cart with quantity 1.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["cart", "boundary-values", "quantity"],
+          "estimated_minutes": 8,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Set the quantity to 0 and leave the field.", "test_data": "quantity = 0", "expected_result": "Field shows 'Minimum quantity is 1' and reverts to 1. The line is not removed; removal only happens through the trash icon." },
+            { "action": "Set the quantity to 1.", "test_data": "quantity = 1", "expected_result": "Quantity is accepted, subtotal equals the unit price R$ 49.90." },
+            { "action": "Set the quantity to 99.", "test_data": "quantity = 99", "expected_result": "Quantity is accepted, subtotal is R$ 4,940.10. The '+' button becomes disabled." },
+            { "action": "Type 100 in the field.", "test_data": "quantity = 100", "expected_result": "Field shows 'Maximum quantity per item is 99' and keeps 99." },
+            { "action": "Send PATCH /cart/items/{id} directly with quantity 100.", "test_data": "{ \"quantity\": 100 }", "expected_result": "API answers 422 with error code QUANTITY_OUT_OF_RANGE; cart is unchanged." }
+          ]
+        },
+        {
+          "folder": "Cart",
+          "title": "Price change between adding to cart and placing the order shows a notice and charges the new price",
+          "objective": "Ensure the shopper is informed and the order uses the current catalog price when a price changes while the item sits in the cart.",
+          "preconditions": "Shopper is logged in with SKU ACM-SNEAKER-42 in the cart at R$ 299.90. Tester has back-office access to edit prices.",
+          "priority": "medium",
+          "status": "ready",
+          "type": "functional",
+          "automation": "to_automate",
+          "labels": ["cart", "pricing", "consistency"],
+          "estimated_minutes": 15,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "In the back office, change the price of the SKU.", "test_data": "R$ 299.90 -> R$ 329.90", "expected_result": "Price is saved and published to the storefront." },
+            { "action": "Reload the cart page as the shopper.", "test_data": "", "expected_result": "A notice 'The price of 1 item has changed' is shown and the line displays R$ 329.90 with the old price struck through." },
+            { "action": "Proceed to payment and place the order with a credit card.", "test_data": "Card 4111 1111 1111 1111, 12/30, CVV 123", "expected_result": "Order total uses R$ 329.90. The authorized amount at the gateway matches the order total." }
+          ],
+          "links": [
+            { "kind": "jira_issue", "ref": "SHOP-1187", "title": "Order charged with stale cart price" }
+          ],
+          "revisions": [
+            {
+              "author": "lead@qahub.dev",
+              "priority": "critical",
+              "labels": ["cart", "pricing", "consistency", "incident", "regression"],
+              "append_steps": [
+                { "action": "Change the price again while the shopper is on the payment step, then click 'Place order'.", "test_data": "R$ 329.90 -> R$ 279.90", "expected_result": "Order is not placed silently: the shopper is returned to the review step with the updated total R$ 279.90 and must confirm again." }
+              ]
+            }
+          ]
+        },
+        {
+          "folder": "Cart",
+          "title": "Two shoppers buying the last unit at the same time: only one order is accepted",
+          "objective": "Verify stock reservation under a race so the store never oversells the last unit.",
+          "preconditions": "SKU ACM-LAMP-LTD has stock = 1. Two logged-in shoppers (A and B) each have the SKU in the cart and are on the payment step.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "integration",
+          "automation": "manual",
+          "labels": ["stock", "concurrency", "race-condition"],
+          "estimated_minutes": 25,
+          "owner": "lead@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "Both shoppers click 'Place order' within the same second (use two browsers side by side or the k6 script race_last_unit.js).", "test_data": "Card 4111 1111 1111 1111 for both", "expected_result": "Exactly one order is created and its payment is authorized." },
+            { "action": "Check the result for the second shopper.", "test_data": "", "expected_result": "Second shopper sees 'This item is no longer available' and is returned to the cart. No authorization is left open on the gateway for this shopper." },
+            { "action": "Check stock in the back office.", "test_data": "", "expected_result": "Stock is 0, never negative. The inventory log shows a single reservation." }
+          ]
+        },
+        {
+          "folder": "Shipping",
+          "title": "Free shipping threshold",
+          "objective": "Boundary check of the free shipping rule: orders with subtotal >= R$ 199.90 ship for free.",
+          "preconditions": "Free shipping campaign active for all CEPs in the Southeast region. Shopper is logged in with an empty cart.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["shipping", "free-shipping", "boundary-values"],
+          "estimated_minutes": 10,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Add items with a subtotal exactly at the threshold and quote shipping.", "test_data": "Subtotal R$ 199.90; CEP 01310-100", "expected_result": "Standard shipping shows 'Free' and R$ 0.00 in the order summary." },
+            { "action": "Adjust the cart so the subtotal is one cent below the threshold and quote again.", "test_data": "Subtotal R$ 199.89; CEP 01310-100", "expected_result": "Standard shipping shows its regular price and the banner 'Add R$ 0.01 to get free shipping'." },
+            { "action": "Apply a 10% coupon to a cart at R$ 210.00.", "test_data": "Coupon BEMVINDO10 -> subtotal R$ 189.00", "expected_result": "Free shipping is removed because the threshold is evaluated after discounts." }
+          ],
+          "revisions": [
+            {
+              "author": "lead@qahub.dev",
+              "title": "Free shipping applies at exactly R$ 199.90 and not at R$ 199.89, evaluated after discounts"
+            }
+          ]
+        },
+        {
+          "folder": "Shipping",
+          "title": "Invalid CEP formats are rejected before a shipping quote is requested",
+          "objective": "Validate client and server side CEP validation so the carrier API is not called with bad input.",
+          "preconditions": "Shopper is on the shipping step of checkout.",
+          "priority": "medium",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["shipping", "cep", "validation", "negative"],
+          "estimated_minutes": 6,
+          "owner": "demo@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Enter a CEP with fewer than 8 digits.", "test_data": "0131-100", "expected_result": "Inline error 'Enter a valid CEP (00000-000)'. No request to /shipping/quote is sent." },
+            { "action": "Enter a CEP with letters.", "test_data": "01A10-100", "expected_result": "Letters cannot be typed; the mask keeps only digits." },
+            { "action": "Enter a well-formed CEP that does not exist.", "test_data": "00000-000", "expected_result": "Message 'CEP not found. Check the number or fill in the address manually.' Address fields become editable." },
+            { "action": "Paste a CEP without the hyphen.", "test_data": "01310100", "expected_result": "Mask formats it as 01310-100 and the address is filled automatically." }
+          ]
+        },
+        {
+          "folder": "Shipping",
+          "title": "Valid CEP returns standard and express options with price and delivery estimate",
+          "objective": "Check the shipping quote for a capital city and a remote area against the carrier contract.",
+          "preconditions": "Cart contains SKU ACM-MUG-01 (0.4 kg). Carrier sandbox is configured.",
+          "priority": "high",
+          "status": "ready",
+          "type": "integration",
+          "automation": "automated",
+          "labels": ["shipping", "cep", "carrier", "quote"],
+          "estimated_minutes": 8,
+          "owner": "tester@qahub.dev",
+          "author": "admin@qahub.dev",
+          "steps": [
+            { "action": "Quote shipping for a Sao Paulo capital CEP.", "test_data": "CEP 01310-100", "expected_result": "Two options are listed: Standard (3 to 5 business days) and Express (1 business day), each with a price in R$." },
+            { "action": "Quote shipping for a remote CEP in Amazonas.", "test_data": "CEP 69460-000 (Coari/AM)", "expected_result": "Only Standard is offered, with an estimate of 12 to 18 business days. Express is not shown." },
+            { "action": "Simulate a carrier timeout (sandbox header X-Simulate: timeout).", "test_data": "", "expected_result": "After 5 s the shopper sees 'We could not calculate shipping right now' with a retry button; checkout is not blocked forever." }
+          ],
+          "links": [
+            { "kind": "url", "ref": "https://docs.acme.example/integrations/carrier-quote-api", "title": "Carrier quote API contract" }
+          ]
+        },
+        {
+          "folder": "Shipping",
+          "title": "Address without a street number is blocked unless 'No number (S/N)' is checked",
+          "objective": "Prevent undeliverable addresses while still allowing rural addresses that have no number.",
+          "preconditions": "Shopper is on the shipping step with CEP 01310-100 filled.",
+          "priority": "medium",
+          "status": "ready",
+          "type": "functional",
+          "automation": "to_automate",
+          "labels": ["shipping", "address", "validation"],
+          "estimated_minutes": 5,
+          "owner": "tester@qahub.dev",
+          "author": "demo@qahub.dev",
+          "steps": [
+            { "action": "Leave the Number field empty and click 'Continue'.", "test_data": "", "expected_result": "Field error 'Enter the number or check No number (S/N)'. Focus moves to the Number field." },
+            { "action": "Check 'No number (S/N)' and click 'Continue'.", "test_data": "", "expected_result": "Number field is disabled and shows S/N; the payment step opens." },
+            { "action": "Open the order in the back office after placing it.", "test_data": "", "expected_result": "Shipping label address shows 'S/N' in the number position." }
+          ]
+        },
+        {
+          "folder": "Promotions",
+          "title": "Only one coupon per order: applying a second coupon asks to replace the first",
+          "objective": "Enforce the rule that coupons do not stack, with a clear choice for the shopper.",
+          "preconditions": "Coupons BEMVINDO10 (10% off) and FRETE20 (R$ 20 off) are active. Cart subtotal is R$ 250.00.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["coupon", "promotions", "stacking"],
+          "estimated_minutes": 7,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Apply the first coupon.", "test_data": "BEMVINDO10", "expected_result": "Discount of R$ 25.00 is shown; subtotal R$ 225.00." },
+            { "action": "Apply the second coupon.", "test_data": "FRETE20", "expected_result": "Dialog 'Only one coupon per order. Replace BEMVINDO10 with FRETE20?' is shown; the discount is not changed yet." },
+            { "action": "Confirm the replacement.", "test_data": "", "expected_result": "Only FRETE20 is applied; discount R$ 20.00; subtotal R$ 230.00." },
+            { "action": "Send POST /cart/coupons twice with both codes through the API.", "test_data": "BEMVINDO10, FRETE20", "expected_result": "Server keeps only the last coupon; the cart never has two coupons." }
+          ]
+        },
+        {
+          "folder": "Promotions",
+          "title": "Coupon combined with an automatic promotion applies only the larger discount",
+          "objective": "Verify the 'best discount wins' rule when a coupon and an automatic catalog promotion target the same item.",
+          "preconditions": "Automatic promotion 'Winter Sale' gives 15% off category Jackets. Coupon BEMVINDO10 (10% off) is active.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "to_automate",
+          "labels": ["coupon", "promotions", "stacking", "pricing"],
+          "estimated_minutes": 10,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Add a jacket to the cart.", "test_data": "SKU ACM-JACKET-G, R$ 400.00", "expected_result": "Winter Sale is applied automatically: R$ 60.00 off, line total R$ 340.00." },
+            { "action": "Apply the coupon.", "test_data": "BEMVINDO10", "expected_result": "Message 'A better promotion is already applied to these items'. Total stays R$ 340.00." }
+          ],
+          "links": [
+            { "kind": "confluence_page", "ref": "https://acme.atlassian.net/wiki/spaces/QA/pages/231907/Promotion+Rules+Matrix", "title": "Promotion rules matrix" }
+          ],
+          "revisions": [
+            {
+              "author": "lead@qahub.dev",
+              "append_steps": [
+                { "action": "Add a non-jacket item to the same cart and apply the coupon again.", "test_data": "SKU ACM-MUG-01, R$ 49.90; coupon BEMVINDO10", "expected_result": "Coupon applies only to the mug (R$ 4.99 off); the jacket keeps the 15% promotion. Order summary lists both discounts per line." }
+              ]
+            },
+            {
+              "author": "tester@qahub.dev",
+              "automation": "automated",
+              "estimated_minutes": 4
+            }
+          ]
+        },
+        {
+          "folder": "Promotions",
+          "title": "Expired coupon is rejected with the expiry date in the message",
+          "objective": "Check that a coupon past its validity is refused at apply time and again at order placement.",
+          "preconditions": "Coupon BLACKFRIDAY25 expired on 2026-11-30 23:59 (America/Sao_Paulo).",
+          "priority": "medium",
+          "status": "ready",
+          "type": "regression",
+          "automation": "automated",
+          "labels": ["coupon", "expiry", "negative"],
+          "estimated_minutes": 5,
+          "owner": "demo@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Apply the expired coupon in the cart.", "test_data": "BLACKFRIDAY25", "expected_result": "Error 'This coupon expired on 11/30/2026'. No discount is applied." },
+            { "action": "Apply a coupon that is still valid at 23:59, then advance the server clock past expiry before placing the order.", "test_data": "Coupon TESTEXP01 expiring today 23:59; clock moved to 00:01", "expected_result": "On 'Place order' the coupon is removed, the shopper sees the new total and must confirm again." }
+          ]
+        },
+        {
+          "folder": "Promotions",
+          "title": "Coupon codes are case-insensitive and ignore surrounding spaces",
+          "objective": "Avoid false 'invalid coupon' errors caused by casing or pasted whitespace.",
+          "preconditions": "Coupon BEMVINDO10 is active. Cart subtotal is R$ 100.00.",
+          "priority": "low",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["coupon", "usability", "input-normalization"],
+          "estimated_minutes": 3,
+          "owner": "tester@qahub.dev",
+          "author": "demo@qahub.dev",
+          "steps": [
+            { "action": "Apply the coupon in lower case.", "test_data": "bemvindo10", "expected_result": "Coupon is accepted and displayed as BEMVINDO10; R$ 10.00 off." },
+            { "action": "Remove it and apply it in mixed case with leading and trailing spaces.", "test_data": "'  BemVindo10  '", "expected_result": "Coupon is accepted; the stored code has no spaces." },
+            { "action": "Apply a code with an internal space.", "test_data": "BEM VINDO10", "expected_result": "Rejected as 'Coupon not found'; internal spaces are not stripped." }
+          ]
+        },
+        {
+          "folder": "Promotions",
+          "title": "Coupon minimum order value is enforced and re-checked when items are removed",
+          "objective": "Ensure a coupon with a minimum subtotal cannot be kept after the cart drops below that minimum.",
+          "preconditions": "Coupon COMPRA150 gives R$ 30 off for subtotals >= R$ 150.00.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "to_automate",
+          "labels": ["coupon", "minimum-value", "boundary-values"],
+          "estimated_minutes": 8,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Apply the coupon to a cart below the minimum.", "test_data": "Subtotal R$ 149.99; COMPRA150", "expected_result": "Error 'Minimum order of R$ 150.00 for this coupon. Add R$ 0.01.'" },
+            { "action": "Apply the coupon to a cart exactly at the minimum.", "test_data": "Subtotal R$ 150.00; COMPRA150", "expected_result": "Coupon is applied; total R$ 120.00." },
+            { "action": "Remove an item so the subtotal drops to R$ 99.90.", "test_data": "", "expected_result": "Coupon is suspended with the message 'Coupon COMPRA150 no longer applies'; it is re-applied automatically if the subtotal returns to R$ 150.00." }
+          ]
+        },
+        {
+          "folder": "Payment",
+          "title": "Session timeout on the payment step keeps the cart and does not charge the shopper",
+          "objective": "Verify behavior when the 20-minute session expires while the shopper is filling in payment details.",
+          "preconditions": "Session timeout set to 2 minutes in staging (feature flag checkout.session_ttl). Shopper is logged in with 2 items in the cart.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "manual",
+          "labels": ["session", "timeout", "payments"],
+          "estimated_minutes": 12,
+          "owner": "lead@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "Open the payment step, fill in card details and wait for the session to expire.", "test_data": "Card 4111 1111 1111 1111, 12/30, CVV 123", "expected_result": "A warning appears 60 s before expiry with a 'Stay signed in' button." },
+            { "action": "Ignore the warning and click 'Place order' after expiry.", "test_data": "", "expected_result": "Shopper is redirected to login with 'Your session expired. Your cart was saved.' No authorization is created at the gateway." },
+            { "action": "Log in again.", "test_data": "", "expected_result": "Shopper returns to checkout with the same 2 items and shipping choice; card fields are empty (card data is never persisted)." }
+          ]
+        },
+        {
+          "folder": "Payment",
+          "title": "Double-clicking 'Place order' creates exactly one order and one charge",
+          "objective": "Guard against duplicate orders from double clicks, retries or slow networks.",
+          "preconditions": "Shopper is logged in with a ready-to-pay cart. Network throttled to 'Slow 3G' in DevTools.",
+          "priority": "high",
+          "status": "ready",
+          "type": "regression",
+          "automation": "automated",
+          "labels": ["idempotency", "double-submit", "payments"],
+          "estimated_minutes": 8,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Double-click 'Place order' quickly.", "test_data": "Card 4111 1111 1111 1111", "expected_result": "Button is disabled after the first click and shows a spinner." },
+            { "action": "Check orders in the back office and authorizations in the gateway dashboard.", "test_data": "", "expected_result": "One order and one authorization exist for the cart." }
+          ],
+          "links": [
+            { "kind": "jira_issue", "ref": "PAY-342", "title": "Duplicate orders on slow connections" }
+          ],
+          "revisions": [
+            {
+              "author": "lead@qahub.dev",
+              "priority": "critical",
+              "labels": ["idempotency", "double-submit", "payments", "incident"],
+              "append_steps": [
+                { "action": "Replay the POST /checkout/place-order request twice from DevTools with the same Idempotency-Key header.", "test_data": "Idempotency-Key: 7f3c9a2e-1b4d-4e8a-9c11-0d2f5b6e7a10", "expected_result": "Both responses return the same order number with status 200; no second order is created." }
+              ]
+            }
+          ]
+        },
+        {
+          "folder": "Payment/Credit card",
+          "title": "Approved Visa card payment authorizes the full amount and confirms the order",
+          "objective": "Smoke check of the credit card path in a single installment.",
+          "preconditions": "Gateway in sandbox mode. Cart total R$ 159.80 including shipping.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "smoke",
+          "automation": "automated",
+          "labels": ["credit-card", "smoke", "happy-path"],
+          "estimated_minutes": 5,
+          "owner": "tester@qahub.dev",
+          "author": "admin@qahub.dev",
+          "steps": [
+            { "action": "Enter valid card details and select 1x installment.", "test_data": "4111 1111 1111 1111; ANA SOUZA; 12/30; CVV 123", "expected_result": "Card brand Visa is detected and its icon is shown." },
+            { "action": "Click 'Place order'.", "test_data": "", "expected_result": "Order status is 'Payment approved'; gateway shows an authorization of R$ 159.80 captured." }
+          ]
+        },
+        {
+          "folder": "Payment/Credit card",
+          "title": "Card payment declined for insufficient funds shows a retry option and keeps the cart",
+          "objective": "Make sure a decline is recoverable without losing the cart or creating a paid order.",
+          "preconditions": "Gateway sandbox returns 'insufficient_funds' for the test card below.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["credit-card", "decline", "negative"],
+          "estimated_minutes": 6,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Pay with the insufficient funds test card.", "test_data": "4000 0000 0000 9995; 12/30; CVV 123", "expected_result": "Message 'Payment not approved by your bank. Try another card or payment method.' The reason code is not shown verbatim." },
+            { "action": "Check the cart and the order list.", "test_data": "", "expected_result": "Cart still holds all items. The attempt is recorded as order status 'Payment declined', not 'Paid'." },
+            { "action": "Retry with an approved card.", "test_data": "4111 1111 1111 1111; 12/30; CVV 123", "expected_result": "Payment approved on the same order number; no second order is created." }
+          ]
+        },
+        {
+          "folder": "Payment/Credit card",
+          "title": "Expired card is rejected on the form before reaching the gateway",
+          "objective": "Validate the expiry date client side and handle the gateway 'expired_card' response.",
+          "preconditions": "Today is 2026-12-18 on the test environment.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["credit-card", "expiry", "validation", "negative"],
+          "estimated_minutes": 5,
+          "owner": "demo@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Enter an expiry date in the past.", "test_data": "11/26", "expected_result": "Field error 'Card expired'. 'Place order' stays disabled; no gateway call." },
+            { "action": "Enter the current month as expiry.", "test_data": "12/26", "expected_result": "Accepted; cards are valid until the last day of the expiry month." },
+            { "action": "Pay with the gateway test card that the issuer reports as expired.", "test_data": "4000 0000 0000 0069; 12/30; CVV 123", "expected_result": "Message 'This card is expired. Use another card.' Cart is kept." }
+          ]
+        },
+        {
+          "folder": "Payment/Credit card",
+          "title": "Wrong CVV decline uses a generic message and blocks after 3 attempts",
+          "objective": "Avoid card testing attacks while keeping a clear message for real shoppers.",
+          "preconditions": "Gateway sandbox returns 'incorrect_cvc' for the test card below. Anti-fraud limit is 3 attempts per 30 minutes.",
+          "priority": "high",
+          "status": "ready",
+          "type": "security",
+          "automation": "to_automate",
+          "labels": ["credit-card", "cvv", "anti-fraud", "negative"],
+          "estimated_minutes": 10,
+          "owner": "lead@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "Pay with the incorrect CVC test card.", "test_data": "4000 0000 0000 0127; 12/30; CVV 999", "expected_result": "Message 'Check the card details and try again.' The message does not say which field was wrong." },
+            { "action": "Repeat the attempt two more times.", "test_data": "", "expected_result": "On the 3rd decline, card payment is blocked for this order for 30 minutes; Pix and boleto remain available." },
+            { "action": "Check the anti-fraud dashboard.", "test_data": "", "expected_result": "An event 'card_attempts_exceeded' is recorded with the customer ID and masked card (last 4: 0127)." }
+          ]
+        },
+        {
+          "folder": "Payment/Credit card",
+          "title": "Failed 3-D Secure challenge returns the shopper to payment without charging",
+          "objective": "Check the 3DS2 challenge flow when the shopper fails or abandons authentication.",
+          "preconditions": "3DS2 is enabled for amounts above R$ 500.00. Cart total R$ 899.00.",
+          "priority": "critical",
+          "status": "draft",
+          "type": "integration",
+          "automation": "manual",
+          "labels": ["credit-card", "3ds", "authentication"],
+          "estimated_minutes": 15,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Pay with a card that requires a 3DS challenge.", "test_data": "4000 0000 0000 3220; 12/30; CVV 123", "expected_result": "Issuer challenge opens in a modal iframe." },
+            { "action": "Click 'Fail authentication' in the sandbox challenge.", "test_data": "", "expected_result": "Modal closes. Message 'Your bank could not confirm the purchase.' No capture on the gateway." }
+          ],
+          "revisions": [
+            {
+              "author": "lead@qahub.dev",
+              "status": "ready",
+              "append_steps": [
+                { "action": "Start the challenge again and close the modal with the X button instead of answering.", "test_data": "", "expected_result": "Shopper is back on payment with the cart intact; the pending authorization is voided within 15 minutes (check gateway dashboard)." },
+                { "action": "Complete the challenge successfully on a new attempt.", "test_data": "4000 0000 0000 3220; sandbox 'Complete authentication'", "expected_result": "Order is approved on the same order number and the liability shift flag is set." }
+              ]
+            }
+          ]
+        },
+        {
+          "folder": "Payment/Credit card",
+          "title": "Installments up to 6x are interest-free and 7x to 12x show interest and the total",
+          "objective": "Check the installment (parcelas) table against the commercial rules and the consumer law display requirements.",
+          "preconditions": "Cart total R$ 1,200.00. Interest rate 1.99% a month from 7x. Minimum installment value R$ 20.00.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "to_automate",
+          "labels": ["credit-card", "installments", "parcelas", "pricing"],
+          "estimated_minutes": 12,
+          "owner": "tester@qahub.dev",
+          "author": "admin@qahub.dev",
+          "steps": [
+            { "action": "Open the installments selector.", "test_data": "", "expected_result": "Options 1x to 12x are listed. 1x to 6x read 'interest-free'." },
+            { "action": "Select 6x.", "test_data": "", "expected_result": "6x of R$ 200.00, total R$ 1,200.00." },
+            { "action": "Select 7x.", "test_data": "1.99% a.m.", "expected_result": "7x of R$ 186.83 with interest; total R$ 1,307.81 and the monthly and effective annual rate (CET) are displayed." },
+            { "action": "Reduce the cart to R$ 90.00 and reopen the selector.", "test_data": "", "expected_result": "Only 1x to 4x are offered, because 5x would fall below the R$ 20.00 minimum installment." }
+          ],
+          "links": [
+            { "kind": "jira_issue", "ref": "PAY-288", "title": "Installment rules 2026" }
+          ]
+        },
+        {
+          "folder": "Payment/Credit card",
+          "title": "Saved card is charged through the legacy one-click wallet widget",
+          "objective": "Covered the old one-click widget. Replaced by tokenized saved cards in the new checkout.",
+          "preconditions": "Legacy widget enabled via flag checkout.legacy_wallet.",
+          "priority": "low",
+          "status": "deprecated",
+          "type": "regression",
+          "automation": "manual",
+          "labels": ["credit-card", "legacy", "wallet"],
+          "estimated_minutes": 5,
+          "author": "admin@qahub.dev",
+          "steps": [
+            { "action": "Click 'Buy with one click' on the product page.", "test_data": "Saved card ending 1111", "expected_result": "Order is placed with the saved card and default address." }
+          ],
+          "links": [
+            { "kind": "jira_issue", "ref": "SHOP-905", "title": "Remove legacy wallet widget" }
+          ]
+        },
+        {
+          "folder": "Payment/Pix",
+          "title": "Pix QR code and copy-paste code are generated with a 30-minute countdown",
+          "objective": "Check the Pix charge presentation right after the order is placed.",
+          "preconditions": "Pix provider sandbox is up. Cart total R$ 129.90.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "smoke",
+          "automation": "automated",
+          "labels": ["pix", "payments", "smoke"],
+          "estimated_minutes": 5,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Select Pix and click 'Place order'.", "test_data": "", "expected_result": "QR code image, Pix copy-paste code and a countdown starting at 30:00 are shown." },
+            { "action": "Click 'Copy code'.", "test_data": "", "expected_result": "Code is copied; toast 'Pix code copied'. The code is a valid EMV BR Code containing amount 129.90 and merchant ACME COMERCIO LTDA." },
+            { "action": "Scan the QR code with the sandbox bank app.", "test_data": "", "expected_result": "Bank app shows the same amount and merchant name." }
+          ]
+        },
+        {
+          "folder": "Payment/Pix",
+          "title": "Pix QR code expires after 30 minutes and the order is cancelled",
+          "objective": "Verify that an unpaid Pix charge expires on time, the stock is released and the shopper can pay again.",
+          "preconditions": "Pix expiry set to 30 minutes. Test clock control available in staging (POST /test/clock/advance).",
+          "priority": "critical",
+          "status": "ready",
+          "type": "functional",
+          "automation": "to_automate",
+          "labels": ["pix", "payments", "expiry"],
+          "estimated_minutes": 15,
+          "owner": "tester@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "Place an order with Pix and do not pay.", "test_data": "SKU ACM-LAMP-LTD, stock 3", "expected_result": "QR code shown with 30:00 countdown; stock reserved (available = 2)." },
+            { "action": "Advance the clock by 29 minutes 59 seconds.", "test_data": "+1799 s", "expected_result": "QR code is still valid; countdown shows 00:01." },
+            { "action": "Advance the clock by 2 more seconds.", "test_data": "+2 s", "expected_result": "Page shows 'Pix code expired'. Order status becomes 'Cancelled - payment not received'. Stock returns to 3." }
+          ],
+          "revisions": [
+            {
+              "author": "tester@qahub.dev",
+              "append_steps": [
+                { "action": "Click 'Generate new Pix code' on the expired page.", "test_data": "", "expected_result": "A new order is created from the same cart items with a fresh 30:00 QR code; the cancelled order is not reopened." }
+              ]
+            }
+          ]
+        },
+        {
+          "folder": "Payment/Pix",
+          "title": "Pix paid after the QR code expired is refunded automatically",
+          "objective": "Handle a payment that arrives after the order was cancelled for expiry.",
+          "preconditions": "An order was cancelled by Pix expiry. Pix sandbox allows paying an expired charge.",
+          "priority": "high",
+          "status": "draft",
+          "type": "integration",
+          "automation": "manual",
+          "labels": ["pix", "expiry", "refund"],
+          "estimated_minutes": 20,
+          "owner": "lead@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Simulate payment of the expired charge in the Pix sandbox.", "test_data": "txid of the cancelled order", "expected_result": "Webhook is received and the order stays 'Cancelled'." },
+            { "action": "Check the payment in the back office.", "test_data": "", "expected_result": "Payment is flagged for refund. (Refund flow to be confirmed with Finance.)" }
+          ],
+          "revisions": [
+            {
+              "author": "lead@qahub.dev",
+              "status": "ready",
+              "steps": [
+                { "action": "Simulate payment of the expired charge in the Pix sandbox.", "test_data": "txid of the cancelled order; amount R$ 129.90", "expected_result": "Webhook is received; the order stays 'Cancelled' and is not reopened." },
+                { "action": "Check the refunds queue.", "test_data": "", "expected_result": "A Pix refund (devolucao) of R$ 129.90 is requested within 5 minutes with reason 'payment after expiry'." },
+                { "action": "Check the customer's e-mail inbox.", "test_data": "ana.souza@mailinator.com", "expected_result": "E-mail 'We received a payment for a cancelled order' explains the refund and the expected time." }
+              ],
+              "links": [
+                { "kind": "jira_issue", "ref": "PAY-401", "title": "Late Pix payments are not refunded" }
+              ]
+            }
+          ]
+        },
+        {
+          "folder": "Payment/Pix",
+          "title": "Duplicate Pix payment webhook is processed only once",
+          "objective": "Check idempotency of the Pix notification handler, since providers retry webhooks.",
+          "preconditions": "Order awaiting Pix payment. Access to the webhook replay tool in the provider sandbox.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "integration",
+          "automation": "automated",
+          "labels": ["pix", "webhook", "idempotency"],
+          "estimated_minutes": 10,
+          "owner": "admin@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "Simulate payment of the order.", "test_data": "", "expected_result": "Order changes to 'Payment confirmed'; one confirmation e-mail is sent." },
+            { "action": "Replay the same webhook 3 times, including once concurrently.", "test_data": "Same endToEndId E12345678202612181530abc123", "expected_result": "Each replay returns 200. Order status, stock movement and e-mail are not repeated." },
+            { "action": "Inspect the payment events table.", "test_data": "", "expected_result": "One processed event; three entries marked 'duplicate_ignored'." }
+          ]
+        },
+        {
+          "folder": "Payment/Boleto",
+          "title": "Boleto due date that falls on a weekend moves to the next business day",
+          "objective": "Check the due date calculation (3 calendar days) against weekends and national holidays.",
+          "preconditions": "Boleto due in 3 calendar days. Holiday calendar includes 2026-12-25.",
+          "priority": "medium",
+          "status": "draft",
+          "type": "functional",
+          "automation": "to_automate",
+          "labels": ["boleto", "due-date", "calendar"],
+          "estimated_minutes": 10,
+          "owner": "demo@qahub.dev",
+          "author": "demo@qahub.dev",
+          "steps": [
+            { "action": "Place a boleto order on a Wednesday.", "test_data": "Clock 2026-12-16 (Wed); CPF 529.982.247-25", "expected_result": "Due date printed on the boleto is 12/21/2026 (Mon), because 12/19 is a Saturday. Digitable line encodes the same due date factor." },
+            { "action": "Place a boleto order two days before Christmas.", "test_data": "Clock 2026-12-22 (Tue)", "expected_result": "Due date is 12/28/2026 (Mon): 12/25 is a holiday and 12/26-27 is a weekend." }
+          ]
+        },
+        {
+          "folder": "Payment/Boleto",
+          "title": "Boleto requires a valid CPF and shows the digitable line and PDF download",
+          "objective": "Check boleto issuance data required by the bank.",
+          "preconditions": "Guest shopper on the payment step.",
+          "priority": "medium",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["boleto", "cpf", "validation"],
+          "estimated_minutes": 7,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Select boleto with a CPF that fails the check digit.", "test_data": "CPF 111.111.111-11", "expected_result": "Error 'Invalid CPF'. Boleto is not issued." },
+            { "action": "Correct the CPF and place the order.", "test_data": "CPF 529.982.247-25", "expected_result": "Page shows the 47-digit digitable line with a copy button and a 'Download PDF' link." },
+            { "action": "Download the PDF.", "test_data": "", "expected_result": "PDF shows payer name, masked CPF (529.***.***-25), amount and due date matching the order." }
+          ]
+        },
+        {
+          "folder": "Order confirmation",
+          "title": "Confirmation page shows the order number, items, totals and payment method",
+          "objective": "Check the order confirmation page content after a successful card payment.",
+          "preconditions": "An order was just paid with card ending 1111.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["order-confirmation", "order-number"],
+          "estimated_minutes": 5,
+          "owner": "tester@qahub.dev",
+          "author": "demo@qahub.dev",
+          "steps": [
+            { "action": "Look at the confirmation page.", "test_data": "", "expected_result": "Order number in format ACM-YYYYMMDD-NNNNNN (e.g. ACM-20261218-004512) is shown prominently with a copy button." },
+            { "action": "Compare items, quantities, discounts, shipping and total with the cart before payment.", "test_data": "", "expected_result": "All values match. Payment reads 'Visa ending 1111, 1x'." },
+            { "action": "Reload the page.", "test_data": "", "expected_result": "Page is still shown (no resubmission prompt) and no new order is created." }
+          ]
+        },
+        {
+          "folder": "Order confirmation",
+          "title": "Order confirmation e-mail arrives within 5 minutes with matching items and masked payment",
+          "objective": "Check the transactional e-mail sent after payment confirmation.",
+          "preconditions": "Shopper e-mail is a Mailinator inbox. E-mail provider sandbox is connected.",
+          "priority": "high",
+          "status": "ready",
+          "type": "integration",
+          "automation": "to_automate",
+          "labels": ["order-confirmation", "email", "notifications"],
+          "estimated_minutes": 10,
+          "owner": "demo@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Place and pay an order with Pix.", "test_data": "ana.souza@mailinator.com", "expected_result": "Order is confirmed." },
+            { "action": "Open the inbox.", "test_data": "", "expected_result": "E-mail 'Order ACM-... confirmed' arrives within 5 minutes, sender noreply@acme.example." },
+            { "action": "Check the e-mail content.", "test_data": "", "expected_result": "Items, totals and delivery address match the order. Payment shows 'Pix'. No full card number, CPF or Pix code is included. 'Track order' link opens the order page." },
+            { "action": "Open the e-mail in Gmail web and in the iOS Mail app.", "test_data": "", "expected_result": "Layout is readable without horizontal scrolling; images have alt text." }
+          ]
+        },
+        {
+          "folder": "Security",
+          "title": "Card number and CVV never appear in logs, analytics events or browser storage",
+          "objective": "PCI DSS check that card data is tokenized in the browser and never persisted or logged in clear text.",
+          "preconditions": "Access to staging logs (Loki) and the analytics debug view. DevTools open.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "security",
+          "automation": "manual",
+          "labels": ["security", "pci-dss", "masking", "credit-card"],
+          "estimated_minutes": 30,
+          "owner": "lead@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "Pay an order with a card and inspect the network requests sent to the store API.", "test_data": "4111 1111 1111 1111; CVV 123", "expected_result": "Requests contain only the gateway token and last 4 digits; PAN and CVV are sent only to the gateway domain." },
+            { "action": "Check localStorage, sessionStorage, cookies and IndexedDB.", "test_data": "", "expected_result": "No PAN, CVV or expiry date is stored." },
+            { "action": "Search the API and web logs for the last 15 minutes.", "test_data": "Query: 4111111111111111 OR '4111 1111'", "expected_result": "No matches. Card appears only as ************1111." },
+            { "action": "Check analytics events fired during checkout.", "test_data": "", "expected_result": "No event property contains card data or CVV." }
+          ],
+          "links": [
+            { "kind": "url", "ref": "https://wiki.acme.example/security/pci-dss-scope", "title": "PCI DSS scope" }
+          ]
+        },
+        {
+          "folder": "Security",
+          "title": "Tampered price or discount in the place-order request is ignored by the server",
+          "objective": "Ensure the server recalculates all amounts and never trusts prices sent by the client.",
+          "preconditions": "Burp Suite or DevTools 'Edit and resend' available. Cart total R$ 299.90.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "security",
+          "automation": "manual",
+          "labels": ["security", "tampering", "pricing"],
+          "estimated_minutes": 20,
+          "owner": "lead@qahub.dev",
+          "author": "admin@qahub.dev",
+          "steps": [
+            { "action": "Intercept POST /checkout/place-order and change the item unit price.", "test_data": "unit_price: 299.90 -> 0.01", "expected_result": "Order is created (or rejected with 409) with the catalog price R$ 299.90; the field is ignored." },
+            { "action": "Change the discount amount and shipping price in the request.", "test_data": "discount: 0 -> 299.89; shipping: 19.90 -> 0", "expected_result": "Server recalculates; charged amount equals the server-side total." },
+            { "action": "Check the audit log.", "test_data": "", "expected_result": "A 'client_amount_mismatch' warning is logged with the order ID." }
+          ],
+          "revisions": [
+            {
+              "author": "tester@qahub.dev",
+              "automation": "automated",
+              "estimated_minutes": 3,
+              "labels": ["security", "tampering", "pricing", "api-test"]
+            }
+          ]
+        },
+        {
+          "folder": "Accessibility",
+          "title": "Checkout can be completed with the keyboard only, with a visible focus indicator",
+          "objective": "WCAG 2.2 AA check (2.1.1 Keyboard, 2.4.7 Focus Visible, 2.4.3 Focus Order) for the whole checkout.",
+          "preconditions": "Mouse disconnected or not used. Chrome latest.",
+          "priority": "high",
+          "status": "ready",
+          "type": "accessibility",
+          "automation": "manual",
+          "labels": ["a11y", "wcag", "keyboard"],
+          "estimated_minutes": 20,
+          "owner": "demo@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "From the cart, use Tab and Shift+Tab to move through every control up to 'Place order'.", "test_data": "", "expected_result": "Focus order follows the visual order; every focused element has a visible outline with at least 3:1 contrast." },
+            { "action": "Open the installments selector and the shipping options with Enter or Space and choose with arrow keys.", "test_data": "", "expected_result": "All options can be selected; Escape closes the selector and returns focus to its trigger." },
+            { "action": "Trigger a validation error (empty CEP) and submit with Enter.", "test_data": "", "expected_result": "Focus moves to the first invalid field." },
+            { "action": "Complete the order with Pix.", "test_data": "", "expected_result": "'Copy code' button is reachable and operable; no keyboard trap in the QR code modal." }
+          ]
+        },
+        {
+          "folder": "Accessibility",
+          "title": "Screen reader announces field labels, required state and errors on the checkout form",
+          "objective": "WCAG 2.2 AA check (1.3.1, 3.3.1, 4.1.2) with NVDA and VoiceOver.",
+          "preconditions": "NVDA 2025 with Firefox on Windows; VoiceOver with Safari on iOS.",
+          "priority": "medium",
+          "status": "ready",
+          "type": "accessibility",
+          "automation": "manual",
+          "labels": ["a11y", "screen-reader", "wcag"],
+          "estimated_minutes": 30,
+          "owner": "demo@qahub.dev",
+          "author": "demo@qahub.dev",
+          "steps": [
+            { "action": "Navigate the personal data and address fields with the screen reader.", "test_data": "", "expected_result": "Each field is announced with its label and 'required'. CEP announces the expected format." },
+            { "action": "Submit with an invalid CPF.", "test_data": "CPF 123.456.789-00", "expected_result": "Error 'Invalid CPF' is announced immediately (aria-live) and linked to the field via aria-describedby." },
+            { "action": "Reach the card number field.", "test_data": "", "expected_result": "Field inside the gateway iframe has an accessible name 'Card number'; the iframe has a title." }
+          ]
+        },
+        {
+          "folder": "Performance",
+          "title": "Payment page responds within 2 s at p95 with 300 concurrent shoppers",
+          "objective": "Load test of the payment step (render plus card tokenization plus place-order) ahead of Black Friday.",
+          "preconditions": "Performance environment sized like production. Gateway and Pix in sandbox with 200 ms simulated latency. k6 script checkout_payment.js.",
+          "priority": "medium",
+          "status": "draft",
+          "type": "performance",
+          "automation": "automated",
+          "labels": ["performance", "load-test", "k6", "black-friday"],
+          "estimated_minutes": 90,
+          "owner": "admin@qahub.dev",
+          "author": "admin@qahub.dev",
+          "steps": [
+            { "action": "Ramp up to 300 virtual users over 5 minutes and hold for 20 minutes.", "test_data": "k6 run --vus 300 --duration 25m checkout_payment.js", "expected_result": "p95 of GET /checkout/payment < 2 s; p95 of POST /checkout/place-order < 3 s; error rate < 1%." },
+            { "action": "Watch database and gateway client metrics during the hold.", "test_data": "Grafana dashboard 'Checkout'", "expected_result": "DB connection pool below 80%; no gateway client timeouts." },
+            { "action": "Compare orders created with successful k6 iterations.", "test_data": "", "expected_result": "Counts match; no duplicate orders." }
+          ],
+          "links": [
+            { "kind": "confluence_page", "ref": "https://acme.atlassian.net/wiki/spaces/QA/pages/240112/Black+Friday+2026+Performance+Plan", "title": "Black Friday performance plan" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "MOB",
+      "folders": ["Login", "Cart", "Notifications", "Payment"],
+      "cases": [
+        {
+          "folder": "Notifications",
+          "title": "Abandoned cart push notification opens the cart screen through a deep link",
+          "objective": "Check the deep link acmeshop://cart from a push notification in cold start, background and logged-out states.",
+          "preconditions": "App build 4.12 on iOS 18 and Android 15. Push permission granted. Shopper has 2 items in the cart.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "to_automate",
+          "labels": ["push", "deep-link", "cart", "ios", "android"],
+          "estimated_minutes": 20,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Kill the app and send the abandoned cart push from the CRM test console.", "test_data": "Template CART_REMINDER_1H", "expected_result": "Push arrives with text 'You left 2 items in your cart'." },
+            { "action": "Tap the notification.", "test_data": "", "expected_result": "App cold starts directly on the Cart screen (not Home) with both items." },
+            { "action": "Repeat with the app in background.", "test_data": "", "expected_result": "App comes to the foreground on the Cart screen; back button returns to the previous screen." },
+            { "action": "Log out, send the push again and tap it.", "test_data": "", "expected_result": "Login screen opens; after login the shopper lands on the Cart." }
+          ],
+          "links": [
+            { "kind": "jira_issue", "ref": "MOBI-219", "title": "Deep link to cart from push" }
+          ]
+        },
+        {
+          "folder": "Cart",
+          "title": "Items added to the cart while offline persist and sync when the connection returns",
+          "objective": "Check offline cart behavior and conflict handling when stock changed while offline.",
+          "preconditions": "Shopper logged in, product pages cached. Airplane mode toggle available.",
+          "priority": "high",
+          "status": "draft",
+          "type": "functional",
+          "automation": "manual",
+          "labels": ["offline", "cart", "sync"],
+          "estimated_minutes": 15,
+          "owner": "tester@qahub.dev",
+          "author": "demo@qahub.dev",
+          "steps": [
+            { "action": "Turn on airplane mode and add 2 cached products to the cart.", "test_data": "ACM-MUG-01, ACM-TSHIRT-M", "expected_result": "Items appear in the cart with an 'Offline - will sync' badge; checkout button is disabled." },
+            { "action": "Force close and reopen the app while still offline.", "test_data": "", "expected_result": "Cart still shows both items." },
+            { "action": "Reduce ACM-MUG-01 stock to 0 in the back office, then turn airplane mode off.", "test_data": "", "expected_result": "Cart syncs; ACM-TSHIRT-M is kept and ACM-MUG-01 is flagged 'Out of stock' and excluded from the total." }
+          ]
+        },
+        {
+          "folder": "Login",
+          "title": "Biometric login falls back to password after 3 failed Face ID or fingerprint attempts",
+          "objective": "Check biometric login and its fallback on both platforms.",
+          "preconditions": "Biometrics enrolled on the device and enabled in the app settings. Shopper logged out with 'Remember me' on.",
+          "priority": "high",
+          "status": "ready",
+          "type": "security",
+          "automation": "manual",
+          "labels": ["biometrics", "login", "ios", "android"],
+          "estimated_minutes": 10,
+          "owner": "lead@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Open the app and authenticate with a matching biometric.", "test_data": "", "expected_result": "Shopper is logged in within 2 s and lands on Home." },
+            { "action": "Log out and fail biometric authentication 3 times (simulator: non-matching face / finger).", "test_data": "", "expected_result": "App shows the password login form; no account lockout happens because of biometric failures." }
+          ],
+          "revisions": [
+            {
+              "author": "lead@qahub.dev",
+              "append_steps": [
+                { "action": "Enroll a new fingerprint or face in the device settings and open the app.", "test_data": "", "expected_result": "Biometric login is disabled and the shopper must enter the password once, then re-enable biometrics." }
+              ],
+              "links": [
+                { "kind": "jira_issue", "ref": "MOBI-301", "title": "Invalidate biometric key on new enrollment" }
+              ]
+            }
+          ]
+        },
+        {
+          "folder": "Payment",
+          "title": "Returning to the app after paying Pix in the banking app shows the payment as confirmed",
+          "objective": "Check the app resume flow during a Pix payment, including when the OS killed the app in background.",
+          "preconditions": "Order placed with Pix in the app. Sandbox bank app installed on the same device.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "e2e",
+          "automation": "manual",
+          "labels": ["pix", "app-resume", "payments"],
+          "estimated_minutes": 15,
+          "owner": "tester@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "Tap 'Copy Pix code', switch to the bank app and pay.", "test_data": "R$ 129.90", "expected_result": "Bank app confirms the payment." },
+            { "action": "Switch back to the shopping app within 1 minute.", "test_data": "", "expected_result": "Pix screen updates to 'Payment confirmed' within 10 s without manual refresh, and the order number is shown." },
+            { "action": "Repeat, but enable 'Don't keep activities' (Android developer options) so the app is killed in background.", "test_data": "", "expected_result": "On reopening, the app restores the order screen and shows the confirmed status; it does not show an empty cart or a new Pix code." }
+          ]
+        },
+        {
+          "folder": "Login",
+          "title": "Login with Facebook account creates or links the shopper account",
+          "objective": "Social login with Facebook, removed from the app in version 4.0.",
+          "preconditions": "",
+          "priority": "low",
+          "status": "deprecated",
+          "type": "functional",
+          "automation": "manual",
+          "labels": ["login", "social-login", "legacy"],
+          "author": "admin@qahub.dev",
+          "steps": [
+            { "action": "Tap 'Continue with Facebook' and authorize the app.", "test_data": "Facebook test user", "expected_result": "Shopper is logged in and the account is linked by e-mail." }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "API",
+      "folders": ["Orders", "Catalog", "Auth"],
+      "cases": [
+        {
+          "folder": "Orders",
+          "title": "POST /orders with a repeated Idempotency-Key returns the original order instead of creating a new one",
+          "objective": "Verify idempotent order creation for partners and the mobile app that retry on network errors.",
+          "preconditions": "Partner client credentials with scope orders:write. Valid cart payload.",
+          "priority": "critical",
+          "status": "ready",
+          "type": "integration",
+          "automation": "automated",
+          "labels": ["orders", "idempotency", "rest"],
+          "estimated_minutes": 10,
+          "owner": "admin@qahub.dev",
+          "author": "lead@qahub.dev",
+          "steps": [
+            { "action": "POST /v1/orders with a new Idempotency-Key.", "test_data": "Idempotency-Key: 3b1f8c2a-55e0-4c7d-9a8e-6f0b2d1c4e77", "expected_result": "201 Created with order id and Location header." },
+            { "action": "Repeat the identical request with the same key.", "test_data": "Same key and body", "expected_result": "201 with the same order id and body; header Idempotent-Replayed: true. No second order exists." },
+            { "action": "Send the same key with a different body.", "test_data": "Same key; quantity changed 1 -> 2", "expected_result": "422 with code IDEMPOTENCY_KEY_REUSED; nothing is created." },
+            { "action": "Send the original request again after 24 h (clock advanced).", "test_data": "", "expected_result": "Key has expired; a new order is created with 201." }
+          ],
+          "links": [
+            { "kind": "url", "ref": "https://docs.acme.example/api/v1/idempotency", "title": "Idempotency in the Public API" }
+          ]
+        },
+        {
+          "folder": "Orders",
+          "title": "POST /orders with an invalid payload returns 422 with one error per field",
+          "objective": "Check the validation error contract (RFC 9457 problem details) so partners can map errors to their UI.",
+          "preconditions": "Valid access token with scope orders:write.",
+          "priority": "high",
+          "status": "ready",
+          "type": "functional",
+          "automation": "to_automate",
+          "labels": ["orders", "validation", "error-contract"],
+          "estimated_minutes": 10,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "POST /v1/orders with several invalid fields at once.", "test_data": "{ \"items\": [], \"customer\": { \"cpf\": \"123\" }, \"shipping\": { \"cep\": \"0131\" } }", "expected_result": "422 application/problem+json with errors for items (min 1), customer.cpf (invalid) and shipping.cep (pattern). All three are reported in one response." },
+            { "action": "Send a body that is not valid JSON.", "test_data": "{ \"items\": [ ", "expected_result": "400 (not 422) with code MALFORMED_JSON." },
+            { "action": "Send an unknown field.", "test_data": "\"discount_override\": 50", "expected_result": "422 with error 'unknown field' on discount_override; the value is never applied." }
+          ]
+        },
+        {
+          "folder": "Catalog",
+          "title": "GET /products pagination honors page_size limits and returns a stable next cursor",
+          "objective": "Boundary values for page_size (1 to 100) and cursor consistency while the catalog changes.",
+          "preconditions": "Catalog has 250 active products.",
+          "priority": "medium",
+          "status": "ready",
+          "type": "functional",
+          "automation": "automated",
+          "labels": ["catalog", "pagination", "boundary-values"],
+          "estimated_minutes": 8,
+          "owner": "tester@qahub.dev",
+          "author": "admin@qahub.dev",
+          "steps": [
+            { "action": "Request page_size values 0, 1, 100 and 101.", "test_data": "GET /v1/products?page_size=0|1|100|101", "expected_result": "0 and 101 return 422 (out of range); 1 returns 1 item; 100 returns 100 items. Default without the parameter is 20." },
+            { "action": "Walk all pages with page_size=100 following next_cursor.", "test_data": "", "expected_result": "3 pages (100, 100, 50) with no duplicates or gaps; the last page has next_cursor null." },
+            { "action": "Create a new product between page 1 and page 2.", "test_data": "", "expected_result": "No product already returned appears again on page 2." }
+          ]
+        },
+        {
+          "folder": "Auth",
+          "title": "Expired access token returns 401 with WWW-Authenticate and refresh issues a new token",
+          "objective": "Check token expiry handling for partners and the mobile app.",
+          "preconditions": "Access token TTL 15 minutes; refresh token TTL 30 days.",
+          "priority": "high",
+          "status": "ready",
+          "type": "security",
+          "automation": "automated",
+          "labels": ["auth", "oauth2", "token-expiry"],
+          "estimated_minutes": 6,
+          "owner": "admin@qahub.dev",
+          "author": "admin@qahub.dev",
+          "steps": [
+            { "action": "Call GET /v1/orders with an access token expired 1 second ago.", "test_data": "", "expected_result": "401 with header WWW-Authenticate: Bearer error=\"invalid_token\", error_description=\"token expired\". No order data in the body." },
+            { "action": "POST /oauth/token with grant_type=refresh_token.", "test_data": "", "expected_result": "200 with a new access token and a rotated refresh token." },
+            { "action": "Reuse the old refresh token.", "test_data": "", "expected_result": "400 invalid_grant; the whole token family is revoked (reuse detection)." }
+          ],
+          "links": [
+            { "kind": "jira_issue", "ref": "PAPI-77", "title": "Refresh token rotation" }
+          ]
+        },
+        {
+          "folder": "Auth",
+          "title": "Exceeding the rate limit returns 429 with Retry-After and rate limit headers",
+          "objective": "Check the per-client limit of 120 requests per minute and the headers partners rely on for backoff.",
+          "preconditions": "Partner client on the Standard plan (120 req/min). No other traffic on this client.",
+          "priority": "high",
+          "status": "ready",
+          "type": "performance",
+          "automation": "automated",
+          "labels": ["rate-limit", "http-429", "resilience"],
+          "estimated_minutes": 5,
+          "owner": "tester@qahub.dev",
+          "author": "tester@qahub.dev",
+          "steps": [
+            { "action": "Send 120 requests to GET /v1/products within 60 s.", "test_data": "", "expected_result": "All return 200; RateLimit-Remaining decreases to 0." },
+            { "action": "Send request number 121.", "test_data": "", "expected_result": "429 with Retry-After in seconds (1 to 60) and a problem+json body with code RATE_LIMITED." },
+            { "action": "Wait for the Retry-After seconds and send again.", "test_data": "", "expected_result": "200; RateLimit-Remaining is reset." }
+          ]
+        }
+      ]
+    }
+  ]
+}

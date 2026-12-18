@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update test_cases\n        set folder_id = $3, updated_by = $4, updated_at = now()\n        where project_id = $1 and id = any($2) and folder_id is distinct from $3\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3ff43569eec113015d1d119e5b4494ebc34036c432baee81bdcec81c0aa6a31b"
+}

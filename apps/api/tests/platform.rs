@@ -51,6 +51,20 @@ fn openapi_documents_every_route_and_its_security() {
         "/v1/workspaces/{workspace_id}/members/{user_id}",
         "/v1/workspaces/{workspace_id}/projects",
         "/v1/workspaces/{workspace_id}/projects/{project_id}",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/folders",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/folders/{folder_id}",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/folders/{folder_id}/move",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/bulk",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/export",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/import",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/archive",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/restore",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/duplicate",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/versions",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/versions/{version}",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/versions/{version}/restore",
     ] {
         assert!(paths.contains_key(expected), "missing path {expected}");
     }

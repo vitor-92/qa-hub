@@ -1,0 +1,94 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into test_cases (\n            id, project_id, number, key, folder_id, title, objective, preconditions,\n            priority, status, type, automation, labels, estimated_minutes, owner_id,\n            source, source_meta, version, created_by, updated_by, created_at, updated_at\n        )\n        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, 1, $18, $18,\n                coalesce($19, now()), coalesce($19, now()))\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        {
+          "Custom": {
+            "name": "test_case_priority",
+            "kind": {
+              "Enum": [
+                "critical",
+                "high",
+                "medium",
+                "low"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "test_case_status",
+            "kind": {
+              "Enum": [
+                "draft",
+                "ready",
+                "deprecated"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "test_case_type",
+            "kind": {
+              "Enum": [
+                "functional",
+                "smoke",
+                "regression",
+                "integration",
+                "e2e",
+                "performance",
+                "security",
+                "usability",
+                "accessibility"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "test_automation",
+            "kind": {
+              "Enum": [
+                "manual",
+                "automated",
+                "to_automate"
+              ]
+            }
+          }
+        },
+        "TextArray",
+        "Int4",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "test_case_source",
+            "kind": {
+              "Enum": [
+                "manual",
+                "ai",
+                "import"
+              ]
+            }
+          }
+        },
+        "Jsonb",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2958d3692ceffb16fff2de598912882fc25f78aba4549ad887ad01516ae65a48"
+}

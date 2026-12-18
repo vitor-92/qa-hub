@@ -90,3 +90,12 @@ download through the API.
   shared volume.
 - The seed writes demo screenshots through the same trait, so `pnpm db:seed`
   fills whichever backend is configured.
+
+## Update (2026-12)
+
+MinIO stopped publishing community container images, so the local
+S3-compatible store is now [RustFS](https://github.com/rustfs/rustfs), behind
+the compose profile `s3` (`pnpm infra:s3`). Nothing in the `s3` backend
+changed: an upload, an authorized download with identical bytes and a
+delete were checked against RustFS. Where this record says "MinIO", read "the
+local S3-compatible store".

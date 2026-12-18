@@ -4426,7 +4426,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Workspace or document not found */
+            /** @description Workspace or document not found, or the parent page or space is gone (`confluence_not_found`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -4611,6 +4611,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Atlassian refused the credentials (`jira_unauthorized`) or could not be reached (`jira_unreachable`) */
             502: {
                 headers: {
@@ -4776,6 +4785,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Atlassian refused the credentials or could not be reached */
             502: {
                 headers: {
@@ -4835,7 +4853,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Workspace not found */
+            /** @description Workspace not found, or Confluence answered not found (`confluence_not_found`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -4846,6 +4864,15 @@ export interface operations {
             };
             /** @description Not connected */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Confluence is rate limiting (`confluence_rate_limited`) */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4912,7 +4939,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Workspace not found */
+            /** @description Workspace not found, or Jira answered not found (`jira_not_found`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5020,6 +5047,15 @@ export interface operations {
             };
             /** @description Not a Jira project key */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5266,7 +5302,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Workspace or project not found */
+            /** @description Workspace or project not found, or Jira answered not found (`jira_not_found`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5286,6 +5322,15 @@ export interface operations {
             };
             /** @description Jira rejected the query (`jira_validation`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6611,7 +6656,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Workspace, project or case not found */
+            /** @description Workspace, project or case not found, or Jira answered not found (`jira_not_found`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -6631,6 +6676,15 @@ export interface operations {
             };
             /** @description Jira rejected a field (`jira_validation`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6734,6 +6788,15 @@ export interface operations {
             };
             /** @description Not an issue key, or too many links */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -199,6 +199,7 @@ async fn reload(state: &AppState, workspace_id: Uuid) -> ApiResult<AtlassianConn
         (status = 404, description = "Workspace not found", body = ErrorBody),
         (status = 409, description = "Already connected; change it with PATCH", body = ErrorBody),
         (status = 422, description = "Invalid input, e.g. a site that is not `https://*.atlassian.net`", body = ErrorBody),
+        (status = 429, description = "Jira is rate limiting (`jira_rate_limited`)", body = ErrorBody),
         (status = 502, description = "Atlassian refused the credentials (`jira_unauthorized`) or could not be reached (`jira_unreachable`)", body = ErrorBody),
         (status = 503, description = "Integrations are turned off on this server", body = ErrorBody),
     )
@@ -304,6 +305,7 @@ pub struct UpdateAtlassianRequest {
         (status = 404, description = "Workspace not found", body = ErrorBody),
         (status = 409, description = "Not connected (`integration_not_connected`)", body = ErrorBody),
         (status = 422, description = "Invalid input", body = ErrorBody),
+        (status = 429, description = "Jira is rate limiting (`jira_rate_limited`)", body = ErrorBody),
         (status = 502, description = "Atlassian refused the credentials or could not be reached", body = ErrorBody),
         (status = 503, description = "Integrations are turned off on this server", body = ErrorBody),
     )
@@ -489,7 +491,7 @@ pub struct JiraProject {
         (status = 200, description = "Jira projects, by key", body = [JiraProject]),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 403, description = "Caller may not manage integrations", body = ErrorBody),
-        (status = 404, description = "Workspace not found", body = ErrorBody),
+        (status = 404, description = "Workspace not found, or Jira answered not found (`jira_not_found`)", body = ErrorBody),
         (status = 409, description = "Not connected", body = ErrorBody),
         (status = 429, description = "Jira is rate limiting (`jira_rate_limited`)", body = ErrorBody),
         (status = 502, description = "Jira refused the credentials or could not be reached", body = ErrorBody),
@@ -549,6 +551,7 @@ pub struct JiraIssueType {
         (status = 404, description = "Workspace or Jira project not found", body = ErrorBody),
         (status = 409, description = "Not connected", body = ErrorBody),
         (status = 422, description = "Not a Jira project key", body = ErrorBody),
+        (status = 429, description = "Jira is rate limiting (`jira_rate_limited`)", body = ErrorBody),
         (status = 502, description = "Jira refused the credentials or could not be reached", body = ErrorBody),
         (status = 503, description = "Integrations are turned off on this server", body = ErrorBody),
     )
@@ -608,8 +611,9 @@ pub struct ConfluenceSpace {
         (status = 200, description = "Spaces", body = [ConfluenceSpace]),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 403, description = "Caller may not manage integrations", body = ErrorBody),
-        (status = 404, description = "Workspace not found", body = ErrorBody),
+        (status = 404, description = "Workspace not found, or Confluence answered not found (`confluence_not_found`)", body = ErrorBody),
         (status = 409, description = "Not connected", body = ErrorBody),
+        (status = 429, description = "Confluence is rate limiting (`confluence_rate_limited`)", body = ErrorBody),
         (status = 502, description = "Confluence refused the credentials or could not be reached", body = ErrorBody),
         (status = 503, description = "Integrations are turned off on this server", body = ErrorBody),
     )

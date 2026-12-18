@@ -1563,7 +1563,7 @@
             }
           },
           "404": {
-            "description": "Workspace or document not found",
+            "description": "Workspace or document not found, or the parent page or space is gone (`confluence_not_found`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1798,6 +1798,16 @@
               }
             }
           },
+          "429": {
+            "description": "Jira is rate limiting (`jira_rate_limited`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "502": {
             "description": "Atlassian refused the credentials (`jira_unauthorized`) or could not be reached (`jira_unreachable`)",
             "content": {
@@ -2003,6 +2013,16 @@
               }
             }
           },
+          "429": {
+            "description": "Jira is rate limiting (`jira_rate_limited`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "502": {
             "description": "Atlassian refused the credentials or could not be reached",
             "content": {
@@ -2085,7 +2105,7 @@
             }
           },
           "404": {
-            "description": "Workspace not found",
+            "description": "Workspace not found, or Confluence answered not found (`confluence_not_found`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2096,6 +2116,16 @@
           },
           "409": {
             "description": "Not connected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Confluence is rate limiting (`confluence_rate_limited`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2186,7 +2216,7 @@
             }
           },
           "404": {
-            "description": "Workspace not found",
+            "description": "Workspace not found, or Jira answered not found (`jira_not_found`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2327,6 +2357,16 @@
           },
           "422": {
             "description": "Not a Jira project key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Jira is rate limiting (`jira_rate_limited`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2664,7 +2704,7 @@
             }
           },
           "404": {
-            "description": "Workspace or project not found",
+            "description": "Workspace or project not found, or Jira answered not found (`jira_not_found`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2685,6 +2725,16 @@
           },
           "422": {
             "description": "Jira rejected the query (`jira_validation`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Jira is rate limiting (`jira_rate_limited`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4804,7 +4854,7 @@
             }
           },
           "404": {
-            "description": "Workspace, project or case not found",
+            "description": "Workspace, project or case not found, or Jira answered not found (`jira_not_found`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4825,6 +4875,16 @@
           },
           "422": {
             "description": "Jira rejected a field (`jira_validation`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Jira is rate limiting (`jira_rate_limited`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4972,6 +5032,16 @@
           },
           "422": {
             "description": "Not an issue key, or too many links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Jira is rate limiting (`jira_rate_limited`)",
             "content": {
               "application/json": {
                 "schema": {

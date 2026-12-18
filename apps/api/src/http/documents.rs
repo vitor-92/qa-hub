@@ -611,7 +611,10 @@ pub async fn update(
     let version = db::documents::lock(&mut *tx, workspace_id, id)
         .await?
         .ok_or(ApiError::NotFound("document"))?;
-    if version != body.version {
+    // `row` was read before the lock: if a save landed in between, the fields
+    // merged above are stale, so this is a conflict even when the client
+    // sent the newest version.
+    if version != body.version || version != row.version {
         return Err(ApiError::VersionConflict(format!(
             "\"{}\" was changed by someone else: you edited version {}, the current version is {version}",
             row.title, body.version
@@ -713,7 +716,7 @@ fn confluence_conflict(remote: u32, stored: i32) -> ApiError {
         (status = 400, description = "Malformed request body", body = ErrorBody),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 403, description = "Caller may not write tests", body = ErrorBody),
-        (status = 404, description = "Workspace or document not found", body = ErrorBody),
+        (status = 404, description = "Workspace or document not found, or the parent page or space is gone (`confluence_not_found`)", body = ErrorBody),
         (status = 409, description = "The page changed in Confluence (`confluence_conflict`), or no project with a Confluence space (`integration_not_configured`), or Atlassian is not connected", body = ErrorBody),
         (status = 422, description = "Confluence rejected the page (`confluence_validation`), e.g. a title already used in the space", body = ErrorBody),
         (status = 429, description = "Confluence is rate limiting (`confluence_rate_limited`)", body = ErrorBody),

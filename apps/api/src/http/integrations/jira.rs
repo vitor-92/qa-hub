@@ -247,9 +247,10 @@ pub struct IssueSearchQuery {
         (status = 400, description = "Malformed query string", body = ErrorBody),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 403, description = "Caller may not write tests", body = ErrorBody),
-        (status = 404, description = "Workspace or project not found", body = ErrorBody),
+        (status = 404, description = "Workspace or project not found, or Jira answered not found (`jira_not_found`)", body = ErrorBody),
         (status = 409, description = "Not connected", body = ErrorBody),
         (status = 422, description = "Jira rejected the query (`jira_validation`)", body = ErrorBody),
+        (status = 429, description = "Jira is rate limiting (`jira_rate_limited`)", body = ErrorBody),
         (status = 502, description = "Jira refused the credentials or could not be reached", body = ErrorBody),
         (status = 503, description = "Integrations are turned off on this server", body = ErrorBody),
     )
@@ -391,6 +392,16 @@ pub async fn create_bug(
     Path((workspace_id, project_id, execution_id)): Path<(Uuid, Uuid, Uuid)>,
     ValidatedJson(body): ValidatedJson<CreateJiraBugRequest>,
 ) -> ApiResult<(StatusCode, Json<CreatedJiraBug>)> {
+    let (project, cycle, execution) = execution_for(
+        &state,
+        &user,
+        workspace_id,
+        project_id,
+        execution_id,
+        Permission::ExecuteTests,
+    )
+    .await?;
+
     let labels: Vec<String> = body.labels.iter().map(|l| l.trim().to_owned()).collect();
     let mut problems = Vec::new();
     if labels.len() > LABELS_MAX {
@@ -404,16 +415,6 @@ pub async fn create_bug(
     if !problems.is_empty() {
         return Err(ApiError::Validation(problems));
     }
-
-    let (project, cycle, execution) = execution_for(
-        &state,
-        &user,
-        workspace_id,
-        project_id,
-        execution_id,
-        Permission::ExecuteTests,
-    )
-    .await?;
     integrations::keyring(&state.config.integrations)?;
     let settings = settings_for(
         &state,
@@ -696,6 +697,7 @@ async fn add_case_link(
         (status = 404, description = "Workspace, project, case or Jira issue (`jira_not_found`) not found", body = ErrorBody),
         (status = 409, description = "The case changed (`version_conflict`), the project is archived, or Jira is not connected", body = ErrorBody),
         (status = 422, description = "Not an issue key, or too many links", body = ErrorBody),
+        (status = 429, description = "Jira is rate limiting (`jira_rate_limited`)", body = ErrorBody),
         (status = 502, description = "Jira refused the credentials or could not be reached", body = ErrorBody),
         (status = 503, description = "Integrations are turned off on this server", body = ErrorBody),
     )
@@ -706,13 +708,6 @@ pub async fn link_case_issue(
     Path((workspace_id, project_id, case_ref)): Path<(Uuid, Uuid, String)>,
     ValidatedJson(body): ValidatedJson<LinkJiraIssueRequest>,
 ) -> ApiResult<Json<TestCase>> {
-    let key = body.key.to_ascii_uppercase();
-    if !is_issue_key(&key) {
-        return Err(ApiError::invalid_field(
-            "key",
-            "must be a Jira issue key such as PAY-123",
-        ));
-    }
     let project = project_for(
         &state,
         &user,
@@ -721,6 +716,13 @@ pub async fn link_case_issue(
         Permission::WriteTests,
     )
     .await?;
+    let key = body.key.to_ascii_uppercase();
+    if !is_issue_key(&key) {
+        return Err(ApiError::invalid_field(
+            "key",
+            "must be a Jira issue key such as PAY-123",
+        ));
+    }
     let connection = integrations::connection(&state, workspace_id).await?;
     let issue = match connection.client.jira().get_issue(&key).await {
         Ok(issue) => issue,
@@ -803,9 +805,10 @@ pub struct PushedCase {
         (status = 400, description = "Malformed request body", body = ErrorBody),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 403, description = "Caller may not write tests", body = ErrorBody),
-        (status = 404, description = "Workspace, project or case not found", body = ErrorBody),
+        (status = 404, description = "Workspace, project or case not found, or Jira answered not found (`jira_not_found`)", body = ErrorBody),
         (status = 409, description = "Already pushed (`jira_issue_exists`), Jira not connected or not configured, or the project is archived", body = ErrorBody),
         (status = 422, description = "Jira rejected a field (`jira_validation`)", body = ErrorBody),
+        (status = 429, description = "Jira is rate limiting (`jira_rate_limited`)", body = ErrorBody),
         (status = 502, description = "Jira refused the credentials or could not be reached", body = ErrorBody),
         (status = 503, description = "Integrations are turned off on this server", body = ErrorBody),
     )
@@ -928,9 +931,16 @@ pub async fn push_case(
     .await
     {
         Ok(version) => version,
-        Err(ApiError::Validation(_)) => {
+        // The issue exists in Jira by now, so a case that can't take the link
+        // (too many links, or content that no longer validates) is a warning.
+        Err(ApiError::Validation(problems)) => {
+            let reasons: Vec<String> = problems
+                .iter()
+                .map(|problem| format!("{}: {}", problem.field, problem.message))
+                .collect();
             warnings.push(format!(
-                "the case has {LINKS_MAX} links already; the issue was not linked"
+                "the issue was not linked to the case ({})",
+                reasons.join("; ")
             ));
             None
         }

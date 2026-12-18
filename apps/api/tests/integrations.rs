@@ -957,3 +957,116 @@ async fn a_case_is_pushed_to_jira_with_its_steps(db: PgPool) {
         StatusCode::FORBIDDEN
     );
 }
+
+#[sqlx::test]
+async fn strangers_and_other_workspaces_reach_nothing(db: PgPool) {
+    let s = failed_execution(db).await;
+    s.app.connect_atlassian(&s.owner, &s.server).await;
+    s.app.configure_project(&s.owner, &s.lib).await;
+    s.app
+        .create_case(&s.owner, &s.lib, three_step_case("Refund"))
+        .await;
+    let calls_before = s.server.received_requests().await.unwrap().len();
+
+    // Someone with their own workspace, connected to their own site.
+    let stranger = s.app.register("Stan Stranger").await;
+    let their_server = atlassian::server().await;
+    s.app.connect_atlassian(&stranger, &their_server).await;
+    let base = integrations(&s.owner);
+    let cookie = Some(stranger.cookie.as_str());
+    let responses = [
+        s.app
+            .post(
+                &format!("{base}/atlassian"),
+                json!({ "base_url": s.server.uri(), "email": EMAIL, "api_token": TOKEN }),
+                cookie,
+            )
+            .await,
+        s.app
+            .patch(&format!("{base}/atlassian"), json!({}), cookie)
+            .await,
+        s.app
+            .put(
+                &format!("{base}/projects/{}", s.lib.project_id),
+                json!({}),
+                cookie,
+            )
+            .await,
+        s.app
+            .get(&format!("{base}/jira/search?q=pay"), cookie)
+            .await,
+        s.app
+            .get(&format!("{base}/jira/issues?keys=PAY-1"), cookie)
+            .await,
+        s.app
+            .get(&format!("{base}/atlassian/confluence/spaces"), cookie)
+            .await,
+        // A bad body still answers 404: authorization comes first.
+        s.app
+            .post(&s.bug_path(), json!({ "labels": ["has space"] }), cookie)
+            .await,
+        s.app
+            .post(
+                &s.lib.path("/cases/CHK-T2/jira-links"),
+                json!({ "key": "not a key" }),
+                cookie,
+            )
+            .await,
+        s.app
+            .post(&s.lib.path("/cases/CHK-T2/jira-issue"), json!({}), cookie)
+            .await,
+    ];
+    for response in responses {
+        assert_eq!(response.status, StatusCode::NOT_FOUND, "{}", response.body);
+    }
+
+    // The owner's project and execution, addressed through the stranger's
+    // own workspace, are not found either.
+    let theirs = |rest: &str| {
+        format!(
+            "/v1/workspaces/{}/projects/{}{rest}",
+            stranger.workspace_id, s.lib.project_id
+        )
+    };
+    for response in [
+        s.app
+            .post(
+                &theirs(&format!("/executions/{}/jira-bug", s.execution)),
+                json!({}),
+                cookie,
+            )
+            .await,
+        s.app
+            .post(&theirs("/cases/CHK-T2/jira-issue"), json!({}), cookie)
+            .await,
+        s.app
+            .put(
+                &format!("{}/projects/{}", integrations(&stranger), s.lib.project_id),
+                json!({ "jira_project_key": "PAY" }),
+                cookie,
+            )
+            .await,
+        s.app
+            .get(
+                &format!(
+                    "{}/jira/search?q=pay&project_id={}",
+                    integrations(&stranger),
+                    s.lib.project_id
+                ),
+                cookie,
+            )
+            .await,
+    ] {
+        assert_eq!(response.status, StatusCode::NOT_FOUND, "{}", response.body);
+    }
+
+    // Nothing reached the owner's Jira, and the stranger's site saw no writes.
+    assert_eq!(
+        s.server.received_requests().await.unwrap().len(),
+        calls_before
+    );
+    assert_eq!(
+        atlassian::count(&their_server, "POST", "/rest/api/3/issue").await,
+        0
+    );
+}

@@ -207,6 +207,65 @@ async fn viewers_read_documents_and_strangers_get_404(db: PgPool) {
         app.get(&path, Some(&stranger.cookie)).await.status,
         StatusCode::NOT_FOUND
     );
+    let doc_id = doc["id"].as_str().unwrap();
+    for response in [
+        app.patch(
+            &path,
+            json!({ "version": 2, "title": "Mine" }),
+            Some(&stranger.cookie),
+        )
+        .await,
+        app.delete(&path, Some(&stranger.cookie)).await,
+        app.post(
+            &format!("{path}/publish"),
+            json!({}),
+            Some(&stranger.cookie),
+        )
+        .await,
+        app.post(
+            &documents(&owner),
+            json!({ "title": "X" }),
+            Some(&stranger.cookie),
+        )
+        .await,
+        app.post(
+            &format!("{}/from-markdown", documents(&owner)),
+            json!({ "markdown": "# X" }),
+            Some(&stranger.cookie),
+        )
+        .await,
+        // The owner's document, through the stranger's own workspace.
+        app.get(
+            &format!("{}/{doc_id}", documents(&stranger)),
+            Some(&stranger.cookie),
+        )
+        .await,
+    ] {
+        assert_eq!(response.status, StatusCode::NOT_FOUND, "{}", response.body);
+    }
+    // A project of another workspace can't be attached to a document.
+    let lib = app.library(&owner, "CHK").await;
+    let foreign = app
+        .post(
+            &documents(&stranger),
+            json!({ "title": "X", "project_id": lib.project_id }),
+            Some(&stranger.cookie),
+        )
+        .await;
+    assert_eq!(
+        foreign.status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        foreign.body
+    );
+    let foreign = app
+        .post(
+            &format!("{}/from-cycle-report", documents(&stranger)),
+            json!({ "project_id": lib.project_id, "cycle_id": lib.project_id }),
+            Some(&stranger.cookie),
+        )
+        .await;
+    assert_eq!(foreign.status, StatusCode::NOT_FOUND, "{}", foreign.body);
     assert_eq!(
         app.get(&documents(&owner), Some(&stranger.cookie))
             .await

@@ -206,16 +206,21 @@ async fn validated(
     }
 }
 
-/// Checks that `folder_id`, when given, is a folder of the project.
+/// Checks that `folder_id`, when given, is a folder of the project. Takes the
+/// project's folder lock first, so the folder cannot be deleted before the
+/// caller's transaction files a case in it.
 async fn check_folder(
-    db: impl sqlx::PgExecutor<'_>,
+    conn: &mut sqlx::PgConnection,
     project_id: Uuid,
     folder_id: Option<Uuid>,
 ) -> ApiResult<()> {
-    if let Some(folder_id) = folder_id
-        && db::test_folders::find(db, project_id, folder_id)
-            .await?
-            .is_none()
+    let Some(folder_id) = folder_id else {
+        return Ok(());
+    };
+    db::test_folders::lock_tree(&mut *conn, project_id).await?;
+    if db::test_folders::find(&mut *conn, project_id, folder_id)
+        .await?
+        .is_none()
     {
         return Err(ApiError::invalid_field(
             "folder_id",

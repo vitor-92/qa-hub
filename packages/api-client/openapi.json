@@ -1757,7 +1757,7 @@
           "test-cases"
         ],
         "summary": "Import test cases from CSV, all or nothing.",
-        "description": "The body is the CSV file itself (`Content-Type: text/csv`, at most 2 MiB).\nA row whose Key is an existing case of this project updates that case:\nthe columns in the file replace its values and, when the content changes,\nit gets a new version. Any other row creates a case. Missing folders are\ncreated. The report lists every problem by row and column; when there is\nany, or with `dry_run=true`, nothing is written.",
+        "description": "The body is the CSV file itself (`Content-Type: text/csv`, at most 2 MiB).\nA row whose Key is an existing case of this project updates that case:\nthe columns in the file replace its values and, when the content changes,\nit gets a new version. Any other row creates a case. Missing folders are\ncreated. The report lists every problem by row and column; when there is\nany, or with `dry_run=true`, nothing is written.\n\nUpdates do not carry a version: like a bulk edit, an import applies to\nthe cases as they are when it runs, replacing edits made after the file\nwas exported.",
         "operationId": "import",
         "parameters": [
           {

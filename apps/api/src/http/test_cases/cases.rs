@@ -423,7 +423,7 @@ pub async fn create(
 
     let mut tx = state.db.begin().await?;
     let content = validated(&mut tx, workspace_id, content).await?;
-    check_folder(&mut *tx, project.id, body.folder_id).await?;
+    check_folder(&mut tx, project.id, body.folder_id).await?;
 
     let number = db::test_cases::allocate_numbers(&mut *tx, project.id, 1).await?;
     let (case_id, key) = db::test_cases::insert(
@@ -634,7 +634,7 @@ pub async fn update(
     if let Some(folder_id) = body.folder_id
         && folder_id != row.folder_id
     {
-        check_folder(&mut *tx, project.id, folder_id).await?;
+        check_folder(&mut tx, project.id, folder_id).await?;
         db::test_cases::set_folder(&mut *tx, project.id, &[case_id], folder_id, user.id).await?;
         changes.push((
             "test_case.moved",
@@ -807,6 +807,14 @@ pub async fn duplicate(
         content.title.chars().take(max_title).collect::<String>()
     );
     content.status = Status::Draft;
+    // An owner who has left the workspace does not carry over to the copy.
+    if let Some(owner_id) = content.owner_id
+        && db::workspaces::find_role(&mut *tx, workspace_id, owner_id)
+            .await?
+            .is_none()
+    {
+        content.owner_id = None;
+    }
 
     let number = db::test_cases::allocate_numbers(&mut *tx, project.id, 1).await?;
     let (case_id, key) = db::test_cases::insert(
@@ -953,7 +961,7 @@ pub async fn bulk_update(
         }
     }
     if let Some(folder_id) = body.folder_id {
-        check_folder(&mut *tx, project.id, folder_id).await?;
+        check_folder(&mut tx, project.id, folder_id).await?;
         let before = db::test_cases::find_many(&mut *tx, project.id, &ids).await?;
         db::test_cases::set_folder(&mut *tx, project.id, &ids, folder_id, user.id).await?;
         updated.extend(

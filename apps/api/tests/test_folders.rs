@@ -301,8 +301,23 @@ async fn folders_follow_the_workspace_rules(db: PgPool) {
     let viewer_delete = app
         .delete(&lib.path(&format!("/folders/{folder}")), Some(&vera.cookie))
         .await;
-    assert_eq!(viewer_create.status, StatusCode::FORBIDDEN);
-    assert_eq!(viewer_delete.status, StatusCode::FORBIDDEN);
+    let viewer_rename = app
+        .patch(
+            &lib.path(&format!("/folders/{folder}")),
+            json!({ "name": "Basket" }),
+            Some(&vera.cookie),
+        )
+        .await;
+    let viewer_move = app
+        .post(
+            &lib.path(&format!("/folders/{folder}/move")),
+            json!({ "parent_id": null, "position": 0 }),
+            Some(&vera.cookie),
+        )
+        .await;
+    for response in [viewer_create, viewer_delete, viewer_rename, viewer_move] {
+        assert_eq!(response.status, StatusCode::FORBIDDEN, "{}", response.body);
+    }
 
     let tester_create = app
         .post(
@@ -315,6 +330,34 @@ async fn folders_follow_the_workspace_rules(db: PgPool) {
 
     let outsider_read = app.get(&lib.path("/folders"), Some(&outsider.cookie)).await;
     assert_eq!(outsider_read.status, StatusCode::NOT_FOUND);
+    let outsider_writes = [
+        app.post(
+            &lib.path("/folders"),
+            json!({ "name": "X" }),
+            Some(&outsider.cookie),
+        )
+        .await,
+        app.patch(
+            &lib.path(&format!("/folders/{folder}")),
+            json!({ "name": "X" }),
+            Some(&outsider.cookie),
+        )
+        .await,
+        app.post(
+            &lib.path(&format!("/folders/{folder}/move")),
+            json!({ "parent_id": null }),
+            Some(&outsider.cookie),
+        )
+        .await,
+        app.delete(
+            &lib.path(&format!("/folders/{folder}")),
+            Some(&outsider.cookie),
+        )
+        .await,
+    ];
+    for response in outsider_writes {
+        assert_eq!(response.status, StatusCode::NOT_FOUND, "{}", response.body);
+    }
 
     // A project id from another workspace is not found either.
     let other = app.library(&outsider, "OUT").await;
@@ -325,4 +368,27 @@ async fn folders_follow_the_workspace_rules(db: PgPool) {
     let response = app.get(&mixed, Some(&ana.cookie)).await;
     assert_eq!(response.status, StatusCode::NOT_FOUND);
     assert_eq!(response.body["error"]["message"], "project not found");
+    let write = app
+        .post(&mixed, json!({ "name": "X" }), Some(&ana.cookie))
+        .await;
+    assert_eq!(write.status, StatusCode::NOT_FOUND);
+    let import = app
+        .post_raw(
+            &mixed.replace("/folders", "/cases/import"),
+            "text/csv",
+            "Title\nX\n",
+            Some(&ana.cookie),
+        )
+        .await;
+    assert_eq!(import.status, StatusCode::NOT_FOUND);
+
+    let names = app.get(&lib.path("/folders"), Some(&ana.cookie)).await;
+    let names: Vec<&str> = names
+        .body
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["Cart", "X"], "only the tester's folder was added");
 }

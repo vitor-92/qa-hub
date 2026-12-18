@@ -156,6 +156,10 @@ pub async fn create(
     check_name(&body.name)?;
 
     let mut tx = state.db.begin().await?;
+    if body.parent_id.is_some() {
+        // A delete of the parent waits for this insert, and the other way round.
+        db::test_folders::lock_tree(&mut *tx, project.id).await?;
+    }
     if let Some(parent_id) = body.parent_id
         && db::test_folders::find(&mut *tx, project.id, parent_id)
             .await?

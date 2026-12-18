@@ -292,6 +292,10 @@ export interface paths {
          *     it gets a new version. Any other row creates a case. Missing folders are
          *     created. The report lists every problem by row and column; when there is
          *     any, or with `dry_run=true`, nothing is written.
+         *
+         *     Updates do not carry a version: like a bulk edit, an import applies to
+         *     the cases as they are when it runs, replacing edits made after the file
+         *     was exported.
          */
         post: operations["import"];
         delete?: never;

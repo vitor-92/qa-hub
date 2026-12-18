@@ -274,6 +274,10 @@ impl FolderPlan {
 /// it gets a new version. Any other row creates a case. Missing folders are
 /// created. The report lists every problem by row and column; when there is
 /// any, or with `dry_run=true`, nothing is written.
+///
+/// Updates do not carry a version: like a bulk edit, an import applies to
+/// the cases as they are when it runs, replacing edits made after the file
+/// was exported.
 #[utoipa::path(
     post,
     path = "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/import",
@@ -325,7 +329,17 @@ pub async fn import(
     }
     let bytes = axum::body::to_bytes(body, IMPORT_MAX_BYTES)
         .await
-        .map_err(|_| ApiError::PayloadTooLarge("the file is larger than 2 MiB".into()))?;
+        .map_err(|error| {
+            let too_large = error
+                .into_inner()
+                .downcast_ref::<http_body_util::LengthLimitError>()
+                .is_some();
+            if too_large {
+                ApiError::PayloadTooLarge("the file is larger than 2 MiB".into())
+            } else {
+                ApiError::BadRequest("the file could not be read".into())
+            }
+        })?;
     let dry_run = query.dry_run.unwrap_or(false);
 
     let parsed = case_csv::parse(&bytes);

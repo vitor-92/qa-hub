@@ -402,6 +402,55 @@ async fn a_case_is_found_by_key_or_id_only_in_its_own_project(db: PgPool) {
     assert_eq!(missing.status, StatusCode::NOT_FOUND);
 }
 
+/// Every write on the library, sent as `user`.
+async fn library_writes(
+    app: &TestApp,
+    lib: &Library,
+    user: &TestUser,
+    case_id: &str,
+) -> Vec<common::TestResponse> {
+    let cookie = user.cookie.as_str();
+    vec![
+        app.post(&lib.path("/cases"), json!({ "title": "X" }), Some(cookie))
+            .await,
+        patch_case(
+            app,
+            user,
+            lib,
+            "CHK-T1",
+            json!({ "version": 1, "title": "X" }),
+        )
+        .await,
+        app.post(&lib.path("/cases/CHK-T1/archive"), json!({}), Some(cookie))
+            .await,
+        app.post(
+            &lib.path("/cases/CHK-T1/duplicate"),
+            json!({}),
+            Some(cookie),
+        )
+        .await,
+        app.post(
+            &lib.path("/cases/CHK-T1/versions/1/restore"),
+            json!({ "version": 1 }),
+            Some(cookie),
+        )
+        .await,
+        app.post(
+            &lib.path("/cases/bulk"),
+            json!({ "case_ids": [case_id], "status": "ready" }),
+            Some(cookie),
+        )
+        .await,
+        app.post_raw(
+            &lib.path("/cases/import"),
+            "text/csv",
+            "Title\nX\n",
+            Some(cookie),
+        )
+        .await,
+    ]
+}
+
 #[sqlx::test]
 async fn roles_decide_who_reads_and_who_writes(db: PgPool) {
     let app = TestApp::new(db);
@@ -432,56 +481,43 @@ async fn roles_decide_who_reads_and_who_writes(db: PgPool) {
         );
     }
 
-    let writes = [
-        app.post(
-            &lib.path("/cases"),
-            json!({ "title": "X" }),
-            Some(&vera.cookie),
-        )
-        .await,
-        patch_case(
-            &app,
-            &vera,
-            &lib,
-            "CHK-T1",
-            json!({ "version": 1, "title": "X" }),
-        )
-        .await,
-        app.post(
-            &lib.path("/cases/CHK-T1/archive"),
-            json!({}),
-            Some(&vera.cookie),
-        )
-        .await,
-        app.post(
-            &lib.path("/cases/CHK-T1/duplicate"),
-            json!({}),
-            Some(&vera.cookie),
-        )
-        .await,
-        app.post(
-            &lib.path("/cases/CHK-T1/versions/1/restore"),
-            json!({ "version": 1 }),
-            Some(&vera.cookie),
-        )
-        .await,
-        app.post(
-            &lib.path("/cases/bulk"),
-            json!({ "case_ids": [id], "status": "ready" }),
-            Some(&vera.cookie),
-        )
-        .await,
-        app.post_raw(
-            &lib.path("/cases/import"),
-            "text/csv",
-            "Title\nX\n",
-            Some(&vera.cookie),
-        )
-        .await,
-    ];
-    for response in writes {
+    for response in library_writes(&app, &lib, &vera, id).await {
         assert_eq!(response.status, StatusCode::FORBIDDEN, "{}", response.body);
     }
+    // Someone outside the workspace learns nothing, not even that it exists.
+    for response in library_writes(&app, &lib, &outsider, id).await {
+        assert_eq!(response.status, StatusCode::NOT_FOUND, "{}", response.body);
+    }
+    // Nor through a project of their own, naming this project's case.
+    let own = app.library(&outsider, "OUT").await;
+    let by_key = patch_case(
+        &app,
+        &outsider,
+        &own,
+        "CHK-T1",
+        json!({ "version": 1, "title": "X" }),
+    )
+    .await;
+    assert_eq!(by_key.status, StatusCode::NOT_FOUND);
+    let by_id = app
+        .post(
+            &own.path(&format!("/cases/{id}/archive")),
+            json!({}),
+            Some(&outsider.cookie),
+        )
+        .await;
+    assert_eq!(by_id.status, StatusCode::NOT_FOUND);
+    let bulk = app
+        .post(
+            &own.path("/cases/bulk"),
+            json!({ "case_ids": [id], "status": "deprecated" }),
+            Some(&outsider.cookie),
+        )
+        .await;
+    assert_eq!(bulk.status, StatusCode::UNPROCESSABLE_ENTITY);
+    let untouched = app.get(&lib.path("/cases/CHK-T1"), Some(&ana.cookie)).await;
+    assert_eq!(untouched.body["version"], 1);
+    assert_eq!(untouched.body["archived_at"], Value::Null);
 
     let tester = patch_case(
         &app,
@@ -700,6 +736,36 @@ async fn duplicating_makes_a_draft_copy_with_a_new_key(db: PgPool) {
     assert_eq!(copy.body["steps"].as_array().unwrap().len(), 3);
     assert_eq!(copy.body["links"][0]["ref"], "PAY-412");
     assert_eq!(copy.body["source_meta"]["duplicated_from"], "CHK-T1");
+}
+
+#[sqlx::test]
+async fn a_copy_does_not_keep_an_owner_who_left(db: PgPool) {
+    let app = TestApp::new(db);
+    let ana = app.register("Ana Souza").await;
+    let theo = app.register("Theo Tester").await;
+    app.add_member(&ana, &theo, "tester").await;
+    let lib = app.library(&ana, "CHK").await;
+    let mut body = pix_case();
+    body["owner_id"] = json!(theo.id);
+    app.create_case(&ana, &lib, body).await;
+    let removed = app
+        .delete(
+            &format!("/v1/workspaces/{}/members/{}", lib.workspace_id, theo.id),
+            Some(&ana.cookie),
+        )
+        .await;
+    assert_eq!(removed.status, StatusCode::NO_CONTENT);
+
+    let copy = app
+        .post(
+            &lib.path("/cases/CHK-T1/duplicate"),
+            json!({}),
+            Some(&ana.cookie),
+        )
+        .await;
+
+    assert_eq!(copy.status, StatusCode::CREATED, "{}", copy.body);
+    assert_eq!(copy.body["owner"], Value::Null);
 }
 
 #[sqlx::test]

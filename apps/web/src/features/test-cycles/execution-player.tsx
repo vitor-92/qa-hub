@@ -496,7 +496,7 @@ export function ExecutionPlayer({
                               )}
                             >
                               {tStatus(option)}
-                              <kbd className="ml-1 hidden font-mono text-[0.625rem] opacity-60 sm:inline">
+                              <kbd aria-hidden className="ml-1 hidden font-mono text-[0.625rem] opacity-60 sm:inline">
                                 {option[0]?.toUpperCase()}
                               </kbd>
                             </button>

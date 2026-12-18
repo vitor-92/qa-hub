@@ -47,6 +47,7 @@ const CASES: EvalCase[] = [
         allowLocalRepositories: true,
         onEvent: (event) => {
           if (event.type === "denied") console.error(`   guard denied ${event.tool}: ${event.reason}`);
+          if (event.type === "status" && event.message.startsWith("Static analysis")) console.error(`   ${event.message}`);
         },
       });
       return { ...summarize(outcome), grade: gradeTinyShopAudit(outcome.output) };

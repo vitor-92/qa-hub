@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select status as \"status: AgentRunStatus\" from agent_runs where id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: AgentRunStatus",
+        "type_info": {
+          "Custom": {
+            "name": "agent_run_status",
+            "kind": {
+              "Enum": [
+                "queued",
+                "running",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3eb107732134a9a66edf4c67012b2c94b6e2224928bec7e3df625fc451f5a7c7"
+}

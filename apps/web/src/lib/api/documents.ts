@@ -8,7 +8,7 @@ import { request } from "./http";
 
 export type Document = Schemas["Document"];
 export type DocumentSummary = Schemas["DocumentSummary"];
-export type DocumentKind = Schemas["DocumentKind"];
+export type DocKind = Schemas["DocKind"];
 export type DocumentSource = Schemas["DocumentSource"];
 export type DocumentSync = Schemas["DocumentSync"];
 export type SyncState = Schemas["SyncState"];
@@ -16,7 +16,7 @@ export type CreateDocumentInput = Schemas["CreateDocumentRequest"];
 export type UpdateDocumentInput = Schemas["UpdateDocumentRequest"];
 export type DocumentFromMarkdownInput = Schemas["DocumentFromMarkdownRequest"];
 
-export const DOCUMENT_KINDS: readonly DocumentKind[] = ["test_plan", "test_strategy", "release_test_report", "other"];
+export const DOCUMENT_KINDS: readonly DocKind[] = ["test_plan", "test_strategy", "release_test_report", "other"];
 
 /** Same-origin prefix that Next.js rewrites to the API (see `next.config.ts`). */
 const BROWSER_BASE_URL = "/api";

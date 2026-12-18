@@ -58,6 +58,12 @@ pub enum ApiError {
         message: String,
         fields: Vec<FieldError>,
     },
+    /// The agents service is not configured or cannot be reached.
+    #[error("{0}")]
+    AgentsUnavailable(String),
+    /// The workspace already has as many agent runs in progress as allowed.
+    #[error("{0}")]
+    TooManyRuns(String),
     #[error("internal server error")]
     Internal(#[from] anyhow::Error),
 }
@@ -121,6 +127,8 @@ impl ApiError {
             Self::Validation(_) => StatusCode::UNPROCESSABLE_ENTITY,
             Self::BadRequest(_) => StatusCode::BAD_REQUEST,
             Self::Coded { status, .. } => *status,
+            Self::AgentsUnavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
+            Self::TooManyRuns(_) => StatusCode::TOO_MANY_REQUESTS,
             Self::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
@@ -142,6 +150,8 @@ impl ApiError {
             Self::Validation(_) => "validation_failed",
             Self::BadRequest(_) => "bad_request",
             Self::Coded { code, .. } => code,
+            Self::AgentsUnavailable(_) => "agents_unavailable",
+            Self::TooManyRuns(_) => "too_many_runs",
             Self::Internal(_) => "internal_error",
         }
     }

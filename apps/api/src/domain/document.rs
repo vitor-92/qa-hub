@@ -9,10 +9,13 @@ pub const TITLE_MAX: usize = 200;
 /// Longest document body, in characters.
 pub const BODY_MAX: usize = 200_000;
 
-/// What a document is.
+// Published as `DocKind`: AI Studio's `DocumentKind`, what the documentation
+// task can write, is a narrower enum with the same name.
+/// What a document in Docs is.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, ToSchema, sqlx::Type,
 )]
+#[schema(as = DocKind)]
 #[serde(rename_all = "snake_case")]
 #[sqlx(type_name = "document_kind", rename_all = "snake_case")]
 pub enum DocumentKind {

@@ -4,6 +4,9 @@ import { SESSION_COOKIE } from "@/lib/auth/session-cookie";
 
 import { request } from "./http";
 import type {
+  AgentProvider,
+  AgentRun,
+  AgentRunPage,
   CoverageReport,
   CycleReport,
   Dashboard,
@@ -197,6 +200,30 @@ export function fetchFlaky(sessionToken: string, workspaceId: string, projectId:
 /** The dashboard numbers and recent activity of a workspace. */
 export function fetchDashboard(sessionToken: string, workspaceId: string): Promise<Dashboard> {
   return request<Dashboard>(serverBaseUrl(), `${workspacePath(workspaceId)}/dashboard`, {
+    headers: sessionHeaders(sessionToken),
+  });
+}
+
+/** A page of the workspace's agent runs. `query` is the list's query string without the `?`. */
+export function fetchAgentRuns(sessionToken: string, workspaceId: string, query = ""): Promise<AgentRunPage> {
+  const suffix = query ? `?${query}` : "";
+  return request<AgentRunPage>(serverBaseUrl(), `${workspacePath(workspaceId)}/agent-runs${suffix}`, {
+    headers: sessionHeaders(sessionToken),
+  });
+}
+
+/** An agent run with its input and output. */
+export function fetchAgentRun(sessionToken: string, workspaceId: string, runId: string): Promise<AgentRun> {
+  return request<AgentRun>(
+    serverBaseUrl(),
+    `${workspacePath(workspaceId)}/agent-runs/${encodeURIComponent(runId)}`,
+    { headers: sessionHeaders(sessionToken) },
+  );
+}
+
+/** The agents service's providers. Fails with `agents_unavailable` when it is down or not configured. */
+export function fetchProviders(sessionToken: string, workspaceId: string): Promise<AgentProvider[]> {
+  return request<AgentProvider[]>(serverBaseUrl(), `${workspacePath(workspaceId)}/agents/providers`, {
     headers: sessionHeaders(sessionToken),
   });
 }

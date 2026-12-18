@@ -236,6 +236,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspace_id}/agent-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the agent runs of a workspace, newest first. */
+        get: operations["list_agent_runs"];
+        put?: never;
+        /**
+         * Start an agent run. The run is created, handed to the agents service and
+         *     followed in the background; watch it on `/events`.
+         */
+        post: operations["start_agent_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/agent-runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An agent run with its input and output. */
+        get: operations["get_agent_run"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/agent-runs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a queued or running run. The agents service stops it and the run
+         *     ends as `cancelled`; when the agents service no longer runs it, it is
+         *     marked cancelled at once.
+         */
+        post: operations["cancel_agent_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/agent-runs/{run_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live progress of a run as server-sent events.
+         * @description Sends every stored event after `Last-Event-ID` as `progress` events (the
+         *     SSE `id` is the event's `seq`), then live ones as they arrive, then one
+         *     `done` event whose data is the run summary, and closes. A comment is sent
+         *     every 15 seconds while nothing happens. Close the `EventSource` on `done`,
+         *     or it reconnects and receives `done` again.
+         */
+        get: operations["stream_agent_run_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/agents/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The providers of the agents service and whether each can run now. */
+        get: operations["list_agent_providers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspace_id}/dashboard": {
         parameters: {
             query?: never;
@@ -607,6 +707,27 @@ export interface paths {
         head?: never;
         /** Rename, describe, archive or restore a project. */
         patch: operations["update"];
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/agent-runs/{run_id}/save-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save generated test cases to the library of a project. The selected cases
+         *     are created as drafts with `source = ai` and `source_meta` naming the run,
+         *     in one transaction: all of them or none.
+         */
+        post: operations["save_generated_cases"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/workspaces/{workspace_id}/projects/{project_id}/cases": {
@@ -1389,6 +1510,150 @@ export interface components {
             email: string;
             role: components["schemas"]["Role"];
         };
+        /** @description A provider the agents service can run tasks on. */
+        AgentProvider: {
+            /** @description Whether it can run now (signed in, model pulled…). */
+            available: boolean;
+            /** @description Version detected, or why it is unavailable. */
+            detail: string;
+            /** @example claude-code */
+            id: string;
+            /** @example Claude Code (Agent SDK) */
+            label: string;
+            /** @description Can run repository tasks. */
+            repository_access: boolean;
+            subagents: boolean;
+        };
+        /** @description A run with its input and, once it succeeded, its output. */
+        AgentRun: {
+            /** Format: date-time */
+            created_at: string;
+            created_by?: components["schemas"]["UserRef"] | null;
+            /** Format: int64 */
+            duration_ms?: number | null;
+            error?: components["schemas"]["AgentRunError"] | null;
+            /** Format: date-time */
+            finished_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description The task input that was sent, as the agents service defines it. */
+            input: Record<string, never>;
+            label: string;
+            /** @description Model reported by the provider, e.g. `claude-sonnet-4-5` or `replay`. */
+            model?: string | null;
+            /**
+             * @description The validated task output: a `TestCaseSet`, `RepoAudit`, `TestPlan` or
+             *     `TestDocument` (with `markdown`). Model-written text: render it as
+             *     text, never as HTML.
+             */
+            output?: Record<string, never> | null;
+            /** Format: uuid */
+            project_id?: string | null;
+            /** @example claude-code */
+            provider: string;
+            repository_url?: string | null;
+            /** Format: date-time */
+            started_at?: string | null;
+            /**
+             * @description Deterministic facts from `qa-analyze` for repository tasks:
+             *     `{ status: "ok", facts }`, or `{ status, reason }` when unavailable.
+             */
+            static_analysis?: Record<string, never> | null;
+            status: components["schemas"]["AgentRunStatus"];
+            task: components["schemas"]["AgentTask"];
+            /** Format: int32 */
+            turns?: number | null;
+            usage?: components["schemas"]["AgentRunUsage"] | null;
+            /** Format: uuid */
+            workspace_id: string;
+        };
+        /** @description Why a run failed or was refused. */
+        AgentRunError: {
+            /**
+             * @description `interrupted`, `agents_unreachable`, `max_turns`, `timeout`,
+             *     `invalid_output`, `validation_failed`…
+             */
+            code: string;
+            message: string;
+        };
+        /** @description One progress event, as sent in the `data` of an SSE `progress` event. */
+        AgentRunEvent: {
+            /** Format: date-time */
+            at: string;
+            /**
+             * @description The event as the agents service sent it: `{ type, message }`,
+             *     `{ type, tool, summary }`, `{ type, text }`…
+             */
+            payload: Record<string, never>;
+            /**
+             * Format: int32
+             * @description 1, 2, 3… Also the SSE event id, sent back as `Last-Event-ID`.
+             */
+            seq: number;
+            /** @description `status`, `text`, `tool`, `subagent` or `denied`. */
+            type: string;
+        };
+        /** @description One page of runs, newest first. */
+        AgentRunPage: {
+            items: components["schemas"]["AgentRunSummary"][];
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            /** Format: int64 */
+            total: number;
+        };
+        /**
+         * @description Lifecycle of a run. `queued` and `running` are active; the others are final.
+         * @enum {string}
+         */
+        AgentRunStatus: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+        /** @description A row of the run list. */
+        AgentRunSummary: {
+            /** Format: date-time */
+            created_at: string;
+            created_by?: components["schemas"]["UserRef"] | null;
+            error?: components["schemas"]["AgentRunError"] | null;
+            /** Format: date-time */
+            finished_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description The requirement's title, the document's title or the repository. */
+            label: string;
+            /** Format: uuid */
+            project_id?: string | null;
+            /**
+             * @description `claude-code`, `codex`, `ollama` or `replay`: the provider that ran it.
+             * @example claude-code
+             */
+            provider: string;
+            /**
+             * Format: int32
+             * @description The 0-100 score of a succeeded audit.
+             */
+            reliability_score?: number | null;
+            /** @description `https://github.com/owner/repo` in lower case, for repository tasks. */
+            repository_url?: string | null;
+            status: components["schemas"]["AgentRunStatus"];
+            task: components["schemas"]["AgentTask"];
+        };
+        /** @description What the run spent, as the provider reported it. */
+        AgentRunUsage: {
+            /**
+             * Format: double
+             * @description The provider's own estimate. `0` for replayed runs.
+             */
+            cost_usd?: number | null;
+            /** Format: int64 */
+            input_tokens?: number | null;
+            /** Format: int64 */
+            output_tokens?: number | null;
+        };
+        /**
+         * @description An AI task the API may start. Mirrors the agents service's task ids.
+         * @enum {string}
+         */
+        AgentTask: "generate-test-cases" | "design-tests-from-repository" | "audit-repository" | "plan-test-gaps" | "write-test-documentation";
         AssigneeCounts: components["schemas"]["GroupCounts"] & {
             assignee?: components["schemas"]["UserRef"] | null;
         };
@@ -1417,6 +1682,14 @@ export interface components {
             token_hint: string;
             /** Format: date-time */
             updated_at: string;
+        };
+        /** @description Input of `audit-repository`. */
+        AuditRepositoryInput: {
+            /** @description Text of an lcov, Cobertura, JaCoCo, Go or Istanbul report, up to 1.5 MiB. */
+            coverageReport?: string | null;
+            /** @description Area to look at more closely. Up to 500 characters. */
+            focus?: string | null;
+            repository: components["schemas"]["RepositoryInput"];
         };
         AuthResponse: {
             user: components["schemas"]["User"];
@@ -1539,6 +1812,21 @@ export interface components {
             type?: components["schemas"]["CaseType"];
         };
         /**
+         * @description Changes a reviewer made to a generated case before saving it. Omitted
+         *     fields keep the generated value.
+         */
+        CaseEdits: {
+            /** @description Replaces the generated labels. */
+            labels?: string[] | null;
+            objective?: string | null;
+            /** @description The whole preconditions text. */
+            preconditions?: string | null;
+            priority?: components["schemas"]["Priority"] | null;
+            /** @description Replaces the generated steps. */
+            steps?: components["schemas"]["Step"][] | null;
+            title?: string | null;
+        };
+        /**
          * @description Cases picked by folder and filters instead of one by one. Every active
          *     case that matches all of the given criteria is added.
          */
@@ -1645,7 +1933,7 @@ export interface components {
         CreateDocumentRequest: {
             /** @description Markdown. */
             body?: string;
-            kind?: components["schemas"]["DocumentKind"];
+            kind?: components["schemas"]["DocKind"];
             /** Format: uuid */
             project_id?: string | null;
             /** @example Release 2.3 test plan */
@@ -1808,6 +2096,23 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        /** @description Input of `design-tests-from-repository`. */
+        DesignTestsFromRepositoryInput: {
+            language?: components["schemas"]["Language"] | null;
+            /**
+             * Format: int32
+             * @description 3 to 60. Default 25.
+             */
+            maxCases?: number | null;
+            repository: components["schemas"]["RepositoryInput"];
+            /** @description Feature, directory or file to focus on. Up to 500 characters. */
+            scope?: string | null;
+        };
+        /**
+         * @description What a document in Docs is.
+         * @enum {string}
+         */
+        DocKind: "test_plan" | "test_strategy" | "release_test_report" | "other";
         /** @description A document with its Markdown body. */
         Document: components["schemas"]["DocumentSummary"] & {
             /** @description Markdown (GitHub flavour). */
@@ -1883,7 +2188,7 @@ export interface components {
         };
         /** @description Markdown produced elsewhere, such as a document AI Studio generated. */
         DocumentFromMarkdownRequest: {
-            kind?: components["schemas"]["DocumentKind"];
+            kind?: components["schemas"]["DocKind"];
             /** @description The whole document. */
             markdown: string;
             /** Format: uuid */
@@ -1897,10 +2202,10 @@ export interface components {
             title?: string | null;
         };
         /**
-         * @description What a document is.
+         * @description Kind of test document.
          * @enum {string}
          */
-        DocumentKind: "test_plan" | "test_strategy" | "release_test_report" | "other";
+        DocumentKind: "test_plan" | "test_strategy" | "release_test_report";
         /** @description The project a document belongs to. */
         DocumentProject: {
             /** Format: uuid */
@@ -1920,7 +2225,7 @@ export interface components {
             created_by?: components["schemas"]["UserRef"] | null;
             /** Format: uuid */
             id: string;
-            kind: components["schemas"]["DocumentKind"];
+            kind: components["schemas"]["DocKind"];
             project?: components["schemas"]["DocumentProject"] | null;
             source: components["schemas"]["DocumentSource"];
             sync: components["schemas"]["DocumentSync"];
@@ -2163,6 +2468,19 @@ export interface components {
              * @example 42
              */
             seed: number;
+        };
+        /** @description Input of `generate-test-cases`. */
+        GenerateTestCasesInput: {
+            /** @description Product or domain context, up to 10,000 characters. */
+            context?: string | null;
+            language?: components["schemas"]["Language"] | null;
+            /**
+             * Format: int32
+             * @description 3 to 60. Default 20.
+             */
+            maxCases?: number | null;
+            /** @description User story, acceptance criteria or spec excerpt. 20 to 30,000 characters. */
+            requirement: string;
         };
         /** @description A generated address. */
         GeneratedAddress: {
@@ -2430,6 +2748,11 @@ export interface components {
          * @enum {string}
          */
         KindOutput: "text" | "record";
+        /**
+         * @description Language of generated cases and documents.
+         * @enum {string}
+         */
+        Language: "en" | "pt-BR";
         /** @description The cycle the "latest pass rate" tile describes. */
         LatestCycle: {
             counts: components["schemas"]["StatusCounts"];
@@ -2562,6 +2885,14 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        /** @description Input of `plan-test-gaps`. */
+        PlanTestGapsInput: {
+            /** @description The output of an `audit-repository` run for the same repository. */
+            audit: Record<string, never>;
+            /** @description Team capacity, e.g. "two engineers, half time, 4 weeks". Up to 300 characters. */
+            capacity?: string | null;
+            repository: components["schemas"]["RepositoryInput"];
+        };
         /**
          * @description Plate layout.
          * @enum {string}
@@ -2681,6 +3012,21 @@ export interface components {
             /** @example Pix */
             name: string;
         };
+        /** @description A public GitHub repository. Local paths are never accepted from the web. */
+        RepositoryInput: {
+            /**
+             * @description Always `github`.
+             * @example github
+             */
+            kind: string;
+            /** @description Branch or tag; the default branch when omitted. */
+            ref?: string | null;
+            /**
+             * @description `https://github.com/<owner>/<repo>`.
+             * @example https://github.com/acme/shop
+             */
+            url: string;
+        };
         /** @description A requirement or issue linked from test cases. */
         Requirement: {
             cases: components["schemas"]["CoveringCase"][];
@@ -2701,6 +3047,33 @@ export interface components {
          * @enum {string}
          */
         Role: "owner" | "admin" | "lead" | "tester" | "viewer";
+        SaveGeneratedCasesRequest: {
+            cases: components["schemas"]["SelectedCase"][];
+            /**
+             * Format: uuid
+             * @description Folder of the project to file the cases in; omit for the root.
+             */
+            folder_id?: string | null;
+        };
+        SaveGeneratedCasesResult: {
+            created: components["schemas"]["SavedCase"][];
+        };
+        /** @description A library case created from a generated one. */
+        SavedCase: {
+            /** Format: uuid */
+            id: string;
+            /** @description Position in the run's `output.testCases`. */
+            index: number;
+            /** @example CHK-T24 */
+            key: string;
+            title: string;
+        };
+        /** @description One generated case to save. */
+        SelectedCase: {
+            edits?: components["schemas"]["CaseEdits"] | null;
+            /** @description Position of the case in the run's `output.testCases`, from 0. */
+            index: number;
+        };
         SetDefectsRequest: {
             /**
              * @description The whole list, replacing the current one. Same kinds and rules as
@@ -2724,6 +3097,24 @@ export interface components {
             id: string;
             /** @example QA */
             key: string;
+        };
+        /**
+         * @description Start an AI task. `input` follows the task's input schema
+         *     (`GenerateTestCasesInput`, `DesignTestsFromRepositoryInput`,
+         *     `AuditRepositoryInput`, `PlanTestGapsInput`, `WriteTestDocumentationInput`).
+         */
+        StartAgentRunRequest: {
+            input: Record<string, never>;
+            /** @description A name for the run list; derived from the input when omitted. */
+            label?: string | null;
+            /**
+             * Format: uuid
+             * @description A project of the workspace the run is about. Optional.
+             */
+            project_id?: string | null;
+            /** @description `claude-code` (default), `codex`, `ollama` or `replay`. */
+            provider?: string | null;
+            task: components["schemas"]["AgentTask"];
         };
         /**
          * @description Lifecycle of a case: drafted, ready to be executed, or kept only for history.
@@ -2849,6 +3240,8 @@ export interface components {
             labels: string[];
             owner?: components["schemas"]["UserRef"] | null;
             priority: components["schemas"]["Priority"];
+            /** @description `ai` for cases saved from an AI Studio run. */
+            source: components["schemas"]["Source"];
             status: components["schemas"]["Status"];
             /** Format: int64 */
             step_count: number;
@@ -3097,7 +3490,7 @@ export interface components {
         /** @description Changes to a document; omitted fields keep their value. */
         UpdateDocumentRequest: {
             body?: string | null;
-            kind?: components["schemas"]["DocumentKind"] | null;
+            kind?: components["schemas"]["DocKind"] | null;
             /**
              * Format: uuid
              * @description `null` makes it a workspace-wide document.
@@ -3273,6 +3666,19 @@ export interface components {
              */
             test_case_count: number;
             workspace: components["schemas"]["Workspace"];
+        };
+        /** @description Input of `write-test-documentation`. */
+        WriteTestDocumentationInput: {
+            /** @description Who reads it. Up to 200 characters. */
+            audience?: string | null;
+            /** @description Product, release, scope, constraints. 20 to 30,000 characters. */
+            context: string;
+            /** @description Structured facts as a JSON object, up to 200,000 characters. */
+            data?: Record<string, never> | null;
+            kind: components["schemas"]["DocumentKind"];
+            locale?: components["schemas"]["Language"] | null;
+            /** @description 3 to 200 characters. */
+            title: string;
         };
     };
     responses: never;
@@ -3875,6 +4281,367 @@ export interface operations {
             };
             /** @description Workspace not found or caller is not a member */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_agent_runs: {
+        parameters: {
+            query?: {
+                /** @description Tasks, e.g. `audit-repository`. */
+                task?: string;
+                /** @description Statuses, e.g. `queued,running`. */
+                status?: string;
+                project_id?: string;
+                /** @description Only runs on this GitHub repository (any case, with or without `.git`). */
+                repository?: string;
+                /** @description From 1. Default 1. */
+                page?: number;
+                /** @description 1 to 100. Default 20. */
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of runs, without input or output */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRunPage"];
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown filter value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    start_agent_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartAgentRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Run started */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRun"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not run agents */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown task or provider, or input that does not fit the task; repository tasks accept only GitHub URLs */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The workspace has as many runs in progress as allowed (`too_many_runs`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The agents service is not configured or not reachable (`agents_unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_agent_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Agent run id */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The run */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRun"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancel_agent_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Agent run id */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancellation requested; the run as it is now */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRun"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not run agents */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The run has already finished */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    stream_agent_run_events: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Resume after this event */
+                "Last-Event-ID"?: number | null;
+            };
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Agent run id */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `text/event-stream`: `progress` events carrying an `AgentRunEvent`, then `done` carrying an `AgentRunSummary` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["AgentRunEvent"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_agent_providers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Providers; in demo mode only `replay` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentProvider"][];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The agents service is not configured or not reachable (`agents_unavailable`) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5901,6 +6668,91 @@ export interface operations {
                 };
             };
             /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    save_generated_cases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project whose library receives the cases */
+                project_id: string;
+                /** @description A succeeded run of `generate-test-cases` or `design-tests-from-repository` */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveGeneratedCasesRequest"];
+            };
+        };
+        responses: {
+            /** @description Cases created, in the order selected */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveGeneratedCasesResult"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The run did not succeed or does not generate cases, or the project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown or repeated index, an unknown folder, or an edited case that breaks a rule */
             422: {
                 headers: {
                     [name: string]: unknown;

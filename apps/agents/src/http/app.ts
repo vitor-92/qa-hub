@@ -19,6 +19,8 @@ export interface AppOptions {
   /** Send every run to the replay provider (`QA_HUB_REPLAY=true`), for demos and end-to-end tests. */
   replayOnly?: boolean;
   staticAnalyzer?: StaticAnalyzer;
+  /** With `replayOnly`, repository tasks read this directory instead of cloning (`QA_HUB_REPLAY_SKIP_CLONE=true`). */
+  replayWorkspaceDir?: string;
 }
 
 const StartRun = z.object({
@@ -39,6 +41,7 @@ export function createApp({
   store = new RunStore(),
   replayOnly = false,
   staticAnalyzer,
+  replayWorkspaceDir,
 }: AppOptions) {
   const app = new Hono();
 
@@ -53,8 +56,10 @@ export function createApp({
   });
 
   app.get("/v1/providers", async (c) => {
+    // In replay mode every run replays, so the replay provider is the only real choice.
+    const offered = [...providers.values()].filter((provider) => !replayOnly || provider.id === "replay");
     const list = await Promise.all(
-      [...providers.values()].map(async (provider) => ({
+      offered.map(async (provider) => ({
         id: provider.id,
         label: provider.label,
         capabilities: provider.capabilities,
@@ -112,6 +117,7 @@ export function createApp({
       signal: controller.signal,
       allowLocalRepositories,
       ...(staticAnalyzer === undefined ? {} : { staticAnalyzer }),
+      ...(replayOnly && replayWorkspaceDir !== undefined ? { replayWorkspaceDir } : {}),
       onEvent: (event) => {
         store.addEvent(run.id, event);
       },

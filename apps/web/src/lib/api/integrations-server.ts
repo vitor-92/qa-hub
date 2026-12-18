@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Document, DocumentKind, DocumentSummary } from "./documents";
+import type { Document, DocKind, DocumentSummary } from "./documents";
 import { ApiError } from "./errors";
 import { request } from "./http";
 import type { IntegrationsOverview, JiraIssueStatus } from "./integrations";
@@ -63,7 +63,7 @@ export async function fetchIssueStatusesOrEmpty(
 export function fetchDocuments(
   sessionToken: string,
   workspaceId: string,
-  filter: { kinds?: readonly DocumentKind[]; projectId?: string } = {},
+  filter: { kinds?: readonly DocKind[]; projectId?: string } = {},
 ): Promise<DocumentSummary[]> {
   const query = new URLSearchParams();
   if (filter.kinds && filter.kinds.length > 0) {

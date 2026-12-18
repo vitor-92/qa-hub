@@ -9,6 +9,7 @@
 )]
 
 pub mod atlassian;
+pub mod mock_agents;
 
 use std::time::Duration;
 
@@ -19,7 +20,10 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use qa_hub_api::{
-    config::{Config, EVIDENCE_MAX_BYTES_DEFAULT, IntegrationsConfig, LogFormat, StorageConfig},
+    config::{
+        AgentsConfig, Config, EVIDENCE_MAX_BYTES_DEFAULT, IntegrationsConfig, LogFormat,
+        StorageConfig,
+    },
     http,
     state::AppState,
     storage::MemoryStorage,
@@ -35,6 +39,8 @@ pub struct TestApp {
     pub db: PgPool,
     /// The evidence store behind the app, to check what uploads left behind.
     pub storage: std::sync::Arc<MemoryStorage>,
+    /// The app's state, to reach the agent run hub.
+    pub state: AppState,
 }
 
 pub struct TestResponse {
@@ -92,6 +98,7 @@ pub fn config() -> Config {
             public_web_url: "http://127.0.0.1:3100".into(),
             attachment_max_bytes: 1024 * 1024,
         },
+        agents: AgentsConfig::disabled(),
     }
 }
 
@@ -103,14 +110,38 @@ impl TestApp {
         Self::with_config(db, config())
     }
 
+    /// An app that reaches the agents service described by `agents`.
+    pub fn with_agents(db: PgPool, agents: AgentsConfig) -> Self {
+        Self::with_config(db, Config { agents, ..config() })
+    }
+
     /// An app with a changed configuration, such as a smaller upload cap.
     pub fn with_config(db: PgPool, config: Config) -> Self {
         let storage = std::sync::Arc::new(MemoryStorage::default());
+        let state = AppState::new(db.clone(), config, storage.clone());
         Self {
-            router: http::router(AppState::new(db.clone(), config, storage.clone())),
+            router: http::router(state.clone()),
             db,
             storage,
+            state,
         }
+    }
+
+    /// A GET with extra headers, such as `Last-Event-ID`.
+    pub async fn get_with_headers(
+        &self,
+        path: &str,
+        headers: &[(&str, &str)],
+        cookie: Option<&str>,
+    ) -> TestResponse {
+        let mut request = Request::builder().method(Method::GET).uri(path);
+        if let Some(cookie) = cookie {
+            request = request.header(header::COOKIE, cookie);
+        }
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        self.dispatch(request.body(Body::empty()).unwrap()).await
     }
 
     pub async fn get(&self, path: &str, cookie: Option<&str>) -> TestResponse {

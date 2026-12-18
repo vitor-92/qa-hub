@@ -11,8 +11,10 @@
 //! - [`storage`]: the evidence blob store (S3, local disk or memory)
 //! - [`integrations`]: Jira and Confluence clients, secret encryption and caches
 //!
-//! [`seed`] holds the demo data behind `pnpm db:seed`.
+//! [`agents`] talks to the agents service and follows AI runs in the
+//! background. [`seed`] holds the demo data behind `pnpm db:seed`.
 
+pub mod agents;
 pub mod auth;
 pub mod config;
 pub mod db;

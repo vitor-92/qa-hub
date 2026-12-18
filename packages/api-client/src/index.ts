@@ -106,5 +106,25 @@ export type Dashboard = Schemas["Dashboard"];
 export type LatestCycle = Schemas["LatestCycle"];
 export type Activity = Schemas["Activity"];
 
+// AI agent runs
+export type AgentTask = Schemas["AgentTask"];
+export type AgentRunStatus = Schemas["AgentRunStatus"];
+export type AgentProvider = Schemas["AgentProvider"];
+export type AgentRun = Schemas["AgentRun"];
+export type AgentRunSummary = Schemas["AgentRunSummary"];
+export type AgentRunPage = Schemas["AgentRunPage"];
+export type AgentRunEvent = Schemas["AgentRunEvent"];
+export type AgentRunError = Schemas["AgentRunError"];
+export type StartAgentRunRequest = Schemas["StartAgentRunRequest"];
+export type GenerateTestCasesInput = Schemas["GenerateTestCasesInput"];
+export type DesignTestsFromRepositoryInput = Schemas["DesignTestsFromRepositoryInput"];
+export type AuditRepositoryInput = Schemas["AuditRepositoryInput"];
+export type PlanTestGapsInput = Schemas["PlanTestGapsInput"];
+export type WriteTestDocumentationInput = Schemas["WriteTestDocumentationInput"];
+export type CaseEdits = Schemas["CaseEdits"];
+export type SaveGeneratedCasesRequest = Schemas["SaveGeneratedCasesRequest"];
+export type SaveGeneratedCasesResult = Schemas["SaveGeneratedCasesResult"];
+export type SavedCase = Schemas["SavedCase"];
+
 /** Every path the API serves, for building typed route helpers. */
 export type ApiPath = keyof paths;

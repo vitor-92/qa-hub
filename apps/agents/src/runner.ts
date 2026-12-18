@@ -26,6 +26,13 @@ export interface RunOptions {
   allowLocalRepositories?: boolean;
   /** Runs `qa-analyze` for tasks that want static facts. Defaults to the binary found on disk. */
   staticAnalyzer?: StaticAnalyzer;
+  /**
+   * With the replay provider, read this directory instead of cloning the
+   * requested repository (`QA_HUB_REPLAY_SKIP_CLONE=true`). Recordings return
+   * the same output for any input, so demos and end-to-end tests need no
+   * network; static analysis still runs for real on this directory.
+   */
+  replayWorkspaceDir?: string;
 }
 
 export interface RunOutcome<T> {
@@ -84,8 +91,22 @@ export async function runTask<I extends z.ZodType, O extends z.ZodType, R = z.in
     ]);
   }
 
-  onEvent({ type: "status", message: repository === undefined ? "Preparing" : "Fetching the repository" });
-  const workspace = repository === undefined ? undefined : await openWorkspace(repository, options.signal);
+  const skipClone = repository !== undefined && provider.id === "replay" && options.replayWorkspaceDir !== undefined;
+  onEvent({
+    type: "status",
+    message:
+      repository === undefined
+        ? "Preparing"
+        : skipClone
+          ? "Replay: reading the bundled fixture repository instead of cloning"
+          : "Fetching the repository",
+  });
+  const workspace =
+    repository === undefined
+      ? undefined
+      : skipClone
+        ? await openWorkspace({ kind: "local", path: options.replayWorkspaceDir ?? "" }, options.signal)
+        : await openWorkspace(repository, options.signal);
 
   try {
     const context: PromptContext = {};

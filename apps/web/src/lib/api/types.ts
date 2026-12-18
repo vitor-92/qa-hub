@@ -24,12 +24,29 @@ import type {
   MeResponse,
   MoveFolderRequest,
   RegisterRequest,
+  StartAgentRunRequest as GeneratedStartAgentRunRequest,
   UpdateMemberRequest,
   UpdateProjectRequest,
   UpdateTestCaseRequest,
 } from "@qa-hub/api-client";
 
 export type {
+  AgentProvider,
+  AgentRun,
+  AgentRunEvent,
+  AgentRunPage,
+  AgentRunStatus,
+  AgentRunSummary,
+  AgentTask,
+  AuditRepositoryInput,
+  CaseEdits,
+  DesignTestsFromRepositoryInput,
+  GenerateTestCasesInput,
+  PlanTestGapsInput,
+  SaveGeneratedCasesRequest,
+  SaveGeneratedCasesResult,
+  SavedCase,
+  WriteTestDocumentationInput,
   Activity,
   AddCasesResult,
   AssigneeCounts,
@@ -118,3 +135,10 @@ export type ReportExportFormat = "csv" | "markdown" | "html";
 
 /** Which projects to list: the `status` filter of `GET /projects`. */
 export type ProjectStatusFilter = "active" | "archived" | "all";
+
+/**
+ * The API documents `input` as a free-form object (its shape depends on the
+ * task; the per-task schemas are `GenerateTestCasesInput` and the like), which
+ * the generator types as an object with no keys.
+ */
+export type StartAgentRunRequest = Omit<GeneratedStartAgentRunRequest, "input"> & { input: Record<string, unknown> };

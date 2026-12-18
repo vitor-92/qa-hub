@@ -1,5 +1,6 @@
 //! HTTP surface: routes, middleware and the OpenAPI document.
 
+mod agent_runs;
 mod auth;
 mod dashboard;
 mod documents;
@@ -49,6 +50,7 @@ mod tags {
     pub const TEST_CASES: &str = "test-cases";
     pub const TEST_CYCLES: &str = "test-cycles";
     pub const REPORTS: &str = "reports";
+    pub const AGENTS: &str = "agents";
 }
 
 #[derive(OpenApi)]
@@ -66,7 +68,16 @@ mod tags {
         (name = tags::TEST_CASES, description = "The test case library of a project: folders, cases, versions, bulk edits and CSV"),
         (name = tags::TEST_CYCLES, description = "Test cycles, their executions, step results, re-runs, defects and evidence files"),
         (name = tags::REPORTS, description = "Cycle reports and exports, trends, requirement coverage and flaky tests"),
-    )
+        (name = tags::AGENTS, description = "AI agent runs: start, follow over SSE, cancel, and save generated cases"),
+    ),
+    // Input shapes of the agent tasks, for `StartAgentRunRequest.input`.
+    components(schemas(
+        crate::domain::agent_run::GenerateTestCasesInput,
+        crate::domain::agent_run::DesignTestsFromRepositoryInput,
+        crate::domain::agent_run::AuditRepositoryInput,
+        crate::domain::agent_run::PlanTestGapsInput,
+        crate::domain::agent_run::WriteTestDocumentationInput,
+    ))
 )]
 struct ApiDoc;
 
@@ -165,6 +176,13 @@ fn api_router() -> OpenApiRouter<AppState> {
                 .routes(routes!(test_cycles::evidence::upload))
                 .layer(DefaultBodyLimit::disable()),
         )
+        // AI agent runs
+        .routes(routes!(agent_runs::runs::providers))
+        .routes(routes!(agent_runs::runs::list, agent_runs::runs::start))
+        .routes(routes!(agent_runs::runs::get))
+        .routes(routes!(agent_runs::runs::cancel))
+        .routes(routes!(agent_runs::events::events))
+        .routes(routes!(agent_runs::save_cases::save_cases))
 }
 
 /// The OpenAPI document, generated from the same route definitions the server

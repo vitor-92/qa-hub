@@ -209,7 +209,7 @@ pub(crate) async fn validated(
 /// Checks that `folder_id`, when given, is a folder of the project. Takes the
 /// project's folder lock first, so the folder cannot be deleted before the
 /// caller's transaction files a case in it.
-async fn check_folder(
+pub(crate) async fn check_folder(
     conn: &mut sqlx::PgConnection,
     project_id: Uuid,
     folder_id: Option<Uuid>,

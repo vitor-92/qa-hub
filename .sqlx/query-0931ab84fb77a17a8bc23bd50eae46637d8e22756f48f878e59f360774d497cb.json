@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select count(*) as \"count!\"\n        from agent_runs r\n        where r.workspace_id = $1\n          and (cardinality($2::text[]) = 0 or r.task::text = any($2))\n          and (cardinality($3::text[]) = 0 or r.status::text = any($3))\n          and ($4::uuid is null or r.project_id = $4)\n          and ($5::text is null or r.repository_url = $5)\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0931ab84fb77a17a8bc23bd50eae46637d8e22756f48f878e59f360774d497cb"
+}

@@ -1,5 +1,6 @@
 # Local infrastructure for QA Hub.
-#   pnpm infra:up      -> postgres, postgres-test, redis, minio
+#   pnpm infra:up      -> postgres, postgres-test, redis
+#   pnpm infra:s3      -> S3-compatible store (RustFS) for STORAGE_BACKEND=s3
 #   docker compose --profile app up --build   -> the whole stack in containers
 name: qa-hub
 
@@ -70,22 +71,21 @@ services:
       timeout: 3s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
-    command: ["server", "/data", "--console-address", ":9001"]
+  # S3-compatible object store for STORAGE_BACKEND=s3. RustFS replaces MinIO,
+  # whose community images are no longer published. It reads the same
+  # MINIO_ROOT_* credentials.
+  s3:
+    image: rustfs/rustfs:latest
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-qahub}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-qahub-secret}
+      RUSTFS_ACCESS_KEY: ${MINIO_ROOT_USER:-qahub}
+      RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-qahub-secret}
+      RUSTFS_CONSOLE_ENABLE: "true"
     ports:
       - "127.0.0.1:${MINIO_PORT:-9100}:9000"
       - "127.0.0.1:${MINIO_CONSOLE_PORT:-9101}:9001"
     volumes:
-      - minio-data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+      - s3-data:/data
+    profiles: ["s3"]
 
   api:
     profiles: ["app"]
@@ -123,4 +123,4 @@ services:
 volumes:
   postgres-data:
   redis-data:
-  minio-data:
+  s3-data:

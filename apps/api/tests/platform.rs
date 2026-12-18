@@ -103,6 +103,12 @@ fn openapi_documents_every_route_and_its_security() {
         "/v1/workspaces/{workspace_id}/documents/from-cycle-report",
         "/v1/workspaces/{workspace_id}/documents/{document_id}",
         "/v1/workspaces/{workspace_id}/documents/{document_id}/publish",
+        "/v1/workspaces/{workspace_id}/agents/providers",
+        "/v1/workspaces/{workspace_id}/agent-runs",
+        "/v1/workspaces/{workspace_id}/agent-runs/{run_id}",
+        "/v1/workspaces/{workspace_id}/agent-runs/{run_id}/cancel",
+        "/v1/workspaces/{workspace_id}/agent-runs/{run_id}/events",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}/agent-runs/{run_id}/save-cases",
     ] {
         assert!(paths.contains_key(expected), "missing path {expected}");
     }

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "analyzerVersion": "0.1.0",
+  "root": "apps/agents/evals/fixtures/repos/tiny-shop",
+  "elapsedMs": 110,
+  "summary": {
+    "filesSeen": 7,
+    "filesScanned": 6,
+    "filesSkipped": {
+      "tooLarge": 0,
+      "binary": 0,
+      "symlink": 0,
+      "outsideRoot": 0,
+      "unreadable": 0
+    },
+    "sourceFiles": 3,
+    "testFiles": 2,
+    "testCases": 6,
+    "smells": 3,
+    "untestedModules": 1
+  },
+  "languages": [
+    {
+      "name": "JavaScript",
+      "files": 5,
+      "lines": 103,
+      "codeLines": 78
+    }
+  ],
+  "tests": {
+    "byLevel": [
+      {
+        "level": "unit",
+        "testFiles": 2,
+        "testCases": 6
+      }
+    ],
+    "inlineTestModules": 0,
+    "files": [
+      {
+        "path": "test/cart.test.js",
+        "language": "JavaScript",
+        "level": "unit",
+        "levelBasis": "default",
+        "framework": "node:test",
+        "cases": 4,
+        "inline": false
+      },
+      {
+        "path": "test/discounts.test.js",
+        "language": "JavaScript",
+        "level": "unit",
+        "levelBasis": "default",
+        "framework": "node:test",
+        "cases": 2,
+        "inline": false
+      }
+    ]
+  },
+  "frameworks": [
+    {
+      "name": "node:test",
+      "ecosystem": "JavaScript",
+      "evidence": [
+        "package.json#scripts.test",
+        "used in 2 test files"
+      ]
+    }
+  ],
+  "tooling": [],
+  "testCommands": [
+    {
+      "command": "node --test test/",
+      "source": "package.json#scripts.test"
+    }
+  ],
+  "ci": {
+    "providers": [],
+    "runsTests": false,
+    "files": []
+  },
+  "smells": [
+    {
+      "kind": "fixedWait",
+      "severity": "medium",
+      "confidence": "high",
+      "auditCategory": "flaky_test",
+      "path": "test/cart.test.js",
+      "line": 25,
+      "evidence": "await new Promise((resolve) => setTimeout(resolve, 100));",
+      "message": "Fixed wait: a promise around setTimeout races the code under test"
+    },
+    {
+      "kind": "noAssertion",
+      "severity": "medium",
+      "confidence": "medium",
+      "auditCategory": "vacuous_test",
+      "path": "test/cart.test.js",
+      "line": 29,
+      "evidence": "test(\"rejects a non-positive quantity\", () => {",
+      "message": "No assertion found in this test: it passes as long as nothing throws"
+    },
+    {
+      "kind": "emptyCatch",
+      "severity": "high",
+      "confidence": "high",
+      "auditCategory": "vacuous_test",
+      "path": "test/cart.test.js",
+      "line": 33,
+      "evidence": "} catch {",
+      "message": "Empty catch block (only a comment: \"// expected\"): the exception is swallowed, so the test passes whether or not it is thrown"
+    }
+  ],
+  "untestedModules": {
+    "heuristic": true,
+    "method": "Name-based heuristic: a module counts as tested when a test file's name (cart.test.ts, test_cart.py, cart_test.go, CartTest.java) or one of a test file's imports matches its file name. A match does not prove the module is exercised, and a test named differently is missed. Ranked by code lines.",
+    "total": 1,
+    "items": [
+      {
+        "path": "src/refunds.js",
+        "language": "JavaScript",
+        "codeLines": 11
+      }
+    ]
+  },
+  "coverage": [],
+  "warnings": []
+}

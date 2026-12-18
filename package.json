@@ -18,6 +18,7 @@
     "web:dev": "pnpm --filter @qa-hub/web dev",
     "agents:dev": "pnpm --filter @qa-hub/agents dev",
     "evals": "pnpm --filter @qa-hub/agents evals",
+    "e2e": "pnpm --filter @qa-hub/e2e e2e",
     "api:test": "DATABASE_URL=postgres://qahub:qahub@127.0.0.1:5443/qahub_test cargo test --workspace",
     "api:lint": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
     "api:prepare": "cargo sqlx prepare --workspace -- --all-targets",

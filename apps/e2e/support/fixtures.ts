@@ -1,0 +1,76 @@
+import { test as base } from "@playwright/test";
+
+import { QaHubApi, type Workspace } from "./api";
+import { BASE_URL } from "./env";
+import { AppShell } from "./pages/app-shell";
+import { LoginPage } from "./pages/login-page";
+import { MembersPage } from "./pages/members-page";
+import { ProjectsPage } from "./pages/projects-page";
+import { RegisterPage } from "./pages/register-page";
+import { readRunData, type RunData } from "./run-data";
+import { uniqueId, type TestUser } from "./users";
+
+interface Fixtures {
+  /** Accounts and the shared workspace created by the setup project. */
+  run: RunData;
+  /** API helpers acting as the signed-in user of this page (shares its cookies). */
+  api: QaHubApi;
+  /**
+   * A workspace created for this test alone and made active in the browser,
+   * so tests that change members or projects never see each other's data.
+   */
+  workspace: Workspace;
+  /** Registers a separate account, without signing this page in as it. */
+  createUser: (label: string) => Promise<TestUser>;
+  shell: AppShell;
+  loginPage: LoginPage;
+  registerPage: RegisterPage;
+  membersPage: MembersPage;
+  projectsPage: ProjectsPage;
+}
+
+export const test = base.extend<Fixtures>({
+  run: async ({}, use) => {
+    await use(readRunData());
+  },
+
+  api: async ({ page }, use) => {
+    await use(new QaHubApi(page.request));
+  },
+
+  workspace: async ({ api, context }, use, testInfo) => {
+    const workspace = await api.createWorkspace(`E2E ${testInfo.title.slice(0, 40)} ${uniqueId()}`);
+    await context.addCookies([{ name: "qa_workspace", value: workspace.id, url: BASE_URL, httpOnly: true }]);
+    await use(workspace);
+  },
+
+  createUser: async ({ playwright }, use) => {
+    const contexts: Awaited<ReturnType<typeof playwright.request.newContext>>[] = [];
+    await use(async (label) => {
+      // A separate request context, so registering does not replace the
+      // session of the page under test.
+      const request = await playwright.request.newContext({ baseURL: BASE_URL });
+      contexts.push(request);
+      return new QaHubApi(request).register(label);
+    });
+    await Promise.all(contexts.map((request) => request.dispose()));
+  },
+
+  shell: async ({ page }, use) => {
+    await use(new AppShell(page));
+  },
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+  registerPage: async ({ page }, use) => {
+    await use(new RegisterPage(page));
+  },
+  membersPage: async ({ page }, use) => {
+    await use(new MembersPage(page));
+  },
+  projectsPage: async ({ page }, use) => {
+    await use(new ProjectsPage(page));
+  },
+});
+
+export { expect } from "@playwright/test";

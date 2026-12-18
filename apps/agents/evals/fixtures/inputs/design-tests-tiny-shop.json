@@ -1,0 +1,8 @@
+{
+  "repository": {
+    "kind": "local",
+    "path": "evals/fixtures/repos/tiny-shop"
+  },
+  "scope": "the refund flow",
+  "maxCases": 10
+}

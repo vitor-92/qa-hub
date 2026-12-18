@@ -30,6 +30,10 @@
         "label": "Ciclos",
         "title": "Ciclos de teste"
       },
+      "reports": {
+        "label": "Relatórios",
+        "title": "Relatórios"
+      },
       "testData": {
         "label": "Massa",
         "title": "Massa de dados"
@@ -126,9 +130,10 @@
       "members": "Membros",
       "testCases": "Casos de teste",
       "activeCycles": "Ciclos ativos",
-      "passRate": "Taxa de aprovação",
-      "repositories": "Repositórios analisados",
-      "noData": "Ainda sem dados"
+      "passRate": "Taxa de aprovação, último ciclo",
+      "noData": "Ainda sem dados",
+      "flakyCases": "Casos instáveis",
+      "latestCycle": "{key} · {name}"
     },
     "workflow": {
       "title": "Do repositório ao relatório",
@@ -150,7 +155,21 @@
     "activity": {
       "title": "Atividade recente",
       "emptyTitle": "Nada aconteceu ainda",
-      "emptyBody": "Execuções, casos de teste gerados e análises de repositório aparecem aqui conforme seu time trabalha."
+      "emptyBody": "Ciclos, resultados, evidências e novos casos de teste aparecem aqui conforme o time trabalha.",
+      "actions": {
+        "test_cycle_created": "{actor} criou o ciclo {cycle} {name}",
+        "test_cycle_status_changed": "{actor} mudou o status de {cycle}",
+        "test_cycle_archived": "{actor} arquivou o ciclo {cycle}",
+        "test_cycle_cases_added": "{actor} adicionou {count} casos a {cycle}",
+        "test_execution_result_recorded": "{actor} marcou {case} como {status} em {cycle}",
+        "test_execution_rerun": "{actor} executou {case} de novo em {cycle}",
+        "test_execution_defects_changed": "{actor} vinculou defeitos a {case} em {cycle}",
+        "evidence_uploaded": "{actor} anexou {filename} a {case}",
+        "test_case_created": "{actor} criou o caso de teste {case}",
+        "test_cases_imported": "{actor} importou {count} casos de teste",
+        "project_created": "{actor} criou o projeto {name}",
+        "other": "{actor}: {action}"
+      }
     }
   },
   "modules": {
@@ -178,18 +197,6 @@
         "Cobertura lida dos relatórios que o repositório já gera",
         "Sinais de confiabilidade, como testes instáveis, ignorados ou sem asserções",
         "Plano priorizado dos casos de teste que ainda precisam ser escritos"
-      ]
-    },
-    "testCycles": {
-      "title": "Ciclos de teste",
-      "description": "Planeje ciclos de teste, execute os casos e reporte os resultados com evidências.",
-      "emptyTitle": "Nenhum ciclo de teste ainda",
-      "emptyBody": "Os ciclos vão agrupar casos de teste em uma rodada, registrar cada execução como aprovada, reprovada ou bloqueada e guardar as evidências junto do resultado.",
-      "capabilities": [
-        "Ciclos montados a partir dos casos e das pastas da biblioteca",
-        "Execução passo a passo, com um status para cada caso",
-        "Imagens de evidência anexadas à execução",
-        "Relatórios com a taxa de aprovação e as falhas do ciclo"
       ]
     },
     "testData": {
@@ -565,6 +572,348 @@
       }
     }
   },
+  "testCycles": {
+    "title": "Ciclos de teste",
+    "description": "Planeje uma rodada de casos de teste, execute passo a passo e guarde as evidências junto de cada resultado.",
+    "enums": {
+      "executionStatus": {
+        "not_run": "Não executado",
+        "in_progress": "Em andamento",
+        "passed": "Aprovado",
+        "failed": "Reprovado",
+        "blocked": "Bloqueado",
+        "skipped": "Ignorado"
+      },
+      "cycleStatus": {
+        "planned": "Planejado",
+        "in_progress": "Em andamento",
+        "done": "Concluído"
+      }
+    },
+    "statusBar": {
+      "label": "Resultados: {summary}",
+      "empty": "nenhuma execução"
+    },
+    "list": {
+      "caption": "Ciclos de teste do projeto",
+      "newCycle": "Novo ciclo",
+      "showArchived": "Mostrar ciclos arquivados",
+      "hideArchived": "Mostrar ciclos ativos",
+      "archived": "Arquivado",
+      "emptyTitle": "Nenhum ciclo de teste ainda",
+      "emptyBody": "Crie um ciclo, adicione casos da biblioteca por pasta ou filtro e execute-os passo a passo.",
+      "emptyBodyReadOnly": "Quando um líder planejar um ciclo, ele aparece aqui com o progresso e a taxa de aprovação.",
+      "columns": {
+        "cycle": "Ciclo",
+        "status": "Status",
+        "progress": "Progresso",
+        "passRate": "Taxa de aprovação",
+        "dates": "Planejado",
+        "owner": "Responsável"
+      },
+      "progress": "{done} de {total} concluídas",
+      "noResults": "Sem resultados",
+      "noDates": "Sem datas",
+      "noOwner": "Sem responsável"
+    },
+    "form": {
+      "createTitle": "Novo ciclo de teste",
+      "editTitle": "Editar ciclo de teste",
+      "description": "Um ciclo agrupa os casos a executar para uma build em um ambiente.",
+      "name": "Nome",
+      "namePlaceholder": "Regressão da sprint 43",
+      "descriptionLabel": "Descrição",
+      "environment": "Ambiente",
+      "environmentPlaceholder": "homologação",
+      "build": "Build ou versão",
+      "buildPlaceholder": "2.4.0-rc.1",
+      "plannedStart": "Início planejado",
+      "plannedEnd": "Fim planejado",
+      "owner": "Responsável",
+      "ownerMe": "Eu",
+      "noOwner": "Sem responsável",
+      "status": "Status",
+      "cancel": "Cancelar",
+      "create": "Criar ciclo",
+      "save": "Salvar alterações"
+    },
+    "cycle": {
+      "back": "Todos os ciclos",
+      "description": "Ciclo de teste em {project}.",
+      "summary": "Resumo do ciclo",
+      "archived": "Arquivado",
+      "environment": "Ambiente: {value}",
+      "build": "Build: {value}",
+      "stats": {
+        "executions": "Execuções",
+        "progress": "Progresso",
+        "done": "{done} de {total}",
+        "passRate": "Taxa de aprovação",
+        "plan": "Planejado"
+      },
+      "noDates": "Sem datas",
+      "owner": "Responsável: {name}",
+      "noOwner": "ninguém",
+      "actions": {
+        "start": "Começar a executar",
+        "continue": "Continuar executando",
+        "report": "Relatório",
+        "exportCsv": "Exportar CSV",
+        "edit": "Editar ciclo",
+        "archive": "Arquivar",
+        "restore": "Restaurar",
+        "addCases": "Adicionar casos"
+      },
+      "saved": "Ciclo salvo.",
+      "archivedDone": "Ciclo arquivado. Os resultados continuam nos relatórios.",
+      "restored": "Ciclo restaurado.",
+      "added": "{added, plural, =0 {Nenhum caso novo adicionado} one {# caso adicionado} other {# casos adicionados}}{skipped, plural, =0 {.} one {; # já estava no ciclo.} other {; # já estavam no ciclo.}}",
+      "executions": "Execuções",
+      "caption": "Execuções de {key}",
+      "filters": {
+        "status": "Status",
+        "anyStatus": "Qualquer status",
+        "assignee": "Responsável",
+        "anyone": "Qualquer pessoa",
+        "unassigned": "Sem responsável",
+        "search": "Buscar",
+        "searchPlaceholder": "Chave ou título"
+      },
+      "bulk": {
+        "label": "Alterar as execuções selecionadas",
+        "selected": "{count, plural, one {# execução selecionada} other {# execuções selecionadas}}",
+        "assignTo": "Atribuir a",
+        "assign": "Atribuir",
+        "setStatus": "Definir status",
+        "apply": "Aplicar",
+        "choose": "Escolha…",
+        "done": "{count, plural, one {# execução atualizada.} other {# execuções atualizadas.}}"
+      },
+      "table": {
+        "selectAll": "Selecionar todas as execuções exibidas",
+        "select": "Selecionar {key}",
+        "case": "Caso",
+        "priority": "Prioridade",
+        "assignee": "Responsável",
+        "status": "Status",
+        "executed": "Executado",
+        "defects": "Defeitos",
+        "version": "v{version}",
+        "newerVersion": "v{version} disponível",
+        "attempts": "{count} tentativas",
+        "unassigned": "Sem responsável"
+      },
+      "empty": {
+        "title": "Nenhum caso neste ciclo ainda",
+        "body": "Adicione casos da biblioteca: um a um ou uma pasta inteira com as subpastas.",
+        "bodyReadOnly": "Um líder adiciona os casos a executar neste ciclo.",
+        "filteredTitle": "Nenhuma execução corresponde",
+        "filteredBody": "Tente outro status, responsável ou busca.",
+        "clear": "Limpar filtros"
+      }
+    },
+    "addCases": {
+      "title": "Adicionar casos ao ciclo",
+      "description": "Cada caso entra na versão atual. Casos que já estão no ciclo são ignorados.",
+      "folders": "Pastas",
+      "allCases": "Todos os casos",
+      "noFolder": "Fora de pastas",
+      "search": "Buscar",
+      "searchPlaceholder": "Chave ou título",
+      "priority": "Prioridade",
+      "status": "Status",
+      "any": "Qualquer",
+      "includeSubfolders": "Incluir subpastas",
+      "loading": "Carregando…",
+      "noMatches": "Nenhum caso corresponde.",
+      "alreadyIn": "No ciclo",
+      "matching": "{count, plural, one {# caso corresponde} other {# casos correspondem}}{shown, plural, =0 {} other {, # exibidos}}",
+      "checkAll": "Marcar os {count} exibidos",
+      "cancel": "Cancelar",
+      "addMatching": "Adicionar todos os {count}",
+      "addChecked": "{count, plural, =0 {Adicionar marcados} one {Adicionar # caso} other {Adicionar # casos}}"
+    },
+    "player": {
+      "navigation": "Execuções do ciclo",
+      "backToCycle": "{key} · {name}",
+      "position": "{position} de {total}",
+      "previous": "Anterior",
+      "next": "Próxima execução",
+      "version": "Caso v{version}",
+      "environment": "Ambiente: {value}",
+      "build": "Build: {value}",
+      "attempt": "Tentativa {attempt}",
+      "assignee": "Atribuído a {name}",
+      "unassigned": "ninguém",
+      "newerVersion": "O caso tem uma versão mais nova (v{version}). Esta execução usa a versão com que foi adicionada.",
+      "refresh": "Usar a versão mais recente",
+      "refreshed": "A execução agora usa a versão mais recente do caso.",
+      "readOnly": "Você pode acompanhar esta execução, mas seu papel não permite registrar resultados.",
+      "archived": "Este ciclo está arquivado, então os resultados não podem mudar.",
+      "preconditions": "Pré-condições",
+      "steps": {
+        "title": "Passos",
+        "shortcuts": "Teclas: P aprovar · F reprovar · B bloquear · S ignorar · setas mudam de passo",
+        "none": "Este caso não tem passos. Registre o resultado geral à direita.",
+        "label": "Passo {position}, {status}",
+        "data": "Dados",
+        "expected": "Esperado",
+        "mark": "Resultado do passo {position}",
+        "actual": "Resultado obtido",
+        "actualPlaceholder": "O que aconteceu, se for diferente do esperado"
+      },
+      "evidence": {
+        "title": "Evidências",
+        "upload": "Enviar evidência",
+        "uploadButton": "Enviar arquivos",
+        "hint": "Solte arquivos aqui ou em um passo, ou cole uma captura de tela (Ctrl+V) para anexá-la ao passo atual. Imagens, PDF, logs, JSON, vídeo e zip, até 20 MB.",
+        "uploading": "Enviando…",
+        "uploaded": "{name} anexado.",
+        "image": "Imagem",
+        "attachToStep": "Anexar um arquivo ao passo {position}",
+        "none": "Nenhuma evidência anexada.",
+        "earlier": "De tentativas anteriores",
+        "listLabel": "Arquivos anexados",
+        "view": "Ver {name}",
+        "delete": "Excluir {name}",
+        "openOriginal": "Abrir o original",
+        "close": "Fechar"
+      },
+      "result": {
+        "title": "Resultado",
+        "suggestion": "Os passos sugerem <strong>{status}</strong>.",
+        "noSuggestion": "Marque os passos para ter um resultado sugerido.",
+        "status": "Resultado geral",
+        "override": "Diferente da sugestão: será registrado como substituição.",
+        "comment": "Comentário",
+        "save": "Salvar resultado",
+        "saveAndNext": "Salvar e ir para a próxima",
+        "saved": "Resultado salvo: {status}.",
+        "rerun": "Executar de novo",
+        "rerunStarted": "Uma nova tentativa começou. A anterior fica no histórico.",
+        "recorded": "Registrado por {name}, {when}"
+      },
+      "timer": {
+        "label": "Tempo gasto",
+        "start": "Iniciar",
+        "stop": "Parar",
+        "reset": "Zerar o cronômetro"
+      },
+      "defects": {
+        "heading": "Defeitos",
+        "title": "Título",
+        "none": "Nenhum defeito vinculado.",
+        "kind": "Tipo de link",
+        "jira": "Issue do Jira",
+        "url": "Link da web",
+        "ref": "Chave da issue ou endereço",
+        "titlePlaceholder": "Descrição curta (opcional)",
+        "add": "Vincular defeito",
+        "remove": "Remover {ref}",
+        "saved": "Defeitos salvos."
+      },
+      "bug": {
+        "title": "Relato de bug",
+        "copy": "Copiar relato de bug (Markdown)",
+        "copied": "Relato copiado. Cole no seu rastreador.",
+        "createJira": "Criar bug no Jira",
+        "connectJira": "Conecte o Jira em Integrações para abrir bugs daqui.",
+        "integrations": "Ir para Integrações"
+      },
+      "history": {
+        "title": "Tentativas",
+        "overridden": "Substituído",
+        "by": "{name}, {when}",
+        "open": "Em andamento"
+      }
+    }
+  },
+  "reports": {
+    "title": "Relatórios",
+    "description": "Resultados dos ciclos de teste, tendências, cobertura de requisitos e testes instáveis.",
+    "tabsLabel": "Relatórios",
+    "tabs": {
+      "cycle": "Relatório do ciclo",
+      "trend": "Tendência",
+      "coverage": "Cobertura",
+      "flaky": "Testes instáveis"
+    },
+    "charts": {
+      "showData": "Mostrar dados",
+      "day": "Dia",
+      "total": "Total",
+      "cycle": "Ciclo",
+      "passRate": "Taxa de aprovação",
+      "executed": "Executados",
+      "noResults": "Sem resultados"
+    },
+    "cycle": {
+      "pick": "Ciclo",
+      "emptyTitle": "Nenhum ciclo para relatar",
+      "emptyBody": "Os relatórios aparecem assim que um ciclo de teste tiver resultados.",
+      "exportCsv": "CSV",
+      "exportMarkdown": "Markdown",
+      "printable": "Resumo para impressão",
+      "executions": "Execuções",
+      "passRate": "Taxa de aprovação",
+      "ofExecuted": "de {count} executadas",
+      "progress": "Progresso",
+      "failedBlocked": "Reprovadas ou bloqueadas",
+      "breakdown": "Distribuição por status",
+      "byAssignee": "Por responsável",
+      "byPriority": "Por prioridade",
+      "assignee": "Responsável",
+      "priority": "Prioridade",
+      "results": "Resultados",
+      "total": "Total",
+      "timeline": "Linha do tempo das execuções",
+      "timelineHint": "Resultados registrados por dia, última tentativa de cada execução.",
+      "timelineTitle": "Resultados por dia em {key}",
+      "timelineDesc": "Colunas empilhadas ao longo de {days} dias com {total} resultados; a tabela de dados abaixo lista cada dia.",
+      "noResults": "Nenhum resultado registrado ainda.",
+      "problems": "Reprovadas e bloqueadas",
+      "noProblems": "Nada reprovado ou bloqueado."
+    },
+    "trend": {
+      "passRate": "Taxa de aprovação por ciclo",
+      "passRateHint": "Aprovadas entre aprovadas, reprovadas e bloqueadas, última tentativa de cada execução.",
+      "passRateTitle": "Taxa de aprovação por ciclo de teste",
+      "passRateDesc": "Colunas para {count} ciclos, do mais antigo ao mais novo, de 0 a 100 por cento.",
+      "noCycles": "Nenhum ciclo ainda.",
+      "daily": "Execuções por dia, últimos {days} dias",
+      "dailyHint": "Toda tentativa conta, incluindo reexecuções.",
+      "dailyTitle": "Execuções por dia nos últimos {days} dias",
+      "dailyDesc": "Colunas empilhadas de {total} resultados ao longo de {days} dias, por status."
+    },
+    "coverage": {
+      "title": "Requisitos",
+      "hint": "Issues do Jira e páginas vinculadas aos casos de teste. Um requisito falha quando o último resultado de algum caso que o cobre foi reprovado ou bloqueado, e passa quando todos foram aprovados.",
+      "none": "Nenhum caso de teste aponta para um requisito ainda. Adicione links do Jira ou do Confluence aos casos para ver a cobertura.",
+      "requirement": "Requisito",
+      "statusLabel": "Status",
+      "cases": "Casos que cobrem",
+      "neverRun": "Nunca executado",
+      "status": {
+        "failing": "Falhando",
+        "uncovered": "Não verificado",
+        "passing": "Passando"
+      }
+    },
+    "flaky": {
+      "title": "{count, plural, =0 {Nenhum caso instável} one {# caso instável} other {# casos instáveis}}",
+      "hint": "Nas últimas {window} tentativas aprovadas ou reprovadas de cada caso, a taxa de alternância mede com que frequência o resultado mudou de uma tentativa para a seguinte. Um caso com pelo menos {min} tentativas e taxa de {threshold} ou mais é instável.",
+      "none": "Nenhum caso alterna entre aprovado e reprovado o bastante para ser instável.",
+      "caption": "Casos instáveis, do mais instável ao menos",
+      "case": "Caso",
+      "flipRate": "Taxa de alternância",
+      "flips": "Alternâncias",
+      "flipsOf": "{flips} em {attempts}",
+      "recent": "Resultados recentes",
+      "recentLabel": "Resultados recentes, do mais antigo ao mais novo",
+      "watchTitle": "Vale acompanhar",
+      "watchHint": "Casos que mudaram de resultado ao menos uma vez, mas ficam abaixo do limite."
+    }
+  },
   "settings": {
     "title": "Configurações",
     "description": "Idioma, conta, membros e projetos do seu workspace.",
@@ -712,7 +1061,9 @@
       "folderNotEmpty": "Esta pasta ainda tem casos ou subpastas. Mova-os para outro lugar antes.",
       "projectArchived": "Este projeto está arquivado, então os casos de teste dele não podem mudar.",
       "fileTooLarge": "O arquivo é grande demais. Divida-o e tente de novo.",
-      "folderNameTaken": "Já existe outra pasta com este nome neste nível."
+      "folderNameTaken": "Já existe outra pasta com este nome neste nível.",
+      "unsupportedFile": "Este tipo de arquivo não pode ser anexado. Use imagem, PDF, texto ou log, JSON, MP4, WebM ou zip.",
+      "executionHasResults": "Esta execução já tem resultados. Confirme para removê-la com o histórico e as evidências."
     },
     "noWorkspace": "Crie ou entre em um workspace para gerenciar membros e projetos."
   },

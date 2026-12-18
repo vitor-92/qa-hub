@@ -2,11 +2,48 @@
  * The only door to the QA Hub API. Client code imports from here; server-only
  * calls live in `./server` so they never reach a browser bundle.
  */
-export { authApi, projectsApi, testLibraryApi, workspacesApi } from "./browser";
-export type { TestLibraryApi } from "./browser";
+export { authApi, evidenceHref, projectsApi, testCyclesApi, testLibraryApi, workspacesApi } from "./browser";
+export type { TestCyclesApi, TestLibraryApi } from "./browser";
 export { ApiError, ApiUnreachableError } from "./errors";
 export type { ApiFieldError } from "./errors";
 export type {
+  Activity,
+  AddCasesInput,
+  AddCasesResult,
+  AssigneeCounts,
+  BugReport,
+  BugReportResponse,
+  BulkExecutionsInput,
+  BulkExecutionsResult,
+  CaseSelection,
+  CoverageReport,
+  CoverageStatus,
+  CreateCycleInput,
+  CycleReport,
+  CyclePoint,
+  CycleStatus,
+  Dashboard,
+  DayCounts,
+  Evidence,
+  ExecutionStatus,
+  FlakyCase,
+  FlakyReport,
+  PriorityCounts,
+  RecordResultInput,
+  RecordStepInput,
+  ReportExportFormat,
+  Requirement,
+  SetDefectsInput,
+  StatusCounts,
+  StepResult,
+  StepStatus,
+  TestCycle,
+  TestExecution,
+  TestExecutionSummary,
+  TestRun,
+  TrendReport,
+  UpdateCycleInput,
+  UpdateExecutionInput,
   AddMemberInput,
   AuthResponse,
   Automation,

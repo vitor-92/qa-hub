@@ -6,7 +6,15 @@
  * not reflected here fails the typecheck instead of failing at runtime.
  */
 import type {
+  AddCasesRequest,
   AddMemberRequest,
+  BulkExecutionsRequest,
+  CreateCycleRequest,
+  RecordResultRequest,
+  RecordStepRequest,
+  SetDefectsRequest,
+  UpdateCycleRequest,
+  UpdateExecutionRequest,
   BulkUpdateRequest,
   CreateFolderRequest,
   CreateProjectRequest,
@@ -22,6 +30,34 @@ import type {
 } from "@qa-hub/api-client";
 
 export type {
+  Activity,
+  AddCasesResult,
+  AssigneeCounts,
+  BugReport,
+  BugReportResponse,
+  BulkExecutionsResult,
+  CaseSelection,
+  CoverageReport,
+  CoverageStatus,
+  CycleReport,
+  CyclePoint,
+  CycleStatus,
+  Dashboard,
+  DayCounts,
+  Evidence,
+  ExecutionStatus,
+  FlakyCase,
+  FlakyReport,
+  PriorityCounts,
+  Requirement,
+  StatusCounts,
+  StepResult,
+  StepStatus,
+  TestCycle,
+  TestExecution,
+  TestExecutionSummary,
+  TestRun,
+  TrendReport,
   AuthResponse,
   Automation,
   BulkUpdateResult,
@@ -67,6 +103,18 @@ export type MoveFolderInput = MoveFolderRequest;
 export type CreateTestCaseInput = CreateTestCaseRequest;
 export type UpdateTestCaseInput = UpdateTestCaseRequest;
 export type BulkUpdateInput = BulkUpdateRequest;
+
+export type CreateCycleInput = CreateCycleRequest;
+export type UpdateCycleInput = UpdateCycleRequest;
+export type AddCasesInput = AddCasesRequest;
+export type BulkExecutionsInput = BulkExecutionsRequest;
+export type UpdateExecutionInput = UpdateExecutionRequest;
+export type RecordStepInput = RecordStepRequest;
+export type RecordResultInput = RecordResultRequest;
+export type SetDefectsInput = SetDefectsRequest;
+
+/** Formats of `GET .../cycles/{cycle}/report/export`. */
+export type ReportExportFormat = "csv" | "markdown" | "html";
 
 /** Which projects to list: the `status` filter of `GET /projects`. */
 export type ProjectStatusFilter = "active" | "archived" | "all";

@@ -10,6 +10,15 @@ describe("describeActionError", () => {
     expect(describeActionError(error)).toEqual({ kind: "translated", key: "lastOwner" });
   });
 
+  it.each([
+    ["version_conflict", 409, "versionConflict"],
+    ["folder_not_empty", 409, "folderNotEmpty"],
+    ["project_archived", 409, "projectArchived"],
+    ["payload_too_large", 413, "fileTooLarge"],
+  ] as const)("has copy for the %s code", (code, status, key) => {
+    expect(describeActionError(new ApiError(status, code, "from the API"))).toEqual({ kind: "translated", key });
+  });
+
   it("reports a missing permission for a 403", () => {
     expect(describeActionError(new ApiError(403, "forbidden", "nope"))).toEqual({
       kind: "translated",

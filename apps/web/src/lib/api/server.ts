@@ -3,7 +3,17 @@ import "server-only";
 import { SESSION_COOKIE } from "@/lib/auth/session-cookie";
 
 import { request } from "./http";
-import type { Me, Member, Project, ProjectStatusFilter, WorkspaceDetail } from "./types";
+import type {
+  Me,
+  Member,
+  Project,
+  ProjectStatusFilter,
+  TestCase,
+  TestCasePage,
+  TestCaseVersionSummary,
+  TestFolder,
+  WorkspaceDetail,
+} from "./types";
 
 function serverBaseUrl(): string {
   // 127.0.0.1, not localhost: on Windows localhost tries IPv6 first and every
@@ -51,4 +61,55 @@ export function fetchProjects(
   return request<Project[]>(serverBaseUrl(), `${workspacePath(workspaceId)}/projects?status=${status}`, {
     headers: sessionHeaders(sessionToken),
   });
+}
+
+function projectPath(workspaceId: string, projectId: string): string {
+  return `${workspacePath(workspaceId)}/projects/${encodeURIComponent(projectId)}`;
+}
+
+export function fetchFolders(sessionToken: string, workspaceId: string, projectId: string): Promise<TestFolder[]> {
+  return request<TestFolder[]>(serverBaseUrl(), `${projectPath(workspaceId, projectId)}/folders`, {
+    headers: sessionHeaders(sessionToken),
+  });
+}
+
+/** A page of cases. `query` is the list's query string, without the `?`. */
+export function fetchCases(
+  sessionToken: string,
+  workspaceId: string,
+  projectId: string,
+  query: string,
+): Promise<TestCasePage> {
+  const suffix = query ? `?${query}` : "";
+  return request<TestCasePage>(serverBaseUrl(), `${projectPath(workspaceId, projectId)}/cases${suffix}`, {
+    headers: sessionHeaders(sessionToken),
+  });
+}
+
+/** A test case by id or key, such as `CHK-T12`. */
+export function fetchCase(
+  sessionToken: string,
+  workspaceId: string,
+  projectId: string,
+  caseRef: string,
+): Promise<TestCase> {
+  return request<TestCase>(
+    serverBaseUrl(),
+    `${projectPath(workspaceId, projectId)}/cases/${encodeURIComponent(caseRef)}`,
+    { headers: sessionHeaders(sessionToken) },
+  );
+}
+
+/** The history of a case, newest version first. */
+export function fetchVersions(
+  sessionToken: string,
+  workspaceId: string,
+  projectId: string,
+  caseRef: string,
+): Promise<TestCaseVersionSummary[]> {
+  return request<TestCaseVersionSummary[]>(
+    serverBaseUrl(),
+    `${projectPath(workspaceId, projectId)}/cases/${encodeURIComponent(caseRef)}/versions`,
+    { headers: sessionHeaders(sessionToken) },
+  );
 }

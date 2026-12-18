@@ -4,6 +4,8 @@ export interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   /** Serialized as JSON. */
   body?: unknown;
+  /** Sent as is instead of `body`, such as a CSV file. */
+  rawBody?: { contentType: string; content: string };
   headers?: Record<string, string>;
   signal?: AbortSignal;
 }
@@ -27,7 +29,8 @@ function parseJson(text: string): unknown {
  * @throws {ApiUnreachableError} when no response arrives.
  */
 export async function request<T>(baseUrl: string, path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, headers, signal } = options;
+  const { method = "GET", body, rawBody, headers, signal } = options;
+  const contentType = rawBody?.contentType ?? (body === undefined ? undefined : "application/json");
 
   let response: Response;
   try {
@@ -38,10 +41,10 @@ export async function request<T>(baseUrl: string, path: string, options: Request
       credentials: "same-origin",
       headers: {
         Accept: "application/json",
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(contentType === undefined ? {} : { "Content-Type": contentType }),
         ...headers,
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: rawBody?.content ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch (cause) {
     throw new ApiUnreachableError(cause);

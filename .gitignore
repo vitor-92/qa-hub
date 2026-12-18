@@ -18,6 +18,7 @@ pkg/
 
 # test artifacts
 coverage/
+!crates/*/src/coverage/
 playwright-report/
 test-results/
 lcov.info

@@ -221,8 +221,10 @@ pub async fn start(
         }
     });
 
-    // The limit is checked and the run inserted under a per-workspace lock,
-    // so concurrent starts cannot both slip under it.
+    // One transaction from the limit check to the audit entry: the limit is
+    // checked under a per-workspace lock, so concurrent starts cannot both
+    // slip under it, and a run the agents service refuses leaves no row. The
+    // lock is held for the start call, which answers at once (202).
     let run_id = Uuid::now_v7();
     let mut tx = state.db.begin().await?;
     db::agent_runs::lock_workspace(&mut tx, workspace_id).await?;
@@ -247,7 +249,6 @@ pub async fn start(
         },
     )
     .await?;
-    tx.commit().await?;
 
     let remote = match client
         .start(task.as_str(), &provider, &prepared.input)
@@ -255,8 +256,7 @@ pub async fn start(
     {
         Ok(remote) => remote,
         Err(error) => {
-            // The run never started: it is not kept.
-            db::agent_runs::delete(&state.db, run_id).await?;
+            // The run never started: dropping the transaction discards it.
             return Err(match error {
                 AgentsError::Rejected {
                     status, message, ..
@@ -268,7 +268,6 @@ pub async fn start(
         }
     };
 
-    let mut tx = state.db.begin().await?;
     db::agent_runs::mark_running(&mut *tx, run_id, &remote.id, &remote.provider).await?;
     db::audit::record(
         &mut *tx,
@@ -282,7 +281,11 @@ pub async fn start(
         },
     )
     .await?;
-    tx.commit().await?;
+    if let Err(error) = tx.commit().await {
+        // Nothing records the run, so nothing should run it.
+        let _ = client.cancel(&remote.id).await;
+        return Err(error.into());
+    }
 
     follow::spawn(run_context(&state, client), run_id, remote.id);
     let run = load_run(&state, workspace_id, run_id).await?;
@@ -476,14 +479,20 @@ pub async fn cancel(
     };
     let mut tx = state.db.begin().await?;
     if !accepted {
-        // Nothing runs it any more: end it here.
-        db::agent_runs::finish(
+        // Nothing runs it any more: end it here, unless it finished in the
+        // meantime, in which case there is nothing to cancel.
+        let ended = db::agent_runs::finish(
             &mut *tx,
             run_id,
             AgentRunStatus::Cancelled,
             RunResult::default(),
         )
         .await?;
+        if !ended {
+            return Err(ApiError::Conflict(
+                "the run has already finished".to_owned(),
+            ));
+        }
     }
     db::audit::record(
         &mut *tx,

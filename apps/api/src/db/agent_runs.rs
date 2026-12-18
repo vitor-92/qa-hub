@@ -325,14 +325,6 @@ pub async fn active(db: impl PgExecutor<'_>) -> sqlx::Result<Vec<ActiveRun>> {
     .await
 }
 
-/// Removes a run the agents service refused to start.
-pub async fn delete(db: impl PgExecutor<'_>, id: Uuid) -> sqlx::Result<()> {
-    sqlx::query!("delete from agent_runs where id = $1", id)
-        .execute(db)
-        .await?;
-    Ok(())
-}
-
 /// The remote id of a run, if it was handed to the agents service.
 pub async fn remote_id(db: impl PgExecutor<'_>, id: Uuid) -> sqlx::Result<Option<String>> {
     Ok(

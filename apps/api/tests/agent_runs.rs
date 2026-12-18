@@ -604,6 +604,112 @@ async fn only_succeeded_case_generation_runs_can_be_saved(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn runs_stay_inside_their_workspace(db: PgPool) {
+    let (app, _mock, ana) = setup(db, 3).await;
+    let lib = app.library(&ana, "CHK").await;
+    let run = start(&app, &ana, generate(REQUIREMENT)).await;
+    let id = run["id"].as_str().unwrap();
+    wait_finished(&app, &ana, id).await;
+
+    // Bruno owns another workspace with its own project and folder.
+    let bruno = app.register("Bruno Costa").await;
+    let bruno_lib = app.library(&bruno, "OTH").await;
+    let bruno_folder = app.create_folder(&bruno, &bruno_lib, "Mine", None).await;
+    let bruno_runs = runs_path(&bruno);
+
+    // Ana's run through Bruno's workspace path does not exist.
+    let get = app
+        .get(&format!("{bruno_runs}/{id}"), Some(&bruno.cookie))
+        .await;
+    assert_eq!(get.status, StatusCode::NOT_FOUND, "{}", get.body);
+    let events = app
+        .get(&format!("{bruno_runs}/{id}/events"), Some(&bruno.cookie))
+        .await;
+    assert_eq!(events.status, StatusCode::NOT_FOUND);
+    let cancel = app
+        .post(
+            &format!("{bruno_runs}/{id}/cancel"),
+            json!({}),
+            Some(&bruno.cookie),
+        )
+        .await;
+    assert_eq!(cancel.status, StatusCode::NOT_FOUND);
+    let save = app
+        .post(
+            &bruno_lib.path(&format!("/agent-runs/{id}/save-cases")),
+            json!({ "cases": [{ "index": 0 }] }),
+            Some(&bruno.cookie),
+        )
+        .await;
+    assert_eq!(save.status, StatusCode::NOT_FOUND, "{}", save.body);
+    let list = app.get(&bruno_runs, Some(&bruno.cookie)).await;
+    assert_eq!(list.body["total"], 0, "{}", list.body);
+
+    // Through Ana's own paths, Bruno is not a member: 404, not 403.
+    let ana_runs = runs_path(&ana);
+    for path in [
+        format!("{ana_runs}/{id}"),
+        ana_runs.clone(),
+        format!("/v1/workspaces/{}/agents/providers", ana.workspace_id),
+    ] {
+        let response = app.get(&path, Some(&bruno.cookie)).await;
+        assert_eq!(response.status, StatusCode::NOT_FOUND, "{path}");
+    }
+    let cancel = app
+        .post(
+            &format!("{ana_runs}/{id}/cancel"),
+            json!({}),
+            Some(&bruno.cookie),
+        )
+        .await;
+    assert_eq!(cancel.status, StatusCode::NOT_FOUND);
+    let save = app
+        .post(
+            &lib.path(&format!("/agent-runs/{id}/save-cases")),
+            json!({ "cases": [{ "index": 0 }] }),
+            Some(&bruno.cookie),
+        )
+        .await;
+    assert_eq!(save.status, StatusCode::NOT_FOUND);
+
+    // A folder of another project cannot be the target.
+    let foreign_folder = app
+        .post(
+            &lib.path(&format!("/agent-runs/{id}/save-cases")),
+            json!({ "folder_id": bruno_folder, "cases": [{ "index": 0 }] }),
+            Some(&ana.cookie),
+        )
+        .await;
+    assert_eq!(
+        foreign_folder.status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        foreign_folder.body
+    );
+}
+
+#[sqlx::test]
+async fn cancelling_a_finished_run_is_a_conflict(db: PgPool) {
+    let (app, _mock, ana) = setup(db, 3).await;
+    let run = start(&app, &ana, generate(REQUIREMENT)).await;
+    let id = run["id"].as_str().unwrap();
+    wait_finished(&app, &ana, id).await;
+
+    let cancel = app
+        .post(
+            &format!("{}/{id}/cancel", runs_path(&ana)),
+            json!({}),
+            Some(&ana.cookie),
+        )
+        .await;
+    assert_eq!(cancel.status, StatusCode::CONFLICT, "{}", cancel.body);
+    let finished = app
+        .get(&format!("{}/{id}", runs_path(&ana)), Some(&ana.cookie))
+        .await;
+    assert_eq!(finished.body["status"], "succeeded");
+}
+
+#[sqlx::test]
 async fn a_workspace_runs_a_limited_number_of_runs_at_once(db: PgPool) {
     let (app, _mock, ana) = setup(db, 2).await;
     let hold = generate(&format!("HOLD {REQUIREMENT}"));

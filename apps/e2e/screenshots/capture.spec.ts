@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { QaHubApi } from "../support/api";
 import { BASE_URL, REPO_ROOT } from "../support/env";
@@ -25,6 +25,16 @@ async function capture(page: Page, name: string): Promise<void> {
     await document.fonts.ready;
   });
   await page.screenshot({ path: path.join(OUTPUT_DIR, `${name}.png`), animations: "disabled" });
+}
+
+/** Scrolls so `target` sits `margin` pixels below the top of the viewport. */
+async function scrollToTop(page: Page, target: Locator, margin = 24): Promise<void> {
+  await target.evaluate((element) => {
+    element.scrollIntoView({ block: "start" });
+  });
+  await page.evaluate((offset) => {
+    window.scrollBy(0, -offset);
+  }, margin);
 }
 
 test("sign-in page", async ({ page }) => {
@@ -95,5 +105,53 @@ test.describe("signed in as the demo user", () => {
     await page.getByRole("tab", { name: /^History/ }).click();
     await expect(page.getByText(/^Changes from v\d+ to v\d+\.$/)).toBeVisible();
     await capture(page, "test-case-history");
+  });
+
+  // The agents service runs in replay mode (see web-servers.ts): recorded
+  // outputs, no model, and the tiny-shop fixture instead of a clone.
+  test("AI Studio review", async ({ page }) => {
+    await page.goto("/ai-studio");
+    const form = page.getByRole("form", { name: "Requirement" });
+    await form.getByLabel("Title").fill("Daily transfer limit");
+    await form
+      .getByLabel("Requirement or user story")
+      .fill("As an account holder I can transfer up to 5,000.00 per day, so a stolen session cannot empty my account.");
+    await form.getByLabel("Acceptance criteria").fill("Amounts have at most two decimal places\nA refused transfer shows the remaining limit");
+    await form.getByRole("button", { name: "Generate test cases" }).click();
+    const heading = page.getByRole("heading", { name: /test cases proposed$/ });
+    await expect(heading).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId("generated-case").nth(1).getByRole("checkbox").uncheck();
+    await scrollToTop(page, heading);
+    await capture(page, "ai-studio-review");
+  });
+
+  test("AI Studio document", async ({ page }) => {
+    await page.goto("/ai-studio");
+    await page.getByRole("tab", { name: "Documentation" }).click();
+    const form = page.getByRole("form", { name: "Test document" });
+    await form.getByLabel("Document").selectOption({ label: "Release test report" });
+    await form.getByLabel("Title").fill("Checkout 3.2 release");
+    await form
+      .getByLabel("What it covers")
+      .fill("Release 3.2 of checkout: Pix, coupons and the new address form. 212 cases run, 3 open defects.");
+    await form.getByRole("button", { name: "Write the document" }).click();
+    const document = page.getByTestId("doc-markdown");
+    await expect(document.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+    await scrollToTop(page, page.getByRole("button", { name: "Copy Markdown" }), 120);
+    await capture(page, "ai-studio-document");
+  });
+
+  test("Repo Quality dashboard", async ({ page }) => {
+    await page.goto("/repo-quality");
+    const form = page.getByRole("form", { name: "Repository to audit" });
+    await form.getByLabel("GitHub repository").fill("https://github.com/acme-qa/tiny-shop");
+    await form.getByRole("button", { name: "Audit repository" }).click();
+    const measured = page.getByTestId("measured-facts");
+    await expect(measured).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("reliability-score")).toBeVisible();
+    await scrollToTop(page, measured);
+    await capture(page, "repo-quality-measured");
+    await scrollToTop(page, page.getByTestId("ai-assessment"));
+    await capture(page, "repo-quality-assessment");
   });
 });

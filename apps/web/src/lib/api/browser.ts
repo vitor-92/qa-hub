@@ -1,5 +1,11 @@
 import { request } from "./http";
 import type {
+  AgentProvider,
+  AgentRun,
+  AgentRunPage,
+  SaveGeneratedCasesRequest,
+  SaveGeneratedCasesResult,
+  StartAgentRunRequest,
   AddMemberInput,
   AuthResponse,
   BulkUpdateInput,
@@ -108,6 +114,10 @@ export function testLibraryApi(workspaceId: string, projectId: string) {
       });
     },
 
+    listFolders(): Promise<TestFolder[]> {
+      return request<TestFolder[]>(BROWSER_BASE_URL, `${base}/folders`);
+    },
+
     deleteFolder(folderId: string): Promise<void> {
       return request<void>(BROWSER_BASE_URL, `${base}/folders/${encodeURIComponent(folderId)}`, { method: "DELETE" });
     },
@@ -166,3 +176,47 @@ export function testLibraryApi(workspaceId: string, projectId: string) {
 }
 
 export type TestLibraryApi = ReturnType<typeof testLibraryApi>;
+
+/** AI agent runs of one workspace. Runs execute on the agents service; the browser only ever talks to the API. */
+export function agentRunsApi(workspaceId: string) {
+  const base = `${workspacePath(workspaceId)}/agent-runs`;
+  const runPath = (runId: string) => `${base}/${encodeURIComponent(runId)}`;
+
+  return {
+    providers(): Promise<AgentProvider[]> {
+      return request<AgentProvider[]>(BROWSER_BASE_URL, `${workspacePath(workspaceId)}/agents/providers`);
+    },
+
+    start(input: StartAgentRunRequest): Promise<AgentRun> {
+      return request<AgentRun>(BROWSER_BASE_URL, base, { method: "POST", body: input });
+    },
+
+    /** `query` is the list's query string without the `?`, e.g. `task=audit-repository`. */
+    list(query = ""): Promise<AgentRunPage> {
+      return request<AgentRunPage>(BROWSER_BASE_URL, query ? `${base}?${query}` : base);
+    },
+
+    get(runId: string): Promise<AgentRun> {
+      return request<AgentRun>(BROWSER_BASE_URL, runPath(runId));
+    },
+
+    cancel(runId: string): Promise<AgentRun> {
+      return request<AgentRun>(BROWSER_BASE_URL, `${runPath(runId)}/cancel`, { method: "POST" });
+    },
+
+    saveCases(projectId: string, runId: string, input: SaveGeneratedCasesRequest): Promise<SaveGeneratedCasesResult> {
+      return request<SaveGeneratedCasesResult>(
+        BROWSER_BASE_URL,
+        `${projectPath(workspaceId, projectId)}/agent-runs/${encodeURIComponent(runId)}/save-cases`,
+        { method: "POST", body: input },
+      );
+    },
+
+    /** Same-origin address of the run's server-sent event stream. */
+    eventsUrl(runId: string): string {
+      return `${BROWSER_BASE_URL}${runPath(runId)}/events`;
+    },
+  };
+}
+
+export type AgentRunsApi = ReturnType<typeof agentRunsApi>;

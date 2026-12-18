@@ -565,6 +565,302 @@
       }
     }
   },
+  "agents": {
+    "status": {
+      "queued": "Queued",
+      "running": "Running",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "tasks": {
+      "generate-test-cases": "Test cases from a requirement",
+      "design-tests-from-repository": "Test cases from a repository",
+      "audit-repository": "Repository audit",
+      "plan-test-gaps": "Test gap plan",
+      "write-test-documentation": "Test document"
+    },
+    "progress": {
+      "title": "Progress",
+      "elapsed": "Elapsed time",
+      "provider": "Provider: {provider}",
+      "cancel": "Cancel run",
+      "cancelling": "Cancelling…",
+      "reconnecting": "Connection lost. Reconnecting…",
+      "log": "Run activity",
+      "waiting": "Waiting for the agent to start…",
+      "working": "Working…",
+      "failed": "The run failed: {message}",
+      "cancelled": "The run was cancelled. Nothing was saved.",
+      "kinds": {
+        "status": "status",
+        "text": "note",
+        "tool": "tool",
+        "subagent": "subagent",
+        "denied": "blocked"
+      }
+    },
+    "errors": {
+      "network": "The API could not be reached. Check your connection and try again.",
+      "unknown": "Something went wrong. Try again in a moment.",
+      "agentsUnavailable": "The AI service is not available right now. Ask an administrator to start it, or try again later.",
+      "tooManyRuns": "This workspace already has as many runs in progress as it may. Wait for one to finish or cancel one.",
+      "projectArchived": "That project is archived. Pick another one.",
+      "forbidden": "Your role does not allow this."
+    },
+    "form": {
+      "provider": "Provider",
+      "providerUnavailable": "{provider} (unavailable)",
+      "noProviders": "No provider available",
+      "language": "Language of the result",
+      "languages": {
+        "en": "English",
+        "ptBR": "Brazilian Portuguese"
+      }
+    },
+    "recent": {
+      "title": "Recent runs",
+      "empty": "No runs yet.",
+      "score": "Score {score}"
+    },
+    "aiBadge": {
+      "label": "AI",
+      "title": "Drafted by AI and saved after review"
+    },
+    "techniques": {
+      "equivalence_partitioning": "Equivalence partitioning",
+      "boundary_values": "Boundary values",
+      "decision_table": "Decision table",
+      "state_transition": "State transition",
+      "pairwise": "Pairwise",
+      "flow": "Flow",
+      "error_guessing": "Error guessing",
+      "permissions": "Permissions"
+    },
+    "review": {
+      "title": "{count, plural, =0 {No test cases proposed} one {# test case proposed} other {# test cases proposed}}",
+      "untrusted": "Written by AI from your input. Review every case before saving it.",
+      "openQuestions": "Open questions",
+      "saved": "{count, plural, one {# test case saved} other {# test cases saved}} to the library.",
+      "openLibrary": "Open the library",
+      "select": "Save “{title}”",
+      "fields": {
+        "title": "Title",
+        "priority": "Priority",
+        "technique": "Technique",
+        "objective": "Objective",
+        "preconditions": "Preconditions",
+        "steps": "Steps",
+        "action": "Step {n}",
+        "expected": "Expected result {n}",
+        "testData": "Test data"
+      },
+      "onePerLine": "One per line.",
+      "removeStep": "Remove step {n}",
+      "addStep": "Add step",
+      "coverageNotes": "Coverage notes",
+      "noProject": "Create a project before saving test cases.",
+      "project": "Project",
+      "folder": "Folder",
+      "rootFolder": "No folder (library root)",
+      "saving": "Saving…",
+      "save": "{count, plural, =0 {Select test cases to save} one {Save # test case} other {Save # test cases}}",
+      "readOnly": "Your role can read these results but not save them.",
+      "noCases": "The run returned no test cases."
+    },
+    "aiStudio": {
+      "title": "AI Studio",
+      "description": "Turn requirements into test cases and test documents with AI, and review them before they are saved.",
+      "readOnly": "Your role can see past runs but not start new ones.",
+      "unavailable": "The AI service is not available right now, so new runs cannot start.",
+      "startOver": "New run",
+      "tabs": {
+        "label": "What to generate",
+        "cases": "Test cases",
+        "docs": "Documentation"
+      },
+      "form": {
+        "label": "Requirement",
+        "title": "Title",
+        "titlePlaceholder": "Checkout with a discount coupon",
+        "story": "Requirement or user story",
+        "storyPlaceholder": "As a shopper, I want to apply a coupon at checkout so that…",
+        "criteria": "Acceptance criteria",
+        "criteriaHint": "Optional. One per line.",
+        "context": "Context",
+        "contextHint": "Optional: business rules, constraints or what is out of scope.",
+        "project": "Project",
+        "noProject": "No project",
+        "maxCases": "Up to",
+        "casesOption": "{count} test cases",
+        "starting": "Starting…",
+        "submit": "Generate test cases",
+        "errors": {
+          "title": "Give the requirement a title.",
+          "story": "Describe the requirement in at least 20 characters."
+        }
+      },
+      "docs": {
+        "label": "Test document",
+        "kind": "Document",
+        "kinds": {
+          "test_plan": "Test plan",
+          "test_strategy": "Test strategy",
+          "release_test_report": "Release test report"
+        },
+        "title": "Title",
+        "titlePlaceholder": "Checkout 2.0 test plan",
+        "context": "What it covers",
+        "contextHint": "Scope, risks, environments, dates, results: whatever the document should be based on.",
+        "audience": "Audience",
+        "audiencePlaceholder": "Product and engineering leads",
+        "starting": "Starting…",
+        "submit": "Write the document",
+        "errors": {
+          "title": "Give the document a title of at least 3 characters.",
+          "context": "Describe what the document covers in at least 20 characters."
+        },
+        "result": {
+          "title": "Document",
+          "empty": "The run returned no document.",
+          "copy": "Copy Markdown",
+          "copied": "Copied",
+          "download": "Download .md",
+          "publish": "Publish to Confluence",
+          "publishSoon": "Publishing to Confluence arrives with the Atlassian integration.",
+          "untrusted": "Written by AI. Read it before sharing it."
+        }
+      }
+    },
+    "repoQuality": {
+      "title": "Repo Quality",
+      "description": "Audit a GitHub repository's tests: what is measured, what the AI concludes, and a plan for the gaps.",
+      "readOnly": "Your role can see past audits but not start new ones.",
+      "unavailable": "The AI service is not available right now, so new audits cannot start.",
+      "startOver": "New audit",
+      "unreadable": "The result could not be read.",
+      "form": {
+        "label": "Repository to audit",
+        "url": "GitHub repository",
+        "urlHint": "A public repository, e.g. https://github.com/owner/repo.",
+        "ref": "Branch, tag or commit",
+        "focus": "Focus",
+        "focusPlaceholder": "Optional, e.g. payments and refunds",
+        "coverage": "Coverage report",
+        "coverageHint": "Optional: LCOV, Cobertura or JaCoCo, up to 1.5 MB. It is read in your browser and sent as text.",
+        "coverageLoaded": "{name} will be sent with the audit.",
+        "starting": "Starting…",
+        "submit": "Audit repository",
+        "errors": {
+          "url": "Enter a GitHub repository URL, like https://github.com/owner/repo.",
+          "ref": "Use a branch, tag or commit name without spaces.",
+          "coverageSize": "The coverage report is larger than 1.5 MB."
+        }
+      },
+      "dashboard": {
+        "score": "Reliability {score}/100",
+        "scoreLabel": "Reliability score: {score} out of 100",
+        "band": {
+          "danger": "A green build is weak evidence",
+          "warning": "A green build can be partly trusted",
+          "success": "A green build can be trusted"
+        }
+      },
+      "measured": {
+        "title": "Measured",
+        "description": "Counted from the files by qa-analyze. Deterministic: the same repository gives the same numbers.",
+        "badge": "Measured",
+        "none": "No static analysis was recorded for this run.",
+        "unavailable": "Static analysis did not run: {reason}",
+        "testFiles": "Test files",
+        "testCases": "Test cases",
+        "sourceFiles": "Source files",
+        "smells": "Test smells",
+        "untested": "Untested modules",
+        "byLevel": "Tests by level",
+        "level": "Level",
+        "noTests": "No tests found.",
+        "frameworks": "Frameworks",
+        "ci": "Continuous integration",
+        "noCi": "No CI configuration found.",
+        "ciProviders": "{providers}: {runsTests, select, yes {runs the tests} other {does not run the tests}}",
+        "coverage": "Coverage",
+        "noCoverage": "No coverage report.",
+        "coverageLine": "{format}: lines {lines} ({hit} of {found}), branches {branches}",
+        "topSmells": "Top test smells ({shown} of {total})",
+        "analyzer": "qa-analyze {version}"
+      },
+      "assessed": {
+        "title": "Assessed by AI",
+        "description": "The model's judgement, with the evidence it cites. Check the evidence before acting on it.",
+        "badge": "AI assessment",
+        "languages": "Languages",
+        "frameworks": "Test frameworks",
+        "commands": "Test commands",
+        "findings": "{count, plural, =0 {Findings} one {# finding} other {# findings}}",
+        "noFindings": "No findings.",
+        "evidence": "Evidence",
+        "impact": "Impact",
+        "recommendation": "Recommendation",
+        "untested": "Untested modules",
+        "risk": "{risk} risk",
+        "strengths": "Strengths",
+        "limitations": "Limitations"
+      },
+      "categories": {
+        "untested_code": "Untested code",
+        "flaky_test": "Flaky tests",
+        "vacuous_test": "Tests that assert nothing",
+        "test_shape": "Test shape",
+        "pipeline": "Pipeline",
+        "tooling": "Tooling",
+        "suspicious_content": "Suspicious content"
+      },
+      "severity": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      },
+      "priority": {
+        "critical": "Critical",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      },
+      "levels": {
+        "unit": "Unit",
+        "integration": "Integration",
+        "api": "API",
+        "ui": "UI",
+        "e2e": "End-to-end",
+        "manual_only": "Manual"
+      },
+      "next": {
+        "title": "Next steps",
+        "description": "Use this audit to plan the missing tests or to draft test cases for the library.",
+        "plan": "Generate test plan",
+        "design": "Design test cases",
+        "starting": "Starting…"
+      },
+      "plan": {
+        "title": "Test plan",
+        "currentRisk": "Risk today",
+        "milestone": "Milestone {number}",
+        "size": "Size {size}",
+        "acceptedRisks": "Accepted risks",
+        "guardrails": "Guardrails"
+      },
+      "design": {
+        "title": "Test cases from the repository"
+      },
+      "history": {
+        "trendTitle": "Score trend",
+        "trend": "{count, plural, one {# audit} other {# audits}} of {repository}",
+        "change": "{from} → {to}",
+        "trendLabel": "Reliability scores, oldest first: {scores}"
+      }
+    }
+  },
   "settings": {
     "title": "Settings",
     "description": "Language, account, members and projects of your workspace.",

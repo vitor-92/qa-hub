@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { AiBadge } from "@/features/agents/ai-badge";
 import { Button } from "@/components/ui/button";
 import { TabPanel, Tabs } from "@/components/ui/tabs";
 import { testLibraryApi, type TestCase, type TestFolder } from "@/lib/api";
@@ -154,6 +155,7 @@ export function CaseDetail({
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={current.status} />
             <PriorityBadge priority={current.priority} />
+            <AiBadge source={current.source} />
             {current.archived_at ? <Badge tone="muted">{t("archived")}</Badge> : null}
             <span className="text-xs text-fg-subtle">
               {t("meta", {

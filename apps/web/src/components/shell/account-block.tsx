@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { WorkspaceSwitcher } from "@/features/workspaces/workspace-switcher";
 import { cn } from "@/lib/cn";
 
 import type { AccountSummary } from "./account";
@@ -25,19 +26,33 @@ function Avatar({ account }: { account: AccountSummary | null }) {
   );
 }
 
+/** The workspace switcher, or a plain "–" while the account cannot be loaded. */
+function Workspace({ account, variant }: AccountBlockProps) {
+  const t = useTranslations("account");
+
+  if (!account) {
+    return (
+      <p className="text-[0.6875rem] font-medium text-fg-subtle">
+        <span className="sr-only">{t("workspace")}: </span>–
+      </p>
+    );
+  }
+
+  return (
+    <WorkspaceSwitcher
+      workspaces={account.workspaces}
+      activeWorkspaceId={account.activeWorkspaceId}
+      variant={variant}
+    />
+  );
+}
+
 /** Active workspace, signed-in user and the sign-out action. */
 export function AccountBlock({ account, variant }: AccountBlockProps) {
-  const t = useTranslations("account");
-  // Without account data the workspace is unknown, which is not the same as having none.
-  const workspaceName = account ? (account.workspaceName ?? t("noWorkspace")) : "–";
-
   if (variant === "rail") {
     return (
       <div className="flex w-full flex-col items-center gap-2 border-t border-line px-2 pt-3">
-        <p title={workspaceName} className="max-w-full truncate text-[0.6875rem] font-medium text-fg-subtle">
-          <span className="sr-only">{t("workspace")}: </span>
-          {workspaceName}
-        </p>
+        <Workspace account={account} variant="rail" />
         <Avatar account={account} />
         <SignOutButton variant="icon" />
       </div>
@@ -49,10 +64,7 @@ export function AccountBlock({ account, variant }: AccountBlockProps) {
       <Avatar account={account} />
       <div className={cn("min-w-0 flex-1", !account && "text-fg-subtle")}>
         <p className="truncate text-sm font-medium text-fg">{account?.name ?? "–"}</p>
-        <p className="truncate text-xs text-fg-subtle">
-          <span className="sr-only">{t("workspace")}: </span>
-          {workspaceName}
-        </p>
+        <Workspace account={account} variant="list" />
       </div>
       <SignOutButton variant="full" />
     </div>

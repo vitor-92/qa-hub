@@ -8,6 +8,8 @@ import { ApiError } from "@/lib/api";
 import type { Me, Membership } from "@/lib/api";
 import { fetchMe } from "@/lib/api/server";
 
+import { WORKSPACE_COOKIE, pickActiveMembership } from "@/lib/workspace/active";
+
 import { SESSION_COOKIE } from "./session-cookie";
 
 export type Session =
@@ -53,7 +55,14 @@ export async function requireMe(): Promise<Me | null> {
   }
 }
 
-/** Workspace switching does not exist yet: the first membership is the active one. */
-export function getActiveMembership(me: Me): Membership | null {
-  return me.memberships[0] ?? null;
+/** The session token, for server-side calls to the API on the user's behalf. */
+export async function getSessionToken(): Promise<string | null> {
+  const cookieStore = await cookies();
+  return cookieStore.get(SESSION_COOKIE)?.value ?? null;
+}
+
+/** The workspace chosen in the switcher, or the user's first one. */
+export async function getActiveMembership(me: Me): Promise<Membership | null> {
+  const cookieStore = await cookies();
+  return pickActiveMembership(me.memberships, cookieStore.get(WORKSPACE_COOKIE)?.value);
 }

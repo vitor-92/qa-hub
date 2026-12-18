@@ -52,7 +52,28 @@
     "workspace": "Workspace",
     "noWorkspace": "No workspace",
     "signOut": "Sign out",
-    "signingOut": "Signing out…"
+    "signingOut": "Signing out…",
+    "switcher": {
+      "current": "Current workspace",
+      "title": "Switch workspace",
+      "description": "Pick the workspace to work in. This browser remembers your choice.",
+      "listLabel": "Your workspaces",
+      "active": "Active",
+      "close": "Close",
+      "createTitle": "Create a workspace",
+      "nameLabel": "Workspace name",
+      "nameHint": "You will be its owner.",
+      "nameInvalid": "Use between 2 and 80 characters.",
+      "create": "Create workspace",
+      "creating": "Creating…"
+    }
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "lead": "Lead",
+    "tester": "Tester",
+    "viewer": "Viewer"
   },
   "apiUnavailable": {
     "title": "Can't reach the QA Hub API",
@@ -101,6 +122,8 @@
     "description": "An overview of quality across your projects.",
     "descriptionWithWorkspace": "An overview of quality in {workspace}.",
     "stats": {
+      "projects": "Active projects",
+      "members": "Members",
       "testCases": "Test cases",
       "activeCycles": "Active cycles",
       "passRate": "Pass rate",
@@ -217,7 +240,13 @@
   },
   "settings": {
     "title": "Settings",
-    "description": "Your language, account and workspace.",
+    "description": "Language, account, members and projects of your workspace.",
+    "nav": {
+      "ariaLabel": "Settings sections",
+      "general": "General",
+      "members": "Members",
+      "projects": "Projects"
+    },
     "language": {
       "title": "Language",
       "description": "The language of the interface. The choice is saved in this browser.",
@@ -236,9 +265,124 @@
       "title": "Workspace",
       "name": "Name",
       "role": "Your role",
-      "none": "You are not a member of a workspace yet."
+      "none": "You are not a member of a workspace yet.",
+      "slug": "Address"
     },
-    "unavailable": "Not available while the API can't be reached."
+    "unavailable": "Not available while the API can't be reached.",
+    "members": {
+      "title": "Members",
+      "description": "People in {workspace} and the role each one has.",
+      "tableLabel": "Members of {workspace}",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "joined": "Joined",
+        "actions": "Actions"
+      },
+      "you": "you",
+      "roleLabel": "Role of {name}",
+      "saveRole": "Save",
+      "saveRoleLabel": "Save role for {name}",
+      "saving": "Saving…",
+      "remove": "Remove",
+      "removeLabel": "Remove {name}",
+      "leave": "Leave",
+      "leaveLabel": "Leave {workspace}",
+      "removeDialog": {
+        "title": "Remove {name}?",
+        "body": "{name} loses access to {workspace} right away. You can add them again later.",
+        "confirm": "Remove member",
+        "cancel": "Cancel"
+      },
+      "leaveDialog": {
+        "title": "Leave {workspace}?",
+        "body": "You lose access to its projects right away. An owner or admin can add you again.",
+        "confirm": "Leave workspace",
+        "cancel": "Cancel"
+      },
+      "add": {
+        "title": "Add a member",
+        "description": "They need a QA Hub account. Use the email they signed up with.",
+        "email": "Email",
+        "role": "Role",
+        "submit": "Add member",
+        "submitting": "Adding…"
+      },
+      "readOnly": "Only owners and admins can add members or change roles.",
+      "feedback": {
+        "added": "{email} was added as {role}.",
+        "roleChanged": "{name} is now {role}.",
+        "removed": "{name} was removed from the workspace."
+      },
+      "validation": {
+        "emailRequired": "Enter an email.",
+        "emailInvalid": "Enter a valid email, like name@company.com."
+      }
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "Projects group test cases and cycles. Archive the ones you no longer test.",
+      "create": {
+        "title": "Create a project",
+        "key": "Key",
+        "keyHint": "2 to 10 letters or digits, starting with a letter, like CHK. Test case ids start with it.",
+        "name": "Name",
+        "description": "Description",
+        "descriptionHint": "Optional.",
+        "submit": "Create project",
+        "submitting": "Creating…"
+      },
+      "activeTitle": "Active projects",
+      "archivedTitle": "Archived projects",
+      "emptyActive": "No active projects yet.",
+      "emptyArchived": "No archived projects.",
+      "columns": {
+        "key": "Key",
+        "name": "Name",
+        "description": "Description",
+        "created": "Created",
+        "actions": "Actions"
+      },
+      "edit": "Edit",
+      "editLabel": "Edit {name}",
+      "archive": "Archive",
+      "archiveLabel": "Archive {name}",
+      "restore": "Restore",
+      "restoreLabel": "Restore {name}",
+      "editDialog": {
+        "title": "Edit project {key}",
+        "save": "Save changes",
+        "saving": "Saving…",
+        "cancel": "Cancel"
+      },
+      "readOnly": "Only owners, admins and leads can create, edit or archive projects.",
+      "feedback": {
+        "created": "Project {key} created.",
+        "updated": "Project {key} updated.",
+        "archived": "Project {key} archived.",
+        "restored": "Project {key} restored."
+      },
+      "validation": {
+        "keyRequired": "Enter a key.",
+        "keyLength": "Use between 2 and 10 characters.",
+        "keyStart": "Start the key with a letter.",
+        "keyCharacters": "Use only letters A to Z and digits.",
+        "nameLength": "Use between 2 and 80 characters.",
+        "descriptionTooLong": "Use at most 2000 characters."
+      }
+    },
+    "errors": {
+      "network": "Can't reach the server. Check your connection and try again.",
+      "forbidden": "Your role in this workspace doesn't allow this.",
+      "lastOwner": "A workspace must keep at least one owner. Make someone else an owner first.",
+      "notFound": "It no longer exists. Reload the page to see the latest data.",
+      "userNotFound": "No QA Hub account uses this email. Ask them to sign up first.",
+      "memberNotFound": "This person is no longer a member. Reload the page to see the latest data.",
+      "keyTaken": "Another project in this workspace already uses this key.",
+      "unknown": "Something went wrong on our side. Try again in a moment."
+    },
+    "noWorkspace": "Create or join a workspace to manage its members and projects."
   },
   "notFound": {
     "title": "Page not found",

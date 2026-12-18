@@ -52,7 +52,28 @@
     "workspace": "Workspace",
     "noWorkspace": "Sem workspace",
     "signOut": "Sair",
-    "signingOut": "Saindo…"
+    "signingOut": "Saindo…",
+    "switcher": {
+      "current": "Workspace atual",
+      "title": "Trocar de workspace",
+      "description": "Escolha o workspace em que você vai trabalhar. Este navegador lembra da sua escolha.",
+      "listLabel": "Seus workspaces",
+      "active": "Ativo",
+      "close": "Fechar",
+      "createTitle": "Criar um workspace",
+      "nameLabel": "Nome do workspace",
+      "nameHint": "Você será o proprietário.",
+      "nameInvalid": "Use entre 2 e 80 caracteres.",
+      "create": "Criar workspace",
+      "creating": "Criando…"
+    }
+  },
+  "roles": {
+    "owner": "Proprietário",
+    "admin": "Administrador",
+    "lead": "Líder",
+    "tester": "Testador",
+    "viewer": "Leitor"
   },
   "apiUnavailable": {
     "title": "Não foi possível conectar à API do QA Hub",
@@ -101,6 +122,8 @@
     "description": "Uma visão geral da qualidade nos seus projetos.",
     "descriptionWithWorkspace": "Uma visão geral da qualidade em {workspace}.",
     "stats": {
+      "projects": "Projetos ativos",
+      "members": "Membros",
       "testCases": "Casos de teste",
       "activeCycles": "Ciclos ativos",
       "passRate": "Taxa de aprovação",
@@ -217,7 +240,13 @@
   },
   "settings": {
     "title": "Configurações",
-    "description": "Seu idioma, sua conta e seu workspace.",
+    "description": "Idioma, conta, membros e projetos do seu workspace.",
+    "nav": {
+      "ariaLabel": "Seções das configurações",
+      "general": "Geral",
+      "members": "Membros",
+      "projects": "Projetos"
+    },
     "language": {
       "title": "Idioma",
       "description": "O idioma da interface. A escolha fica salva neste navegador.",
@@ -236,9 +265,124 @@
       "title": "Workspace",
       "name": "Nome",
       "role": "Seu papel",
-      "none": "Você ainda não faz parte de nenhum workspace."
+      "none": "Você ainda não faz parte de nenhum workspace.",
+      "slug": "Endereço"
     },
-    "unavailable": "Indisponível enquanto a API não responde."
+    "unavailable": "Indisponível enquanto a API não responde.",
+    "members": {
+      "title": "Membros",
+      "description": "Pessoas em {workspace} e o papel de cada uma.",
+      "tableLabel": "Membros de {workspace}",
+      "columns": {
+        "name": "Nome",
+        "email": "E-mail",
+        "role": "Papel",
+        "joined": "Entrou em",
+        "actions": "Ações"
+      },
+      "you": "você",
+      "roleLabel": "Papel de {name}",
+      "saveRole": "Salvar",
+      "saveRoleLabel": "Salvar papel de {name}",
+      "saving": "Salvando…",
+      "remove": "Remover",
+      "removeLabel": "Remover {name}",
+      "leave": "Sair",
+      "leaveLabel": "Sair de {workspace}",
+      "removeDialog": {
+        "title": "Remover {name}?",
+        "body": "{name} perde o acesso a {workspace} na hora. Você pode adicionar a pessoa de novo depois.",
+        "confirm": "Remover membro",
+        "cancel": "Cancelar"
+      },
+      "leaveDialog": {
+        "title": "Sair de {workspace}?",
+        "body": "Você perde o acesso aos projetos na hora. Um proprietário ou administrador pode adicionar você de novo.",
+        "confirm": "Sair do workspace",
+        "cancel": "Cancelar"
+      },
+      "add": {
+        "title": "Adicionar membro",
+        "description": "A pessoa precisa ter uma conta no QA Hub. Use o e-mail com que ela se cadastrou.",
+        "email": "E-mail",
+        "role": "Papel",
+        "submit": "Adicionar membro",
+        "submitting": "Adicionando…"
+      },
+      "readOnly": "Só proprietários e administradores podem adicionar membros ou mudar papéis.",
+      "feedback": {
+        "added": "{email} foi adicionado como {role}.",
+        "roleChanged": "Agora {name} é {role}.",
+        "removed": "{name} foi removido do workspace."
+      },
+      "validation": {
+        "emailRequired": "Informe um e-mail.",
+        "emailInvalid": "Informe um e-mail válido, como nome@empresa.com."
+      }
+    },
+    "projects": {
+      "title": "Projetos",
+      "description": "Projetos agrupam casos e ciclos de teste. Arquive os que você não testa mais.",
+      "create": {
+        "title": "Criar projeto",
+        "key": "Chave",
+        "keyHint": "De 2 a 10 letras ou números, começando com letra, como CHK. Os IDs dos casos de teste começam com ela.",
+        "name": "Nome",
+        "description": "Descrição",
+        "descriptionHint": "Opcional.",
+        "submit": "Criar projeto",
+        "submitting": "Criando…"
+      },
+      "activeTitle": "Projetos ativos",
+      "archivedTitle": "Projetos arquivados",
+      "emptyActive": "Nenhum projeto ativo ainda.",
+      "emptyArchived": "Nenhum projeto arquivado.",
+      "columns": {
+        "key": "Chave",
+        "name": "Nome",
+        "description": "Descrição",
+        "created": "Criado em",
+        "actions": "Ações"
+      },
+      "edit": "Editar",
+      "editLabel": "Editar {name}",
+      "archive": "Arquivar",
+      "archiveLabel": "Arquivar {name}",
+      "restore": "Restaurar",
+      "restoreLabel": "Restaurar {name}",
+      "editDialog": {
+        "title": "Editar projeto {key}",
+        "save": "Salvar alterações",
+        "saving": "Salvando…",
+        "cancel": "Cancelar"
+      },
+      "readOnly": "Só proprietários, administradores e líderes podem criar, editar ou arquivar projetos.",
+      "feedback": {
+        "created": "Projeto {key} criado.",
+        "updated": "Projeto {key} atualizado.",
+        "archived": "Projeto {key} arquivado.",
+        "restored": "Projeto {key} restaurado."
+      },
+      "validation": {
+        "keyRequired": "Informe uma chave.",
+        "keyLength": "Use entre 2 e 10 caracteres.",
+        "keyStart": "Comece a chave com uma letra.",
+        "keyCharacters": "Use só letras de A a Z e números.",
+        "nameLength": "Use entre 2 e 80 caracteres.",
+        "descriptionTooLong": "Use no máximo 2000 caracteres."
+      }
+    },
+    "errors": {
+      "network": "Não foi possível conectar ao servidor. Verifique sua conexão e tente de novo.",
+      "forbidden": "Seu papel neste workspace não permite essa ação.",
+      "lastOwner": "Um workspace precisa ter pelo menos um proprietário. Torne outra pessoa proprietária antes.",
+      "notFound": "Isso não existe mais. Recarregue a página para ver os dados atualizados.",
+      "userNotFound": "Nenhuma conta do QA Hub usa este e-mail. Peça para a pessoa se cadastrar antes.",
+      "memberNotFound": "Esta pessoa não é mais membro. Recarregue a página para ver os dados atualizados.",
+      "keyTaken": "Outro projeto deste workspace já usa esta chave.",
+      "unknown": "Algo deu errado do nosso lado. Tente de novo em instantes."
+    },
+    "noWorkspace": "Crie ou entre em um workspace para gerenciar membros e projetos."
   },
   "notFound": {
     "title": "Página não encontrada",

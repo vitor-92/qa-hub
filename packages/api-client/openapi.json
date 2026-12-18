@@ -295,6 +295,16 @@
               }
             }
           },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Not signed in",
             "content": {
@@ -317,6 +327,64 @@
           },
           "422": {
             "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}": {
+      "get": {
+        "tags": [
+          "workspaces"
+        ],
+        "summary": "A workspace with the caller's role and permissions in it.",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found or caller is not a member",
             "content": {
               "application/json": {
                 "schema": {
@@ -425,6 +493,16 @@
           "204": {
             "description": "Member added or role updated"
           },
+          "400": {
+            "description": "Malformed request body or unknown role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Not signed in",
             "content": {
@@ -456,7 +534,205 @@
             }
           },
           "409": {
-            "description": "Would leave the workspace without an owner",
+            "description": "Would leave the workspace without an owner (`last_owner`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/members/{user_id}": {
+      "delete": {
+        "tags": [
+          "workspaces"
+        ],
+        "summary": "Remove a member from a workspace, or leave it when `user_id` is the caller.",
+        "description": "Leaving needs no permission. The last owner can neither leave nor be\nremoved.",
+        "operationId": "remove_member",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "Id of the member's user account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Member removed"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not remove this member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or member not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Would leave the workspace without an owner (`last_owner`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "workspaces"
+        ],
+        "summary": "Change a member's role.",
+        "operationId": "update_member",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "Id of the member's user account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Role changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body or unknown role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not manage this member or grant this role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or member not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Would leave the workspace without an owner (`last_owner`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -488,7 +764,7 @@
         "tags": [
           "projects"
         ],
-        "summary": "List the active projects of a workspace.",
+        "summary": "List the projects of a workspace. Only active ones unless `status` says otherwise.",
         "operationId": "list",
         "parameters": [
           {
@@ -500,11 +776,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "`active` (default), `archived` or `all`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Which projects to list.",
+              "enum": [
+                "active",
+                "archived",
+                "all"
+              ]
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Active projects, oldest first",
+            "description": "Projects, oldest first",
             "content": {
               "application/json": {
                 "schema": {
@@ -512,6 +803,16 @@
                   "items": {
                     "$ref": "#/components/schemas/Project"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown status filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -582,6 +883,16 @@
               }
             }
           },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Not signed in",
             "content": {
@@ -614,6 +925,114 @@
           },
           "409": {
             "description": "Key already used in this workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}": {
+      "patch": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Rename, describe, archive or restore a project.",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Project updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not manage projects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or project not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -856,6 +1275,20 @@
           }
         }
       },
+      "Permission": {
+        "type": "string",
+        "description": "What a request is trying to do. Handlers ask for a permission, never for a\nrole, so the role matrix lives in exactly one place: [`Role::allows`].\n\nSerialized in `snake_case` so clients can show or hide actions from the\npermission list returned with a workspace, without knowing the matrix.",
+        "enum": [
+          "read",
+          "execute_tests",
+          "write_tests",
+          "run_agents",
+          "manage_projects",
+          "manage_integrations",
+          "manage_members",
+          "manage_workspace"
+        ]
+      },
       "Project": {
         "type": "object",
         "required": [
@@ -867,6 +1300,14 @@
           "created_at"
         ],
         "properties": {
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the project was archived; `null` while it is active."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time"
@@ -926,6 +1367,43 @@
           "viewer"
         ]
       },
+      "UpdateMemberRequest": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "UpdateProjectRequest": {
+        "type": "object",
+        "description": "Changes to a project. Omitted fields keep their current value.",
+        "properties": {
+          "archived": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "`true` archives the project, `false` restores it."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Web Checkout"
+          }
+        }
+      },
       "User": {
         "type": "object",
         "required": [
@@ -972,6 +1450,50 @@
           "slug": {
             "type": "string",
             "example": "payments-squad"
+          }
+        }
+      },
+      "WorkspaceDetail": {
+        "type": "object",
+        "description": "A workspace seen by one of its members: their role, what that role lets\nthem do, and a few counts for overview pages.",
+        "required": [
+          "workspace",
+          "role",
+          "permissions",
+          "grantable_roles",
+          "member_count",
+          "active_project_count"
+        ],
+        "properties": {
+          "active_project_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Projects that are not archived."
+          },
+          "grantable_roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Roles the caller may give to other members. Empty when the caller\ncannot manage members."
+          },
+          "member_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            },
+            "description": "Everything the caller's role allows. Clients use it to show or hide\nactions; the API still checks every request."
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role",
+            "description": "The caller's role in this workspace."
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/Workspace"
           }
         }
       }

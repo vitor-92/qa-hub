@@ -20,6 +20,9 @@ pkg/
 coverage/
 playwright-report/
 test-results/
+blob-report/
+# Playwright storage states hold live session tokens
+.auth/
 lcov.info
 
 # editors and OS

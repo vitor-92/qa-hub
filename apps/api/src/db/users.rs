@@ -50,3 +50,18 @@ pub async fn find_by_email(db: impl PgExecutor<'_>, email: &str) -> sqlx::Result
     .fetch_optional(db)
     .await
 }
+
+pub async fn update_password(
+    db: impl PgExecutor<'_>,
+    user_id: Uuid,
+    password_hash: &str,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "update users set password_hash = $2, updated_at = now() where id = $1",
+        user_id,
+        password_hash,
+    )
+    .execute(db)
+    .await?;
+    Ok(())
+}

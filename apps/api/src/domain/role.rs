@@ -15,7 +15,11 @@ pub enum Role {
 
 /// What a request is trying to do. Handlers ask for a permission, never for a
 /// role, so the role matrix lives in exactly one place: [`Role::allows`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+///
+/// Serialized in `snake_case` so clients can show or hide actions from the
+/// permission list returned with a workspace, without knowing the matrix.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
 pub enum Permission {
     /// Read anything in the workspace.
     Read,
@@ -33,6 +37,19 @@ pub enum Permission {
     ManageMembers,
     /// Rename or delete the workspace and transfer ownership.
     ManageWorkspace,
+}
+
+impl Permission {
+    pub const ALL: [Self; 8] = [
+        Self::Read,
+        Self::ExecuteTests,
+        Self::WriteTests,
+        Self::RunAgents,
+        Self::ManageProjects,
+        Self::ManageIntegrations,
+        Self::ManageMembers,
+        Self::ManageWorkspace,
+    ];
 }
 
 impl Role {
@@ -85,22 +102,35 @@ impl Role {
             Self::Lead | Self::Tester | Self::Viewer => false,
         }
     }
+
+    /// Every permission this role has, in declaration order.
+    #[must_use]
+    pub fn permissions(self) -> Vec<Permission> {
+        Permission::ALL
+            .into_iter()
+            .filter(|permission| self.allows(*permission))
+            .collect()
+    }
+
+    /// Every role this role may hand out, from most to least privileged.
+    /// Empty for roles that cannot manage members at all.
+    #[must_use]
+    pub fn grantable_roles(self) -> Vec<Self> {
+        if !self.allows(Permission::ManageMembers) {
+            return Vec::new();
+        }
+        Self::ALL
+            .into_iter()
+            .filter(|target| self.can_grant(*target))
+            .collect()
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const ALL_PERMISSIONS: [Permission; 8] = [
-        Permission::Read,
-        Permission::ExecuteTests,
-        Permission::WriteTests,
-        Permission::RunAgents,
-        Permission::ManageProjects,
-        Permission::ManageIntegrations,
-        Permission::ManageMembers,
-        Permission::ManageWorkspace,
-    ];
+    const ALL_PERMISSIONS: [Permission; 8] = Permission::ALL;
 
     #[test]
     fn every_role_can_read() {
@@ -169,5 +199,38 @@ mod tests {
         assert!(!Role::Admin.can_grant(Role::Owner));
         assert!(Role::Owner.can_grant(Role::Owner));
         assert!(!Role::Lead.can_grant(Role::Viewer));
+    }
+
+    #[test]
+    fn permissions_list_matches_the_matrix() {
+        for role in Role::ALL {
+            for permission in ALL_PERMISSIONS {
+                assert_eq!(
+                    role.permissions().contains(&permission),
+                    role.allows(permission)
+                );
+            }
+        }
+        assert_eq!(Role::Viewer.permissions(), [Permission::Read]);
+    }
+
+    #[test]
+    fn only_member_managers_have_grantable_roles() {
+        assert_eq!(Role::Owner.grantable_roles(), Role::ALL);
+        assert_eq!(
+            Role::Admin.grantable_roles(),
+            [Role::Admin, Role::Lead, Role::Tester, Role::Viewer]
+        );
+        for role in [Role::Lead, Role::Tester, Role::Viewer] {
+            assert!(role.grantable_roles().is_empty(), "{role:?}");
+        }
+    }
+
+    #[test]
+    fn permissions_serialize_in_snake_case() {
+        assert_eq!(
+            serde_json::to_value(Permission::ManageMembers).ok(),
+            Some(serde_json::json!("manage_members"))
+        );
     }
 }

@@ -97,6 +97,9 @@ pub struct Project {
     pub description: String,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
+    /// When the project was archived; `null` while it is active.
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub archived_at: Option<OffsetDateTime>,
 }
 
 impl From<ProjectRow> for Project {
@@ -108,6 +111,7 @@ impl From<ProjectRow> for Project {
             name: row.name,
             description: row.description,
             created_at: row.created_at,
+            archived_at: row.archived_at,
         }
     }
 }

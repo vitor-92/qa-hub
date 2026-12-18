@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select id, workspace_id, key, name, description, created_at, archived_at\n        from projects\n        where workspace_id = $1 and archived_at is null\n        order by created_at\n        ",
+  "query": "\n        update projects\n        set name = coalesce($3, name),\n            description = coalesce($4, description),\n            archived_at = case\n                when $5::bool is null then archived_at\n                when $5 then coalesce(archived_at, now())\n                else null\n            end\n        where workspace_id = $1 and id = $2\n        returning id, workspace_id, key, name, description, created_at, archived_at\n        ",
   "describe": {
     "columns": [
       {
@@ -83,7 +83,11 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid"
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool"
       ]
     },
     "nullable": [
@@ -96,5 +100,5 @@
       true
     ]
   },
-  "hash": "7651e7dbb20c37357db49b3757b45af74dda987558d1339a9fd6cc6a47c5c039"
+  "hash": "6ce883f339aa7458885578f1023bc71cde238e015794f6b8f1b47fa426ca60d4"
 }

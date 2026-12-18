@@ -127,6 +127,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspace_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A workspace with the caller's role and permissions in it. */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspace_id}/members": {
         parameters: {
             query?: never;
@@ -145,6 +162,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspace_id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a member from a workspace, or leave it when `user_id` is the caller.
+         * @description Leaving needs no permission. The last owner can neither leave nor be
+         *     removed.
+         */
+        delete: operations["remove_member"];
+        options?: never;
+        head?: never;
+        /** Change a member's role. */
+        patch: operations["update_member"];
+        trace?: never;
+    };
     "/v1/workspaces/{workspace_id}/projects": {
         parameters: {
             query?: never;
@@ -152,7 +191,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the active projects of a workspace. */
+        /** List the projects of a workspace. Only active ones unless `status` says otherwise. */
         get: operations["list"];
         put?: never;
         /** Create a project in a workspace. */
@@ -161,6 +200,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename, describe, archive or restore a project. */
+        patch: operations["update"];
         trace?: never;
     };
 }
@@ -242,7 +298,21 @@ export interface components {
             role: components["schemas"]["Role"];
             workspace: components["schemas"]["Workspace"];
         };
+        /**
+         * @description What a request is trying to do. Handlers ask for a permission, never for a
+         *     role, so the role matrix lives in exactly one place: [`Role::allows`].
+         *
+         *     Serialized in `snake_case` so clients can show or hide actions from the
+         *     permission list returned with a workspace, without knowing the matrix.
+         * @enum {string}
+         */
+        Permission: "read" | "execute_tests" | "write_tests" | "run_agents" | "manage_projects" | "manage_integrations" | "manage_members" | "manage_workspace";
         Project: {
+            /**
+             * Format: date-time
+             * @description When the project was archived; `null` while it is active.
+             */
+            archived_at?: string | null;
             /** Format: date-time */
             created_at: string;
             description: string;
@@ -271,6 +341,17 @@ export interface components {
          * @enum {string}
          */
         Role: "owner" | "admin" | "lead" | "tester" | "viewer";
+        UpdateMemberRequest: {
+            role: components["schemas"]["Role"];
+        };
+        /** @description Changes to a project. Omitted fields keep their current value. */
+        UpdateProjectRequest: {
+            /** @description `true` archives the project, `false` restores it. */
+            archived?: boolean | null;
+            description?: string | null;
+            /** @example Web Checkout */
+            name?: string | null;
+        };
         User: {
             /** @example ana@example.com */
             email: string;
@@ -288,6 +369,32 @@ export interface components {
             name: string;
             /** @example payments-squad */
             slug: string;
+        };
+        /**
+         * @description A workspace seen by one of its members: their role, what that role lets
+         *     them do, and a few counts for overview pages.
+         */
+        WorkspaceDetail: {
+            /**
+             * Format: int64
+             * @description Projects that are not archived.
+             */
+            active_project_count: number;
+            /**
+             * @description Roles the caller may give to other members. Empty when the caller
+             *     cannot manage members.
+             */
+            grantable_roles: components["schemas"]["Role"][];
+            /** Format: int64 */
+            member_count: number;
+            /**
+             * @description Everything the caller's role allows. Clients use it to show or hide
+             *     actions; the API still checks every request.
+             */
+            permissions: components["schemas"]["Permission"][];
+            /** @description The caller's role in this workspace. */
+            role: components["schemas"]["Role"];
+            workspace: components["schemas"]["Workspace"];
         };
     };
     responses: never;
@@ -538,6 +645,15 @@ export interface operations {
                     "application/json": components["schemas"]["Workspace"];
                 };
             };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Not signed in */
             401: {
                 headers: {
@@ -558,6 +674,47 @@ export interface operations {
             };
             /** @description Invalid input */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workspace detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceDetail"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found or caller is not a member */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -631,6 +788,15 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Malformed request body or unknown role */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Not signed in */
             401: {
                 headers: {
@@ -658,7 +824,149 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Would leave the workspace without an owner */
+            /** @description Would leave the workspace without an owner (`last_owner`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Id of the member's user account */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Member removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not remove this member */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or member not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Would leave the workspace without an owner (`last_owner`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Id of the member's user account */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMemberRequest"];
+            };
+        };
+        responses: {
+            /** @description Role changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            /** @description Malformed request body or unknown role */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage this member or grant this role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or member not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Would leave the workspace without an owner (`last_owner`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -680,7 +988,10 @@ export interface operations {
     };
     list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description `active` (default), `archived` or `all`. */
+                status?: "active" | "archived" | "all";
+            };
             header?: never;
             path: {
                 /** @description Workspace id */
@@ -690,13 +1001,22 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Active projects, oldest first */
+            /** @description Projects, oldest first */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Project"][];
+                };
+            };
+            /** @description Unknown status filter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             /** @description Not signed in */
@@ -744,6 +1064,15 @@ export interface operations {
                     "application/json": components["schemas"]["Project"];
                 };
             };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Not signed in */
             401: {
                 headers: {
@@ -773,6 +1102,80 @@ export interface operations {
             };
             /** @description Key already used in this workspace */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Project updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage projects */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -59,3 +59,13 @@ where
     let raw = <String as serde::Deserialize>::deserialize(deserializer)?;
     Ok(raw.trim().to_owned())
 }
+
+/// [`trimmed`] for optional fields: `null` or a missing field stays `None`.
+/// Use as `#[serde(default, deserialize_with = "trimmed_option")]`.
+pub fn trimmed_option<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let raw = <Option<String> as serde::Deserialize>::deserialize(deserializer)?;
+    Ok(raw.map(|value| value.trim().to_owned()))
+}

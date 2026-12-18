@@ -8,6 +8,8 @@
 //! - [`auth`]: sessions, password hashing and the authenticated-user extractor
 //! - [`db`]: SQL, one module per aggregate
 //! - [`domain`]: pure rules (roles and permissions, slugs, project keys)
+//!
+//! [`seed`] holds the demo data behind `pnpm db:seed`.
 
 pub mod auth;
 pub mod config;
@@ -15,5 +17,6 @@ pub mod db;
 pub mod domain;
 pub mod error;
 pub mod http;
+pub mod seed;
 pub mod state;
 pub mod telemetry;

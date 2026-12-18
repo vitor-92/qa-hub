@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import type { Messages } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/ui/page-header";
 import { RecentActivity } from "@/features/dashboard/recent-activity";
 import { StatTile } from "@/features/dashboard/stat-tile";
 import { WorkflowSteps } from "@/features/dashboard/workflow-steps";
-import { getActiveMembership, requireMe } from "@/lib/auth/session";
+import { loadActiveWorkspace } from "@/lib/workspace/server";
 
 type StatId = Exclude<keyof Messages["dashboard"]["stats"], "noData">;
-
-// No module reports numbers yet, so every tile renders its empty state.
-const stats: readonly StatId[] = ["testCases", "activeCycles", "passRate", "repositories"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboard");
@@ -20,18 +17,35 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DashboardPage() {
   const t = await getTranslations("dashboard");
-  const me = await requireMe();
-  const workspaceName = me ? getActiveMembership(me)?.workspace.name : undefined;
+  const format = await getFormatter();
+  const workspace = await loadActiveWorkspace();
+  const detail = workspace.status === "ready" ? workspace.detail : null;
+
+  // Projects and members come from the workspace; the other modules do not
+  // report numbers yet, so their tiles render the empty state.
+  const stats: readonly { id: StatId; value: number | null }[] = [
+    { id: "projects", value: detail?.active_project_count ?? null },
+    { id: "members", value: detail?.member_count ?? null },
+    { id: "testCases", value: null },
+    { id: "activeCycles", value: null },
+    { id: "passRate", value: null },
+    { id: "repositories", value: null },
+  ];
 
   return (
     <>
       <PageHeader
         title={t("title")}
-        description={workspaceName ? t("descriptionWithWorkspace", { workspace: workspaceName }) : t("description")}
+        description={detail ? t("descriptionWithWorkspace", { workspace: detail.workspace.name }) : t("description")}
       />
-      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map((stat) => (
-          <StatTile key={stat} label={t(`stats.${stat}`)} value={null} emptyLabel={t("stats.noData")} />
+          <StatTile
+            key={stat.id}
+            label={t(`stats.${stat.id}`)}
+            value={stat.value === null ? null : format.number(stat.value)}
+            emptyLabel={t("stats.noData")}
+          />
         ))}
       </dl>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">

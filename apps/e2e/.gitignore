@@ -1,0 +1,5 @@
+# Signed-in storage states hold live session tokens.
+.auth/
+playwright-report/
+test-results/
+blob-report/

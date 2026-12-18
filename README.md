@@ -15,6 +15,14 @@ be trusted, and turning requirements or code into executable test cases.
 > Test management, test data and the Atlassian integrations are next; see the
 > [roadmap](docs/roadmap.md).
 
+| | |
+|---|---|
+| ![Dashboard of the seeded "Acme QA" workspace](docs/screenshots/dashboard.png) | ![Members settings with a role picker per member](docs/screenshots/members.png) |
+| ![Projects settings with the create form and active projects](docs/screenshots/projects.png) | ![Sign-in page](docs/screenshots/login.png) |
+
+<sub>Screenshots of the seeded demo data, captured by the Playwright suite
+(`pnpm --filter @qa-hub/e2e screenshots`).</sub>
+
 ## What works today
 
 - **Accounts, workspaces and role-based access** (owner, admin, lead, tester,
@@ -30,8 +38,13 @@ be trusted, and turning requirements or code into executable test cases.
 - **Evals with real model runs.** Deterministic graders check the output
   against planted problems, including a prompt injection that tries to
   exfiltrate a file from outside the repository.
-- **Web app shell** in English and Brazilian Portuguese, with sign-up,
-  sign-in and the navigation for every module.
+- **Workspace administration** in the web app, in English and Brazilian
+  Portuguese: switch and create workspaces, add members, change roles, remove
+  members or leave, create, rename, archive and restore projects. Actions a
+  role cannot take are hidden, and the API enforces them again.
+- **End-to-end tests with Playwright** against the real API, web app and
+  database: page objects, role-based locators, fresh accounts per run, and a
+  viewer project that checks RBAC both in the UI and as `403`s from the API.
 
 | Eval (Claude, Dec 2026) | Checks passed | Time | Est. cost |
 |---|---|---|---|
@@ -99,7 +112,7 @@ More in [docs/architecture.md](docs/architecture.md) and the
 
 Details, threat model and eval method: [docs/agents.md](docs/agents.md).
 
-## Run it locally
+## Getting started
 
 Requirements: Docker, Rust (stable), Node.js 22+ and pnpm 10. For the AI
 tasks, Claude Code signed in (`claude`), or `ANTHROPIC_API_KEY`.
@@ -108,9 +121,33 @@ tasks, Claude Code signed in (`claude`), or `ANTHROPIC_API_KEY`.
 cp .env.example .env              # then set AGENTS_TOKEN to a random string
 pnpm install
 pnpm infra:up                     # Postgres, test Postgres, Redis, MinIO
+pnpm db:seed                      # demo accounts, workspace and projects
 pnpm api:dev                      # API on http://127.0.0.1:4000, docs on /docs
 pnpm web:dev                      # web on http://127.0.0.1:3100
 pnpm agents:dev                   # agents on http://127.0.0.1:4100
+```
+
+Sign in at http://127.0.0.1:3100 with the demo account:
+
+| Email | Password | Role in "Acme QA" |
+|---|---|---|
+| `demo@qahub.dev` | `qahub-demo-2026` | owner |
+| `admin@qahub.dev`, `lead@qahub.dev`, `tester@qahub.dev`, `viewer@qahub.dev` | same | admin, lead, tester, viewer |
+
+The seed is idempotent: run it again at any time to restore the demo data
+(it also resets a demo password or role that was changed by hand). It only
+runs against a database on this machine; set `QA_HUB_ALLOW_SEED=true` for a
+disposable remote one. Anything that looks like production (`APP_ENV`, or
+"prod" in the database name) is refused, and `pnpm db:seed --force` skips
+every check.
+
+Run the end-to-end suite (Playwright starts the API and the web app, or
+reuses them if they are already running):
+
+```sh
+pnpm --filter @qa-hub/e2e exec playwright install chromium   # once
+pnpm e2e
+E2E_BROWSER_CHANNEL=msedge pnpm e2e   # or use an installed Edge or Chrome
 ```
 
 Try an AI task from the command line:
@@ -129,6 +166,7 @@ pnpm --filter @qa-hub/agents agent generate-test-cases \
 | SQL checked against the schema at compile time | `pnpm api:prepare` | yes (offline metadata) |
 | OpenAPI document and TypeScript client are current | `pnpm api:client` | yes |
 | TypeScript lint (type-aware), typecheck, unit tests | `pnpm lint && pnpm typecheck && pnpm test` | yes |
+| End-to-end tests (Playwright, real API and database) | `pnpm e2e` | yes (report uploaded on failure) |
 | Production build and container images | `pnpm build` | yes |
 | Agent evals against a real model | `pnpm evals` | manual (spends usage) |
 
@@ -138,6 +176,7 @@ pnpm --filter @qa-hub/agents agent generate-test-cases \
 apps/api            Rust API (Axum, SQLx, utoipa)
 apps/web            Next.js web app
 apps/agents         AI task runner, providers, evals
+apps/e2e            Playwright end-to-end suite and README screenshots
 packages/api-client Types generated from the API's OpenAPI document
 plugins/qa-hub      QA skills and subagents (Claude Code plugin)
 docs/               Architecture, ADRs, agent design, roadmap

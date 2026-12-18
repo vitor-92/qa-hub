@@ -1,0 +1,22 @@
+{
+  "name": "@qa-hub/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "End-to-end tests for QA Hub: Playwright against the real API, web app and database.",
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "screenshots": "playwright test --config playwright.screenshots.config.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

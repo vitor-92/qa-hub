@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select count(*) as \"count!\"\n        from workspace_members\n        where workspace_id = $1 and role = 'owner'\n        ",
+  "query": "select count(*) as \"count!\" from workspace_members where workspace_id = $1",
   "describe": {
     "columns": [
       {
@@ -19,5 +19,5 @@
       null
     ]
   },
-  "hash": "ce24aeab88d6323377d46ce556e14cbc1239bba44f8cb14d0af8cb9d05a5f416"
+  "hash": "cdc04322677ce2f62d6039cd85f72d4f20c016b5fe3ccdf1182177a2655b8959"
 }

@@ -85,6 +85,68 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: qahub
+          POSTGRES_PASSWORD: qahub
+          POSTGRES_DB: qahub_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qahub -d qahub_e2e"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # API (see apps/api/src/config.rs). It runs its migrations on start.
+      DATABASE_URL: postgres://qahub:qahub@127.0.0.1:5432/qahub_e2e
+      API_HOST: 127.0.0.1
+      API_PORT: "4000"
+      SESSION_TTL_HOURS: "24"
+      CORS_ORIGINS: http://127.0.0.1:3100
+      COOKIE_SECURE: "false"
+      LOG_FORMAT: json
+      # Web: baked into the /api rewrite at build time, read again at runtime.
+      API_URL: http://127.0.0.1:4000
+      # Playwright starts both servers from these commands (apps/e2e/web-servers.ts).
+      E2E_API_CMD: ./target/debug/qa-hub-api
+      E2E_WEB_CMD: pnpm --filter @qa-hub/web start
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # A debug build compiles much faster than release, and the hashing
+      # crates are optimized even in debug (see Cargo.toml).
+      - name: Build the API
+        run: cargo build -p qa-hub-api --bin qa-hub-api
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm --filter @qa-hub/e2e exec playwright install --with-deps chromium
+      - name: Build the web app
+        run: pnpm --filter @qa-hub/web build
+      - name: Run the end-to-end suite
+        run: pnpm e2e
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/e2e/playwright-report/
+            apps/e2e/test-results/
+          retention-days: 14
+
   images:
     name: Container images build
     runs-on: ubuntu-latest

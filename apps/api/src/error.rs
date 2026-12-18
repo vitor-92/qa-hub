@@ -6,6 +6,8 @@ use axum::{
 use serde::Serialize;
 use utoipa::ToSchema;
 
+use crate::domain::membership::MembershipRuleError;
+
 /// Every failure a handler can return. The `IntoResponse` impl below is the
 /// single place that decides status codes and what is safe to show a client.
 #[derive(Debug, thiserror::Error)]
@@ -20,6 +22,9 @@ pub enum ApiError {
     NotFound(&'static str),
     #[error("{0}")]
     Conflict(String),
+    /// The change would leave a workspace without an owner.
+    #[error("a workspace must keep at least one owner")]
+    LastOwner,
     #[error("request validation failed")]
     Validation(Vec<FieldError>),
     #[error("{0}")]
@@ -76,7 +81,7 @@ impl ApiError {
             Self::Unauthorized | Self::InvalidCredentials => StatusCode::UNAUTHORIZED,
             Self::Forbidden => StatusCode::FORBIDDEN,
             Self::NotFound(_) => StatusCode::NOT_FOUND,
-            Self::Conflict(_) => StatusCode::CONFLICT,
+            Self::Conflict(_) | Self::LastOwner => StatusCode::CONFLICT,
             Self::Validation(_) => StatusCode::UNPROCESSABLE_ENTITY,
             Self::BadRequest(_) => StatusCode::BAD_REQUEST,
             Self::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
@@ -90,6 +95,7 @@ impl ApiError {
             Self::Forbidden => "forbidden",
             Self::NotFound(_) => "not_found",
             Self::Conflict(_) => "conflict",
+            Self::LastOwner => "last_owner",
             Self::Validation(_) => "validation_failed",
             Self::BadRequest(_) => "bad_request",
             Self::Internal(_) => "internal_error",
@@ -120,6 +126,15 @@ impl IntoResponse for ApiError {
             },
         };
         (status, Json(body)).into_response()
+    }
+}
+
+impl From<MembershipRuleError> for ApiError {
+    fn from(error: MembershipRuleError) -> Self {
+        match error {
+            MembershipRuleError::Forbidden => Self::Forbidden,
+            MembershipRuleError::LastOwner => Self::LastOwner,
+        }
     }
 }
 

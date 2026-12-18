@@ -118,15 +118,15 @@ jobs:
       E2E_API_CMD: ./target/debug/qa-hub-api
       E2E_WEB_CMD: pnpm --filter @qa-hub/web start
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # A debug build compiles much faster than release, and the hashing
       # crates are optimized even in debug (see Cargo.toml).
       - name: Build the API
         run: cargo build -p qa-hub-api --bin qa-hub-api
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm

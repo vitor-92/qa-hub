@@ -10,6 +10,9 @@ product around it.
 - Web shell with authentication and i18n (EN, PT-BR).
 - Agent service with Claude Code, Codex and Ollama providers; four QA tasks;
   QA skills and subagents as a Claude Code plugin; evals.
+- Test case library: folders, cases with steps and links, immutable version
+  history with comparison and restore, optimistic concurrency, filters and
+  bulk edits, CSV import and export, demo library in the seed.
 
 ## Next: AI in the product
 
@@ -28,16 +31,15 @@ product around it.
 
 Modeled on what teams use Zephyr Scale for:
 
-- test case library: folders, versions, steps with expected results, test
-  data, preconditions, priorities, labels, components, attachments, custom
-  fields, traceability to requirements;
+- test case library, the rest: components, attachments, custom fields,
+  traceability reports from links to requirements;
 - test cycles and plans: scope by folder or query, assign testers,
   environments and builds;
 - execution: step-by-step results, evidence images and files (MinIO), defects
   linked to executions, re-runs and history;
 - reports: execution progress, pass rate over time, coverage by requirement,
   defect density, flaky case detection;
-- import from CSV and Zephyr exports.
+- import from Zephyr exports (CSV import is done).
 
 ## Then: test data
 

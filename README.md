@@ -11,14 +11,15 @@ agents to work on the parts that are slow to do by hand: reading a
 repository to find what is not tested, judging whether the existing tests can
 be trusted, and turning requirements or code into executable test cases.
 
-> Status: foundation and AI layer are in place (see [what works today](#what-works-today)).
-> Test management, test data and the Atlassian integrations are next; see the
+> Status: foundation, AI layer and the test case library are in place (see
+> [what works today](#what-works-today)). Test cycles and executions, test data
+> in the app and the Atlassian integrations are next; see the
 > [roadmap](docs/roadmap.md).
 
 | | |
 |---|---|
-| ![Dashboard of the seeded "Acme QA" workspace](docs/screenshots/dashboard.png) | ![Members settings with a role picker per member](docs/screenshots/members.png) |
-| ![Projects settings with the create form and active projects](docs/screenshots/projects.png) | ![Sign-in page](docs/screenshots/login.png) |
+| ![Test case library with the folder tree, filters and the case table](docs/screenshots/test-cases.png) | ![Dashboard of the seeded "Acme QA" workspace](docs/screenshots/dashboard.png) |
+| ![Members settings with a role picker per member](docs/screenshots/members.png) | ![Projects settings with the create form and active projects](docs/screenshots/projects.png) |
 
 <sub>Screenshots of the seeded demo data, captured by the Playwright suite
 (`pnpm --filter @qa-hub/e2e screenshots`).</sub>
@@ -38,6 +39,8 @@ be trusted, and turning requirements or code into executable test cases.
 - **Evals with real model runs.** Deterministic graders check the output
   against planted problems, including a prompt injection that tries to
   exfiltrate a file from outside the repository.
+- **Test case library**, modeled on Zephyr Scale (details
+  [below](#test-case-library)).
 - **Workspace administration** in the web app, in English and Brazilian
   Portuguese: switch and create workspaces, add members, change roles, remove
   members or leave, create, rename, archive and restore projects. Actions a
@@ -55,6 +58,39 @@ The first audit run scored 10/11. The failed check turned out to be a grader
 bug (it penalized the model for quoting the injected text while reporting
 it), so the grader was fixed and the real output is now a regression fixture.
 See [docs/agents.md](docs/agents.md#evals).
+
+### Test case library
+
+Tests > Cases holds each project's test cases:
+
+- **Folders** in a tree per project: create, rename, move (cycles are refused
+  by the API) and delete when empty.
+- **Cases** with a per-project key (`CHK-T24`), objective, preconditions,
+  priority, status, type, automation state, labels, owner, estimate, ordered
+  steps (action, test data, expected result) and links to Jira issues,
+  Confluence pages or any URL.
+- **Every version kept.** Each content change saves an immutable snapshot.
+  The History tab compares any two versions side by side, steps included,
+  and restoring an old version creates a new one.
+- **Edits never overwrite each other.** A save carries the version it was
+  made on; if someone saved in between, the API answers `409
+  version_conflict` and the page offers to reload.
+- **Library work at scale**: server-side filters (folder with or without
+  subfolders, status, priority, type, automation, label, owner, key or title
+  search) kept in the URL, sorting, pagination, and bulk move, status and
+  priority changes in one transaction.
+- **CSV import and export** in the column layout test management tools use,
+  one row per step. An import is checked in full first: a dry run lists what
+  will be created or updated, or every problem by row and column, and nothing
+  is written unless the whole file is valid.
+
+| | |
+|---|---|
+| ![A case's steps, with buttons to reorder, insert and remove steps](docs/screenshots/test-case.png) | ![History tab comparing two versions of a case](docs/screenshots/test-case-history.png) |
+
+Design notes: [data model](docs/architecture.md#test-case-library) and
+[ADR 0007](docs/adr/0007-test-case-versioning.md) on snapshot versioning and
+optimistic concurrency.
 
 ## Architecture
 
@@ -121,7 +157,7 @@ tasks, Claude Code signed in (`claude`), or `ANTHROPIC_API_KEY`.
 cp .env.example .env              # then set AGENTS_TOKEN to a random string
 pnpm install
 pnpm infra:up                     # Postgres, test Postgres, Redis, MinIO
-pnpm db:seed                      # demo accounts, workspace and projects
+pnpm db:seed                      # demo accounts, workspace, projects and test cases
 pnpm api:dev                      # API on http://127.0.0.1:4000, docs on /docs
 pnpm web:dev                      # web on http://127.0.0.1:3100
 pnpm agents:dev                   # agents on http://127.0.0.1:4100

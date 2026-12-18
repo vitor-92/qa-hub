@@ -36,10 +36,19 @@ role can do everything the role below it can).
 Rules enforced in the API and covered by integration tests:
 
 - non-members receive 404 for a workspace, so its existence is not revealed;
-- nobody grants a role above their own; only owners create or demote owners;
-- a workspace always keeps at least one owner;
+- nobody grants a role above their own; only owners create, demote or remove
+  owners;
+- a workspace always keeps at least one owner (`409 last_owner`); owner rows
+  are locked while a membership change is checked, so concurrent demotions
+  cannot both succeed;
+- any member may leave a workspace without a permission, except the last
+  owner;
 - every change to workspace data writes an audit entry in the same
   transaction.
+
+Clients do not mirror this matrix. `GET /v1/workspaces/{id}` returns the
+caller's role, the permissions it grants and the roles the caller may hand
+out, and the web app shows or hides actions from those lists.
 
 ## Contract between Rust and TypeScript
 

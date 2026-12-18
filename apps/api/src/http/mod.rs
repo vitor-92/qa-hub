@@ -78,8 +78,14 @@ fn api_router() -> OpenApiRouter<AppState> {
         .routes(routes!(auth::logout))
         .routes(routes!(auth::me))
         .routes(routes!(workspaces::list, workspaces::create))
+        .routes(routes!(workspaces::get))
         .routes(routes!(workspaces::list_members, workspaces::add_member))
+        .routes(routes!(
+            workspaces::update_member,
+            workspaces::remove_member
+        ))
         .routes(routes!(projects::list, projects::create))
+        .routes(routes!(projects::update))
 }
 
 /// The OpenAPI document, generated from the same route definitions the server

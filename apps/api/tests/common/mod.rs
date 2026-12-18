@@ -84,6 +84,14 @@ impl TestApp {
         self.send(Method::POST, path, Some(body), cookie).await
     }
 
+    pub async fn patch(&self, path: &str, body: Value, cookie: Option<&str>) -> TestResponse {
+        self.send(Method::PATCH, path, Some(body), cookie).await
+    }
+
+    pub async fn delete(&self, path: &str, cookie: Option<&str>) -> TestResponse {
+        self.send(Method::DELETE, path, None, cookie).await
+    }
+
     async fn send(
         &self,
         method: Method,
@@ -143,6 +151,27 @@ impl TestApp {
                 .unwrap()
                 .to_owned(),
         }
+    }
+
+    /// Creates a project in `owner`'s personal workspace and returns its id.
+    pub async fn create_project(&self, owner: &TestUser, key: &str, name: &str) -> String {
+        let response = self
+            .post(
+                &format!("/v1/workspaces/{}/projects", owner.workspace_id),
+                json!({ "key": key, "name": name }),
+                Some(&owner.cookie),
+            )
+            .await;
+        assert_eq!(response.status, StatusCode::CREATED, "{}", response.body);
+        response.body["id"].as_str().unwrap().to_owned()
+    }
+
+    /// Audit actions recorded so far, oldest first.
+    pub async fn audit_actions(&self) -> Vec<String> {
+        sqlx::query_scalar("select action from audit_log order by created_at, id")
+            .fetch_all(&self.db)
+            .await
+            .unwrap()
     }
 
     /// Adds `member` to `owner`'s personal workspace with the given role.

@@ -21,7 +21,8 @@
     "api:test": "DATABASE_URL=postgres://qahub:qahub@127.0.0.1:5443/qahub_test cargo test --workspace",
     "api:lint": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
     "api:prepare": "cargo sqlx prepare --workspace -- --all-targets",
-    "api:client": "cargo run -q -p qa-hub-api --bin export-openapi > packages/api-client/openapi.json && pnpm --filter @qa-hub/api-client generate"
+    "api:client": "cargo run -q -p qa-hub-api --bin export-openapi > packages/api-client/openapi.json && pnpm --filter @qa-hub/api-client generate",
+    "db:seed": "cargo run -q -p qa-hub-api --bin seed --"
   },
   "devDependencies": {
     "turbo": "^2.11.17"

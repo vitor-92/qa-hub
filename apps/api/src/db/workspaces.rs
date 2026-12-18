@@ -137,13 +137,102 @@ pub async fn list_members(
     .await
 }
 
-pub async fn count_owners(db: impl PgExecutor<'_>, workspace_id: Uuid) -> sqlx::Result<i64> {
+/// Number of owners, locking their membership rows until the transaction
+/// ends. Two concurrent demotions of the last two owners then run one after
+/// the other, and the second one sees a single owner left.
+pub async fn find_member(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+    user_id: Uuid,
+) -> sqlx::Result<Option<MemberRow>> {
+    sqlx::query_as!(
+        MemberRow,
+        r#"
+        select u.id as user_id, u.email, u.name, m.role as "role: Role", m.created_at as joined_at
+        from workspace_members m
+        join users u on u.id = m.user_id
+        where m.workspace_id = $1 and m.user_id = $2
+        "#,
+        workspace_id,
+        user_id,
+    )
+    .fetch_optional(db)
+    .await
+}
+
+pub async fn count_owners_for_update(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+) -> sqlx::Result<i64> {
     sqlx::query_scalar!(
         r#"
         select count(*) as "count!"
-        from workspace_members
-        where workspace_id = $1 and role = 'owner'
+        from (
+            select 1
+            from workspace_members
+            where workspace_id = $1 and role = 'owner'
+            for update
+        ) as owners
         "#,
+        workspace_id,
+    )
+    .fetch_one(db)
+    .await
+}
+
+pub async fn find(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+) -> sqlx::Result<Option<WorkspaceRow>> {
+    sqlx::query_as!(
+        WorkspaceRow,
+        r#"
+        select id, name, slug, created_at
+        from workspaces
+        where id = $1
+        "#,
+        workspace_id,
+    )
+    .fetch_optional(db)
+    .await
+}
+
+pub async fn find_by_slug(
+    db: impl PgExecutor<'_>,
+    slug: &str,
+) -> sqlx::Result<Option<WorkspaceRow>> {
+    sqlx::query_as!(
+        WorkspaceRow,
+        r#"
+        select id, name, slug, created_at
+        from workspaces
+        where slug = $1
+        "#,
+        slug,
+    )
+    .fetch_optional(db)
+    .await
+}
+
+/// Removes a member. Returns whether there was one to remove.
+pub async fn remove_member(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+    user_id: Uuid,
+) -> sqlx::Result<bool> {
+    let result = sqlx::query!(
+        "delete from workspace_members where workspace_id = $1 and user_id = $2",
+        workspace_id,
+        user_id,
+    )
+    .execute(db)
+    .await?;
+    Ok(result.rows_affected() > 0)
+}
+
+pub async fn count_members(db: impl PgExecutor<'_>, workspace_id: Uuid) -> sqlx::Result<i64> {
+    sqlx::query_scalar!(
+        r#"select count(*) as "count!" from workspace_members where workspace_id = $1"#,
         workspace_id,
     )
     .fetch_one(db)

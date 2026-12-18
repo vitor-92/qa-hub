@@ -19,6 +19,8 @@ export type Membership = Schemas["Membership"];
 export type Member = Schemas["Member"];
 export type Project = Schemas["Project"];
 export type Role = Schemas["Role"];
+export type Permission = Schemas["Permission"];
+export type WorkspaceDetail = Schemas["WorkspaceDetail"];
 export type MeResponse = Schemas["MeResponse"];
 export type AuthResponse = Schemas["AuthResponse"];
 export type LoginRequest = Schemas["LoginRequest"];
@@ -26,6 +28,8 @@ export type RegisterRequest = Schemas["RegisterRequest"];
 export type CreateWorkspaceRequest = Schemas["CreateWorkspaceRequest"];
 export type CreateProjectRequest = Schemas["CreateProjectRequest"];
 export type AddMemberRequest = Schemas["AddMemberRequest"];
+export type UpdateMemberRequest = Schemas["UpdateMemberRequest"];
+export type UpdateProjectRequest = Schemas["UpdateProjectRequest"];
 export type ErrorBody = Schemas["ErrorBody"];
 export type FieldError = Schemas["FieldError"];
 

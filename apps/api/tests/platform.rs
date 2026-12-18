@@ -46,8 +46,11 @@ fn openapi_documents_every_route_and_its_security() {
         "/v1/auth/logout",
         "/v1/me",
         "/v1/workspaces",
+        "/v1/workspaces/{workspace_id}",
         "/v1/workspaces/{workspace_id}/members",
+        "/v1/workspaces/{workspace_id}/members/{user_id}",
         "/v1/workspaces/{workspace_id}/projects",
+        "/v1/workspaces/{workspace_id}/projects/{project_id}",
     ] {
         assert!(paths.contains_key(expected), "missing path {expected}");
     }

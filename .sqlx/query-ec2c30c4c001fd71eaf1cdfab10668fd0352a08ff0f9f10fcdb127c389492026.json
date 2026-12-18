@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from test_execution_defects where execution_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ec2c30c4c001fd71eaf1cdfab10668fd0352a08ff0f9f10fcdb127c389492026"
+}

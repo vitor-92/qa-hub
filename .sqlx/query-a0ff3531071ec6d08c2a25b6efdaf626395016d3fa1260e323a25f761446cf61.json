@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select object_key from evidence_files where execution_id = any($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "object_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "evidence_files",
+            "name": "object_key"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a0ff3531071ec6d08c2a25b6efdaf626395016d3fa1260e323a25f761446cf61"
+}

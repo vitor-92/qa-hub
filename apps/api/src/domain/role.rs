@@ -25,8 +25,11 @@ pub enum Permission {
     Read,
     /// Record results while running a test cycle.
     ExecuteTests,
-    /// Create and edit test cases, cycles and documentation.
+    /// Create and edit test cases and documentation.
     WriteTests,
+    /// Plan test cycles: create, edit and archive them, choose their cases,
+    /// assign executions and move them to newer case versions.
+    ManageCycles,
     /// Start AI agent runs, which spend the workspace's model budget.
     RunAgents,
     /// Create, edit and archive projects.
@@ -40,10 +43,11 @@ pub enum Permission {
 }
 
 impl Permission {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Read,
         Self::ExecuteTests,
         Self::WriteTests,
+        Self::ManageCycles,
         Self::RunAgents,
         Self::ManageProjects,
         Self::ManageIntegrations,
@@ -72,6 +76,7 @@ impl Role {
                 Permission::Read
                 | Permission::ExecuteTests
                 | Permission::WriteTests
+                | Permission::ManageCycles
                 | Permission::RunAgents
                 | Permission::ManageProjects => true,
                 Permission::ManageIntegrations
@@ -83,7 +88,8 @@ impl Role {
                 | Permission::ExecuteTests
                 | Permission::WriteTests
                 | Permission::RunAgents => true,
-                Permission::ManageProjects
+                Permission::ManageCycles
+                | Permission::ManageProjects
                 | Permission::ManageIntegrations
                 | Permission::ManageMembers
                 | Permission::ManageWorkspace => false,
@@ -130,7 +136,7 @@ impl Role {
 mod tests {
     use super::*;
 
-    const ALL_PERMISSIONS: [Permission; 8] = Permission::ALL;
+    const ALL_PERMISSIONS: [Permission; 9] = Permission::ALL;
 
     #[test]
     fn every_role_can_read() {
@@ -191,6 +197,15 @@ mod tests {
         assert!(Role::Tester.allows(Permission::WriteTests));
         assert!(Role::Tester.allows(Permission::ExecuteTests));
         assert!(!Role::Tester.allows(Permission::ManageProjects));
+    }
+
+    /// Testers record results; planning a cycle is for leads and above.
+    #[test]
+    fn tester_executes_but_does_not_plan_cycles() {
+        assert!(Role::Tester.allows(Permission::ExecuteTests));
+        assert!(!Role::Tester.allows(Permission::ManageCycles));
+        assert!(Role::Lead.allows(Permission::ManageCycles));
+        assert!(!Role::Viewer.allows(Permission::ExecuteTests));
     }
 
     #[test]

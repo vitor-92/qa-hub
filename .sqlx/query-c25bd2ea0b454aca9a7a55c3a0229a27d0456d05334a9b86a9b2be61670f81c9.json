@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select e.id from test_executions e\n        join test_cases c on c.id = e.case_id\n        where e.cycle_id = $1\n        order by e.position, c.number\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c25bd2ea0b454aca9a7a55c3a0229a27d0456d05334a9b86a9b2be61670f81c9"
+}

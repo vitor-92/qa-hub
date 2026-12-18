@@ -1,9 +1,14 @@
 //! Pure domain types. Nothing in here touches the database or HTTP, which
 //! keeps the rules easy to unit test.
 
+pub mod bug_report;
 pub mod case_csv;
+pub mod cycle_export;
+pub mod evidence;
+pub mod execution;
 pub mod membership;
 pub mod project_key;
+pub mod reports;
 pub mod role;
 pub mod slug;
 pub mod test_case;

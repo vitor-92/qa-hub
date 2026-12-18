@@ -1,0 +1,73 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select e.assignee_id, u.name as \"name?\", e.status as \"status: ExecutionStatus\",\n               count(*) as \"count!\"\n        from test_executions e\n        left join users u on u.id = e.assignee_id\n        where e.cycle_id = $1\n        group by e.assignee_id, u.name, e.status\n        order by u.name nulls last\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "assignee_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "assignee_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status: ExecutionStatus",
+        "type_info": {
+          "Custom": {
+            "name": "test_execution_status",
+            "kind": {
+              "Enum": [
+                "not_run",
+                "in_progress",
+                "passed",
+                "failed",
+                "blocked",
+                "skipped"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "9687322c41f85bd8970f72484fce80882c125df04cb180aa7c8e04eaab8c3627"
+}

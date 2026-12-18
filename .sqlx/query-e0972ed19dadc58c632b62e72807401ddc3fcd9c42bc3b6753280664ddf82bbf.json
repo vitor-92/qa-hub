@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        with latest as (\n            select status, attempt, executed_by, executed_at\n            from test_execution_runs\n            where execution_id = $1\n            order by attempt desc\n            limit 1\n        )\n        update test_executions e\n        set status = coalesce((select status from latest), 'not_run'),\n            attempts = coalesce((select attempt from latest), 0),\n            executed_by = (select executed_by from latest),\n            executed_at = (select executed_at from latest),\n            updated_at = now()\n        where e.id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e0972ed19dadc58c632b62e72807401ddc3fcd9c42bc3b6753280664ddf82bbf"
+}

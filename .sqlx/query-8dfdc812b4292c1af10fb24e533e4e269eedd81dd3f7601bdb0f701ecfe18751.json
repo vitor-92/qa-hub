@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update test_execution_runs set case_version = $2, updated_at = now() where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8dfdc812b4292c1af10fb24e533e4e269eedd81dd3f7601bdb0f701ecfe18751"
+}

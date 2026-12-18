@@ -144,6 +144,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspace_id}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Test execution numbers and recent activity of a workspace. */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspace_id}/members": {
         parameters: {
             query?: never;
@@ -431,6 +448,348 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the test cycles of a project, newest first, with their progress. */
+        get: operations["list"];
+        put?: never;
+        /** Create a test cycle. Its key is the next free `{PROJECT_KEY}-C{n}`. */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A test cycle with its progress. */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a test cycle: its details and its status. */
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive a cycle: it leaves the list and becomes read-only, results kept. */
+        post: operations["archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the executions of a cycle in their order. */
+        get: operations["list"];
+        put?: never;
+        /**
+         * Add cases to a cycle, by selection or by folder and filters. Each becomes
+         *     an execution pinned to the case's current version. Cases already in the
+         *     cycle are skipped.
+         */
+        post: operations["add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/executions/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign many executions, or record the same result on them, at once. */
+        post: operations["bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The report of one cycle: status breakdown, results by assignee and by
+         *     priority, failed and blocked executions, and the execution timeline.
+         */
+        get: operations["cycle_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/report/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export a cycle report as CSV (one row per execution), Markdown or a
+         *     printable HTML page.
+         */
+        get: operations["export_cycle_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring an archived cycle back. */
+        post: operations["restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An execution with everything the player needs: the case at the version
+         *     being run, the current attempt and its step results, earlier attempts,
+         *     evidence, defects and its neighbours in the cycle.
+         */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        /**
+         * Remove a case from a cycle. An execution with results is only removed
+         *     with `force=true`; its attempts and evidence go with it.
+         */
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        /** Assign an execution to a member of the workspace. */
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/bug-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A bug report built from the execution's current attempt: title,
+         *     environment, steps with expected and actual results, notes, evidence and
+         *     links. What "Create Jira bug" will send once Jira is connected.
+         */
+        get: operations["bug_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/defects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the defects linked to an execution. */
+        put: operations["set_defects"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a screenshot, log, video or other file as evidence of the current
+         *     attempt, starting the first attempt if there is none.
+         * @description Sent as `multipart/form-data` with a `file` field and an optional `step`.
+         *     The size cap is 20 MiB unless configured otherwise (`EVIDENCE_MAX_BYTES`).
+         */
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/evidence/{evidence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download an evidence file. Images are sent `inline` (for thumbnails and
+         *     the lightbox); everything else as an `attachment`.
+         */
+        get: operations["download"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete an evidence file. Its uploader may delete it; anyone else needs
+         *     `manage_cycles`.
+         */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move an execution to the case's latest version.
+         * @description Attempts already finished keep the version they ran; the next attempt
+         *     runs the new one. An attempt still in progress switches to the new
+         *     version and loses its step results, which belonged to the old steps.
+         */
+        post: operations["refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Set the overall status, comment or duration of the current attempt,
+         *     starting the first attempt if there is none.
+         */
+        patch: operations["record_result"];
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start another attempt ("run again"). The latest attempt must have a
+         *     final result; it stays in the history. The new attempt runs the pinned
+         *     case version.
+         */
+        post: operations["rerun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/steps/{position}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Record the result of one step on the current attempt, starting the first
+         *     attempt if there is none.
+         */
+        put: operations["record_step"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspace_id}/projects/{project_id}/folders": {
         parameters: {
             query?: never;
@@ -490,10 +849,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/reports/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * For each requirement or issue linked from the project's active cases,
+         *     the cases covering it and their latest results: failing, passing, or
+         *     uncovered (some covering case has no result yet).
+         */
+        get: operations["coverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/reports/flaky": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cases whose recent results flip between passed and failed across
+         *     cycles and re-runs. See `domain::reports::flaky_score` for the score.
+         */
+        get: operations["flaky"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/reports/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pass rate per cycle over time, and results recorded per day. */
+        get: operations["trend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description One entry of the activity feed, from the audit log. */
+        Activity: {
+            /** @description Dotted verb such as `test_execution.result_recorded`. */
+            action: string;
+            actor_name?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            entity_id: string;
+            entity_type: string;
+            /** Format: uuid */
+            id: string;
+            /** @description What the audit entry recorded, such as keys and statuses. */
+            metadata: Record<string, never>;
+        };
+        /** @description Which cases to add to a cycle: `case_ids`, or a `filter`, not both. */
+        AddCasesRequest: {
+            /** @description Cases picked one by one, at most 1000. */
+            case_ids?: string[];
+            filter?: components["schemas"]["CaseSelection"] | null;
+        };
+        AddCasesResult: {
+            /**
+             * Format: int64
+             * @description Executions created.
+             */
+            added: number;
+            /**
+             * Format: int64
+             * @description Matching cases that were already in the cycle.
+             */
+            already_in_cycle: number;
+        };
         AddMemberRequest: {
             /**
              * @description Email of an existing QA Hub account.
@@ -501,6 +951,9 @@ export interface components {
              */
             email: string;
             role: components["schemas"]["Role"];
+        };
+        AssigneeCounts: components["schemas"]["GroupCounts"] & {
+            assignee?: components["schemas"]["UserRef"] | null;
         };
         AuthResponse: {
             user: components["schemas"]["User"];
@@ -510,6 +963,67 @@ export interface components {
          * @enum {string}
          */
         Automation: "manual" | "automated" | "to_automate";
+        /** @description A bug report for one execution. */
+        BugReport: {
+            case_key: string;
+            case_title: string;
+            /** @description Cycle name and key, e.g. `Release 2.3 smoke (CHK-C3)`. */
+            cycle?: string | null;
+            environment: components["schemas"]["EnvironmentEntry"][];
+            evidence: components["schemas"]["BugReportEvidence"][];
+            links: components["schemas"]["BugReportLink"][];
+            /** @description The tester's comment. */
+            notes?: string | null;
+            preconditions: string;
+            steps: components["schemas"]["BugReportStep"][];
+            /** @description Suggested issue summary, at most 255 characters. */
+            title: string;
+        };
+        BugReportEvidence: {
+            content_type: string;
+            filename: string;
+            /** Format: int64 */
+            size_bytes: number;
+            /**
+             * Format: int32
+             * @description The step it was attached to, from 1; `null` for the whole execution.
+             */
+            step?: number | null;
+            /** @description Where the file can be downloaded (an authorized API address). */
+            url: string;
+        };
+        BugReportLink: {
+            title: string;
+            url: string;
+        };
+        /** @description The bug report and its Markdown rendering. */
+        BugReportResponse: {
+            markdown: string;
+            report: components["schemas"]["BugReport"];
+        };
+        BugReportStep: {
+            action: string;
+            actual: string;
+            expected: string;
+            status: components["schemas"]["StepStatus"];
+            test_data: string;
+        };
+        /** @description The same change to many executions of a cycle. */
+        BulkExecutionsRequest: {
+            /**
+             * Format: uuid
+             * @description Assign them to this member; `null` unassigns them. Needs
+             *     `manage_cycles`.
+             */
+            assignee_id?: string | null;
+            /** @description 1 to 500 executions of this cycle. */
+            execution_ids: string[];
+            status?: components["schemas"]["ExecutionStatus"] | null;
+        };
+        BulkExecutionsResult: {
+            /** @description Executions that changed. */
+            updated: number;
+        };
         /** @description The same change applied to many cases at once. */
         BulkUpdateRequest: {
             /** @description 1 to 500 cases of this project. */
@@ -552,6 +1066,24 @@ export interface components {
             type?: components["schemas"]["CaseType"];
         };
         /**
+         * @description Cases picked by folder and filters instead of one by one. Every active
+         *     case that matches all of the given criteria is added.
+         */
+        CaseSelection: {
+            automations?: components["schemas"]["Automation"][];
+            /** @description A folder id, or `root` for cases outside every folder. */
+            folder_id?: string | null;
+            /** @description With a folder, include the cases of its subfolders. Default `true`. */
+            include_subfolders?: boolean | null;
+            /** @description Cases with at least one of these labels. */
+            labels?: string[];
+            priorities?: components["schemas"]["Priority"][];
+            /** @description Text found in the key or title. */
+            q?: string | null;
+            statuses?: components["schemas"]["Status"][];
+            types?: components["schemas"]["CaseType"][];
+        };
+        /**
          * @description What kind of testing the case does.
          * @enum {string}
          */
@@ -561,6 +1093,52 @@ export interface components {
          * @enum {string}
          */
         ChangeKind: "created" | "edited" | "restored" | "imported" | "bulk_edited";
+        CoverageReport: {
+            /** @description Failing first, then uncovered, then passing. */
+            requirements: components["schemas"]["Requirement"][];
+            totals: components["schemas"]["CoverageTotals"];
+        };
+        /**
+         * @description Where a requirement stands, judged by the latest result of each case
+         *     that covers it.
+         * @enum {string}
+         */
+        CoverageStatus: "failing" | "passing" | "uncovered";
+        CoverageTotals: {
+            failing: number;
+            passing: number;
+            uncovered: number;
+        };
+        /** @description A case covering a requirement, with its latest result in any cycle. */
+        CoveringCase: {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            /** Format: date-time */
+            latest_at?: string | null;
+            latest_status?: components["schemas"]["ExecutionStatus"] | null;
+            title: string;
+        };
+        CreateCycleRequest: {
+            /** @example 2.4.0-rc1 */
+            build?: string;
+            description?: string;
+            /** @example staging */
+            environment?: string;
+            /** @example Sprint 43 regression */
+            name: string;
+            /**
+             * Format: uuid
+             * @description A member of the workspace; defaults to the creator.
+             */
+            owner_id?: string | null;
+            /** @description `YYYY-MM-DD`, not before `planned_start`. */
+            planned_end?: string | null;
+            /** @description `YYYY-MM-DD`. */
+            planned_start?: string | null;
+            /** @description Default `planned`. */
+            status?: components["schemas"]["CycleStatus"];
+        };
         CreateFolderRequest: {
             /**
              * @description 1 to 120 characters, without `/`.
@@ -619,6 +1197,75 @@ export interface components {
             /** @example Payments Squad */
             name: string;
         };
+        /** @description A cycle's place in the trend. */
+        CyclePoint: {
+            counts: components["schemas"]["StatusCounts"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            /** Format: double */
+            pass_rate?: number | null;
+            status: components["schemas"]["CycleStatus"];
+            /** Format: int64 */
+            total: number;
+        };
+        /** @description The cycle an execution belongs to, as shown in the player's header. */
+        CycleRef: {
+            archived: boolean;
+            build: string;
+            environment: string;
+            /** Format: uuid */
+            id: string;
+            /** @example CHK-C3 */
+            key: string;
+            name: string;
+            status: components["schemas"]["CycleStatus"];
+        };
+        /** @description Everything the cycle report shows. */
+        CycleReport: {
+            by_assignee: components["schemas"]["AssigneeCounts"][];
+            /** @description Most important first. */
+            by_priority: components["schemas"]["PriorityCounts"][];
+            cycle: components["schemas"]["TestCycle"];
+            /** @description Failed and blocked executions with their defects. */
+            problems: components["schemas"]["TestExecutionSummary"][];
+            /** @description Attempts with a final result per day, re-runs included. */
+            timeline: components["schemas"]["DayCounts"][];
+        };
+        /**
+         * @description Where a cycle is in its life. People set it; the API only moves a
+         *     `planned` cycle to `in_progress` when its first result is recorded.
+         * @enum {string}
+         */
+        CycleStatus: "planned" | "in_progress" | "done";
+        Dashboard: {
+            /**
+             * Format: int64
+             * @description Cycles neither done nor archived, in active projects.
+             */
+            active_cycles: number;
+            /** @description Active cases currently over the flaky threshold, workspace-wide. */
+            flaky_cases: number;
+            latest_cycle?: components["schemas"]["LatestCycle"] | null;
+            /** @description The latest changes, newest first. Step-by-step recording is left out. */
+            recent_activity: components["schemas"]["Activity"][];
+        };
+        /** @description Results recorded on one day (UTC). */
+        DayCounts: {
+            counts: components["schemas"]["StatusCounts"];
+            /** @description `YYYY-MM-DD`. */
+            day: string;
+            /** Format: int64 */
+            total: number;
+        };
+        /** @description A name and value describing where the test ran. */
+        EnvironmentEntry: {
+            name: string;
+            value: string;
+        };
         /** @description Error envelope returned by every endpoint. */
         ErrorBody: {
             error: components["schemas"]["ErrorDetail"];
@@ -634,11 +1281,114 @@ export interface components {
             /** @description Human-readable explanation, in English. */
             message: string;
         };
+        /** @description An evidence file's metadata. Its bytes are at `url`. */
+        Evidence: {
+            /**
+             * Format: int32
+             * @description The attempt it was attached to.
+             */
+            attempt: number;
+            /**
+             * @description Recognised from the file's content, not from what the client claimed.
+             * @example image/png
+             */
+            content_type: string;
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * @description Sanitized: no path, no characters that break headers.
+             * @example checkout-error.png
+             */
+            filename: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Images can be shown inline; other files download. */
+            is_image: boolean;
+            /** @description Hex SHA-256 of the content. */
+            sha256: string;
+            /** Format: int64 */
+            size_bytes: number;
+            /**
+             * Format: int32
+             * @description The step it belongs to, from 1; `null` for the execution as a whole.
+             */
+            step_position?: number | null;
+            uploaded_by?: components["schemas"]["UserRef"] | null;
+            /** @description API path that serves the file (prefix it with the API's base URL). */
+            url: string;
+        };
+        /** @description The form fields of an upload. */
+        EvidenceUpload: {
+            /**
+             * Format: binary
+             * @description The file. Its type is recognised from its content: PNG, JPEG, GIF,
+             *     WebP, PDF, MP4, WebM, ZIP, JSON or UTF-8 text.
+             */
+            file: string;
+            /**
+             * Format: int32
+             * @description Attach it to this step (from 1) instead of the whole execution.
+             */
+            step?: number | null;
+        };
+        /**
+         * @description The result of an execution, or of one attempt at it.
+         * @enum {string}
+         */
+        ExecutionStatus: "not_run" | "in_progress" | "passed" | "failed" | "blocked" | "skipped";
         FieldError: {
             /** @example email */
             field: string;
             /** @example must be a valid email address */
             message: string;
+        };
+        /** @description One attempt in a flaky case's recent history. */
+        FlakyAttempt: {
+            cycle_key: string;
+            /** Format: date-time */
+            executed_at: string;
+            status: components["schemas"]["ExecutionStatus"];
+        };
+        FlakyCase: {
+            /** Format: uuid */
+            case_id: string;
+            key: string;
+            /** @description The attempts in the window, oldest first. */
+            recent: components["schemas"]["FlakyAttempt"][];
+            score: components["schemas"]["FlakyScore"];
+            title: string;
+        };
+        FlakyReport: {
+            /**
+             * @description Cases whose results changed at least once in the window, most
+             *     unstable first; `score.flaky` marks those over the threshold.
+             */
+            cases: components["schemas"]["FlakyCase"][];
+            min_attempts: number;
+            /** Format: double */
+            threshold: number;
+            window: number;
+        };
+        /** @description How unstable a case's recent results are. */
+        FlakyScore: {
+            /** @description Passed or failed attempts in the window. */
+            attempts: number;
+            flaky: boolean;
+            /**
+             * Format: double
+             * @description `flips ÷ (attempts − 1)`, from 0 (always the same) to 1 (alternating).
+             */
+            flip_rate: number;
+            /** @description Times the result changed between consecutive attempts. */
+            flips: number;
+        };
+        /** @description Counts of one group (an assignee, a priority) with its pass rate. */
+        GroupCounts: {
+            counts: components["schemas"]["StatusCounts"];
+            /** Format: double */
+            pass_rate?: number | null;
+            /** Format: int64 */
+            total: number;
         };
         Health: {
             /** @example ok */
@@ -682,6 +1432,19 @@ export interface components {
             row: number;
             steps: number;
             title: string;
+        };
+        /** @description The cycle the "latest pass rate" tile describes. */
+        LatestCycle: {
+            counts: components["schemas"]["StatusCounts"];
+            /** Format: uuid */
+            id: string;
+            /** @example CHK-C3 */
+            key: string;
+            name: string;
+            /** Format: double */
+            pass_rate?: number | null;
+            /** Format: double */
+            progress: number;
         };
         /** @description A requirement, issue or page the case covers. */
         Link: {
@@ -741,13 +1504,28 @@ export interface components {
          *     permission list returned with a workspace, without knowing the matrix.
          * @enum {string}
          */
-        Permission: "read" | "execute_tests" | "write_tests" | "run_agents" | "manage_projects" | "manage_integrations" | "manage_members" | "manage_workspace";
+        Permission: "read" | "execute_tests" | "write_tests" | "manage_cycles" | "run_agents" | "manage_projects" | "manage_integrations" | "manage_members" | "manage_workspace";
+        /** @description The case as it was at the version an attempt runs. */
+        PinnedCase: {
+            /** @description Requirements and issues the case covers. */
+            links: components["schemas"]["Link"][];
+            objective: string;
+            preconditions: string;
+            priority: components["schemas"]["Priority"];
+            steps: components["schemas"]["Step"][];
+            title: string;
+            /** Format: int32 */
+            version: number;
+        };
         /**
          * @description How much a failure of this case would hurt. Sorted from most to least
          *     important, which is also the database enum's order.
          * @enum {string}
          */
         Priority: "critical" | "high" | "medium" | "low";
+        PriorityCounts: components["schemas"]["GroupCounts"] & {
+            priority: components["schemas"]["Priority"];
+        };
         Project: {
             /**
              * Format: date-time
@@ -769,6 +1547,21 @@ export interface components {
             /** Format: uuid */
             workspace_id: string;
         };
+        /** @description Changes to the current attempt's result. Omitted fields keep their value. */
+        RecordResultRequest: {
+            comment?: string | null;
+            /**
+             * Format: int32
+             * @description Time spent, in seconds (0 to 7 days); `null` clears it.
+             */
+            duration_seconds?: number | null;
+            status?: components["schemas"]["ExecutionStatus"] | null;
+        };
+        RecordStepRequest: {
+            /** @description What actually happened. Omitted keeps the text already recorded. */
+            actual_result?: string | null;
+            status: components["schemas"]["StepStatus"];
+        };
         RegisterRequest: {
             /** @example ana@example.com */
             email: string;
@@ -780,6 +1573,14 @@ export interface components {
         RenameFolderRequest: {
             /** @example Pix */
             name: string;
+        };
+        /** @description A requirement or issue linked from test cases. */
+        Requirement: {
+            cases: components["schemas"]["CoveringCase"][];
+            kind: components["schemas"]["LinkKind"];
+            ref: string;
+            status: components["schemas"]["CoverageStatus"];
+            title: string;
         };
         RestoreVersionRequest: {
             /**
@@ -793,6 +1594,13 @@ export interface components {
          * @enum {string}
          */
         Role: "owner" | "admin" | "lead" | "tester" | "viewer";
+        SetDefectsRequest: {
+            /**
+             * @description The whole list, replacing the current one. Same kinds and rules as
+             *     test case links: `jira_issue` (`PAY-123`), `url` or `confluence_page`.
+             */
+            defects: components["schemas"]["Link"][];
+        };
         /**
          * @description Who wrote the case: a person, the AI Studio, or a CSV import.
          * @enum {string}
@@ -803,6 +1611,21 @@ export interface components {
          * @enum {string}
          */
         Status: "draft" | "ready" | "deprecated";
+        /** @description How many executions are in each status. */
+        StatusCounts: {
+            /** Format: int64 */
+            blocked: number;
+            /** Format: int64 */
+            failed: number;
+            /** Format: int64 */
+            in_progress: number;
+            /** Format: int64 */
+            not_run: number;
+            /** Format: int64 */
+            passed: number;
+            /** Format: int64 */
+            skipped: number;
+        };
         /** @description One step: what to do, with which data, and what should happen. */
         Step: {
             /** @example Pay with the card 4000 0000 0000 0002 */
@@ -811,6 +1634,21 @@ export interface components {
             expected_result?: string;
             test_data?: string;
         };
+        /** @description The result of one step in an attempt. */
+        StepResult: {
+            actual_result: string;
+            /**
+             * Format: int32
+             * @description From 1.
+             */
+            position: number;
+            status: components["schemas"]["StepStatus"];
+        };
+        /**
+         * @description The outcome of one step in an attempt.
+         * @enum {string}
+         */
+        StepStatus: "not_run" | "passed" | "failed" | "blocked" | "skipped";
         /** @description A test case with its steps and links. */
         TestCase: {
             /**
@@ -910,6 +1748,116 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        /** @description A test cycle with the status counts of its executions. */
+        TestCycle: {
+            /** Format: date-time */
+            archived_at?: string | null;
+            /**
+             * @description The build or version under test.
+             * @example 2.3.0-rc1
+             */
+            build: string;
+            counts: components["schemas"]["StatusCounts"];
+            /** Format: date-time */
+            created_at: string;
+            description: string;
+            /**
+             * @description Where the cycle runs, e.g. `staging`.
+             * @example staging
+             */
+            environment: string;
+            /** Format: uuid */
+            id: string;
+            /** @example CHK-C3 */
+            key: string;
+            /** @example Release 2.3 smoke */
+            name: string;
+            owner?: components["schemas"]["UserRef"] | null;
+            /**
+             * Format: double
+             * @description Passed ÷ (passed + failed + blocked), from 0 to 1; `null` before any
+             *     such result.
+             */
+            pass_rate?: number | null;
+            /** @description `YYYY-MM-DD`, not before `planned_start`. */
+            planned_end?: string | null;
+            /**
+             * @description `YYYY-MM-DD`.
+             * @example 2026-12-01
+             */
+            planned_start?: string | null;
+            /**
+             * Format: double
+             * @description Share of executions with a final result (skipped included), 0 to 1.
+             */
+            progress: number;
+            /** Format: uuid */
+            project_id: string;
+            status: components["schemas"]["CycleStatus"];
+            /** Format: int64 */
+            total: number;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        /** @description Everything the execution player shows. */
+        TestExecution: components["schemas"]["TestExecutionSummary"] & {
+            /**
+             * @description The case at the version of the latest attempt (or the pinned version
+             *     before the first attempt).
+             */
+            case: components["schemas"]["PinnedCase"];
+            cycle: components["schemas"]["CycleRef"];
+            cycle_size: number;
+            /** @description Files of every attempt, oldest first. */
+            evidence: components["schemas"]["Evidence"][];
+            /** @description Every attempt, newest first, without step results. */
+            history: components["schemas"]["TestRun"][];
+            /** Format: uuid */
+            next_id?: string | null;
+            /** @description 1-based place of this execution in the cycle, and the cycle's size. */
+            position: number;
+            /** Format: uuid */
+            previous_id?: string | null;
+            run?: components["schemas"]["TestRun"] | null;
+        };
+        /** @description One case in a cycle: a row of the cycle's table. */
+        TestExecutionSummary: {
+            assignee?: components["schemas"]["UserRef"] | null;
+            /**
+             * Format: int32
+             * @description How many attempts were made.
+             */
+            attempts: number;
+            /** Format: uuid */
+            case_id: string;
+            /** @example CHK-T12 */
+            case_key: string;
+            case_priority: components["schemas"]["Priority"];
+            case_title: string;
+            /**
+             * Format: int32
+             * @description The case version this execution runs.
+             */
+            case_version: number;
+            /** Format: uuid */
+            cycle_id: string;
+            defects: components["schemas"]["Link"][];
+            /** Format: date-time */
+            executed_at?: string | null;
+            executed_by?: components["schemas"]["UserRef"] | null;
+            /** Format: uuid */
+            folder_id?: string | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description The case's current version; newer than `case_version` when the case
+             *     changed after it was added, and "refresh" would move to it.
+             */
+            latest_case_version: number;
+            /** @description The latest attempt's status; `not_run` before the first one. */
+            status: components["schemas"]["ExecutionStatus"];
+        };
         /** @description A folder of the test case library. Folders form a tree per project. */
         TestFolder: {
             /**
@@ -931,6 +1879,69 @@ export interface components {
              * @description Order among its siblings, from 0.
              */
             position: number;
+        };
+        /** @description One attempt at an execution. */
+        TestRun: {
+            /**
+             * Format: int32
+             * @description From 1; a re-run adds one.
+             */
+            attempt: number;
+            /**
+             * Format: int32
+             * @description The case version this attempt runs.
+             */
+            case_version: number;
+            comment: string;
+            /** Format: int32 */
+            duration_seconds?: number | null;
+            /** Format: date-time */
+            executed_at?: string | null;
+            executed_by?: components["schemas"]["UserRef"] | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            started_at: string;
+            started_by?: components["schemas"]["UserRef"] | null;
+            status: components["schemas"]["ExecutionStatus"];
+            /** @description The recorded status differs from what the steps suggested when it was set. */
+            status_overridden: boolean;
+            /** @description One entry per step of `case_version`, in order. Empty in `history`. */
+            step_results: components["schemas"]["StepResult"][];
+            suggested_status?: components["schemas"]["ExecutionStatus"] | null;
+        };
+        TrendReport: {
+            /** @description The latest cycles (at most 20), oldest first. */
+            cycles: components["schemas"]["CyclePoint"][];
+            /** @description One entry per day, oldest first, days without results included. */
+            daily: components["schemas"]["DayCounts"][];
+        };
+        /**
+         * @description Changes to a cycle. Omitted fields keep their value; `null` clears the
+         *     optional ones.
+         */
+        UpdateCycleRequest: {
+            build?: string | null;
+            description?: string | null;
+            environment?: string | null;
+            name?: string | null;
+            /**
+             * Format: uuid
+             * @description `null` clears the owner.
+             */
+            owner_id?: string | null;
+            /** @description `YYYY-MM-DD`; `null` clears it. */
+            planned_end?: string | null;
+            /** @description `YYYY-MM-DD`; `null` clears it. */
+            planned_start?: string | null;
+            status?: components["schemas"]["CycleStatus"] | null;
+        };
+        UpdateExecutionRequest: {
+            /**
+             * Format: uuid
+             * @description A member of the workspace; `null` unassigns.
+             */
+            assignee_id?: string | null;
         };
         UpdateMemberRequest: {
             role: components["schemas"]["Role"];
@@ -1342,6 +2353,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkspaceDetail"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found or caller is not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dashboard numbers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
                 };
             };
             /** @description Not signed in */
@@ -2767,6 +3819,1590 @@ export interface operations {
     };
     list: {
         parameters: {
+            query?: {
+                /** @description Statuses, e.g. `planned,in_progress`. */
+                status?: string;
+                /** @description Text found in the key or the name, ignoring case. */
+                q?: string;
+                /** @description `true` lists archived cycles instead of the others. */
+                archived?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cycles, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCycle"][];
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown status */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCycleRequest"];
+            };
+        };
+        responses: {
+            /** @description Cycle created, without executions */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCycle"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not plan cycles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Cycle id, or its key such as `CHK-C3` */
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Test cycle */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCycle"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Cycle id, or its key such as `CHK-C3` */
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCycleRequest"];
+            };
+        };
+        responses: {
+            /** @description Cycle after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCycle"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not plan cycles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Cycle id, or its key such as `CHK-C3` */
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cycle archived */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCycle"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not plan cycles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                /** @description Statuses, e.g. `failed,blocked`. */
+                status?: string;
+                /** @description A user id, or `unassigned`. */
+                assignee?: string;
+                /** @description Text found in the case key or title, ignoring case. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Cycle id, or its key such as `CHK-C3` */
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Executions in cycle order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestExecutionSummary"][];
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown status or assignee */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Cycle id, or its key such as `CHK-C3` */
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCasesRequest"];
+            };
+        };
+        responses: {
+            /** @description How many cases were added */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddCasesResult"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not plan cycles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description No selection, unknown or archived cases, or too many matches */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    bulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Cycle id, or its key such as `CHK-C3` */
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkExecutionsRequest"];
+            };
+        };
+        responses: {
+            /** @description Every execution was updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkExecutionsResult"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not assign (manage_cycles) or record results (execute_tests) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Nothing to change, a non-member assignee, a non-final status, or executions of another cycle */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cycle_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Cycle id, or its key such as `CHK-C3` */
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cycle report */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CycleReport"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    export_cycle_report: {
+        parameters: {
+            query?: {
+                /** @description `csv` (default), `markdown` or `html` (a printable page). */
+                format?: "csv" | "markdown" | "html";
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Cycle id, or its key such as `CHK-C3` */
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file: text/csv, text/markdown or text/html */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Cycle id, or its key such as `CHK-C3` */
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cycle restored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCycle"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not plan cycles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The execution */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestExecution"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: {
+                /** @description Required to remove an execution that already has results. */
+                force?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed from the cycle */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not plan cycles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The execution has results and `force` was not set (`execution_has_results`), or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExecutionRequest"];
+            };
+        };
+        responses: {
+            /** @description The execution after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestExecution"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not plan cycles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The assignee is not a member */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    bug_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report as structured data and Markdown */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BugReportResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    set_defects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDefectsRequest"];
+            };
+        };
+        responses: {
+            /** @description The execution after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestExecution"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not execute tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A malformed or duplicate link */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["EvidenceUpload"];
+            };
+        };
+        responses: {
+            /** @description File stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evidence"];
+                };
+            };
+            /** @description Not multipart, no `file` field, or an unreadable body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not execute tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project, execution or step not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The file is over the size cap (`payload_too_large`) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The content is not an accepted kind (`unsupported_media_type`) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+                /** @description Evidence id */
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file's bytes, with its recognised content type */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project, execution or file not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+                /** @description Evidence id */
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not execute tests, or the file is someone else's and the caller may not plan cycles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project, execution or file not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The execution, pinned to the latest version */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestExecution"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not plan cycles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    record_result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordResultRequest"];
+            };
+        };
+        responses: {
+            /** @description The execution after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestExecution"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not execute tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `not_run`, a comment too long, or a duration out of range */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    rerun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The execution with its new attempt */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestExecution"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not execute tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The current attempt has no final result yet, or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    record_step: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+                /** @description Step number, from 1 */
+                position: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordStepRequest"];
+            };
+        };
+        responses: {
+            /** @description The execution after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestExecution"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not execute tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project, execution or step not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Actual result too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
             query?: never;
             header?: never;
             path: {
@@ -3112,6 +5748,179 @@ export interface operations {
                 };
             };
             /** @description Unknown parent, or the move would put the folder inside itself */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    coverage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Requirement coverage */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageReport"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    flaky: {
+        parameters: {
+            query?: {
+                /** @description Most recent passed or failed attempts looked at, 3 to 50. Default 10. */
+                window?: number;
+                /** @description Flip rate from which a case is flaky, 0.1 to 1. Default 0.4. */
+                threshold?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unstable cases, most unstable first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlakyReport"];
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `window` or `threshold` out of range */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    trend: {
+        parameters: {
+            query?: {
+                /** @description Days of daily counts, 7 to 180. Default 30. */
+                days?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The trend */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendReport"];
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `days` out of range */
             422: {
                 headers: {
                     [name: string]: unknown;

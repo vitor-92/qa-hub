@@ -1,0 +1,75 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select execution_id, kind as \"kind: LinkKind\", ref as reference, title\n        from test_execution_defects where execution_id = any($1)\n        order by execution_id, position\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "execution_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_execution_defects",
+            "name": "execution_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind: LinkKind",
+        "type_info": {
+          "Custom": {
+            "name": "test_link_kind",
+            "kind": {
+              "Enum": [
+                "jira_issue",
+                "url",
+                "confluence_page"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_execution_defects",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_execution_defects",
+            "name": "ref"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_execution_defects",
+            "name": "title"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b030abae833368808bbcd1e2fcd6a1fb0faa22d828988190da27e7854149e296"
+}

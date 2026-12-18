@@ -1,13 +1,18 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Check, Copy, Download, Send } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Copy, Download, FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Markdown } from "@/features/agents/markdown";
 import { toTestDocument } from "@/features/agents/outputs";
+import { documentHref } from "@/features/docs/docs";
+import { ActionFeedback, type Feedback } from "@/features/settings/action-feedback";
+import { failure } from "@/features/test-cycles/feedback";
 import type { AgentRun } from "@/lib/api";
+import { DOCUMENT_KINDS, createDocumentFromMarkdown, type DocKind } from "@/lib/api/documents";
 
 /** A file name for the document: its title in lowercase words joined by hyphens. */
 export function markdownFileName(title: string): string {
@@ -21,12 +26,33 @@ export function markdownFileName(title: string): string {
   return `${slug || "test-document"}.md`;
 }
 
-/** The generated document, rendered from Markdown, with copy and download. */
-export function DocResult({ run }: { run: AgentRun }) {
+/** The kind the run was asked to write, as a Docs kind. */
+export function runDocumentKind(input: unknown): DocKind {
+  const kind = typeof input === "object" && input !== null ? (input as { kind?: unknown }).kind : undefined;
+  return typeof kind === "string" && (DOCUMENT_KINDS as readonly string[]).includes(kind) ? (kind as DocKind) : "other";
+}
+
+interface DocResultProps {
+  run: AgentRun;
+  workspaceId: string;
+  /** The project new documents belong to when the run names none. */
+  defaultProjectId: string | null;
+  canWrite: boolean;
+}
+
+/**
+ * The generated document, rendered from Markdown, with copy, download and
+ * "Save to Docs", which stores it as a document and opens it in the editor,
+ * where it can be reviewed and published to Confluence.
+ */
+export function DocResult({ run, workspaceId, defaultProjectId, canWrite }: DocResultProps) {
   const t = useTranslations("agents.aiStudio.docs.result");
+  const router = useRouter();
   const document = toTestDocument(run.output);
   const [copied, setCopied] = useState(false);
-  const publishHint = useId();
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>(null);
+  const saveHint = useId();
 
   if (!document) {
     return <p className="text-sm text-fg-muted">{t("empty")}</p>;
@@ -37,6 +63,24 @@ export function DocResult({ run }: { run: AgentRun }) {
     await navigator.clipboard.writeText(markdown);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function save() {
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const saved = await createDocumentFromMarkdown(workspaceId, {
+        markdown,
+        title: title || null,
+        kind: runDocumentKind(run.input),
+        project_id: run.project_id ?? defaultProjectId,
+        source_run_id: run.id,
+      });
+      router.push(documentHref(saved.id));
+    } catch (error) {
+      setFeedback(failure(error));
+      setSaving(false);
+    }
   }
 
   function download() {
@@ -63,18 +107,18 @@ export function DocResult({ run }: { run: AgentRun }) {
             <Download aria-hidden className="size-3.5" />
             {t("download")}
           </Button>
-          <span title={t("publishSoon")}>
-            <Button variant="secondary" size="sm" disabled aria-describedby={publishHint}>
-              <Send aria-hidden className="size-3.5" />
-              {t("publish")}
+          {canWrite ? (
+            <Button size="sm" disabled={saving} aria-describedby={saveHint} onClick={() => void save()}>
+              <FileText aria-hidden className="size-3.5" />
+              {saving ? t("saving") : t("save")}
             </Button>
-          </span>
-          <span id={publishHint} className="sr-only">
-            {t("publishSoon")}
-          </span>
+          ) : null}
         </div>
       </header>
-      <p className="text-xs text-fg-subtle">{t("untrusted")}</p>
+      <ActionFeedback feedback={feedback} />
+      <p className="text-xs text-fg-subtle">
+        {t("untrusted")} {canWrite ? <span id={saveHint}>{t("saveHint")}</span> : null}
+      </p>
       <article className="rounded-xl border border-line bg-surface p-6" data-testid="doc-markdown">
         <Markdown source={markdown} />
       </article>

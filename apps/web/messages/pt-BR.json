@@ -1013,9 +1013,10 @@
           "copy": "Copiar Markdown",
           "copied": "Copiado",
           "download": "Baixar .md",
-          "publish": "Publicar no Confluence",
-          "publishSoon": "A publicação no Confluence chega com a integração Atlassian.",
-          "untrusted": "Escrito por IA. Leia antes de compartilhar."
+          "untrusted": "Escrito por IA. Leia antes de compartilhar.",
+          "save": "Salvar em Docs",
+          "saving": "Salvando…",
+          "saveHint": "Salve em Docs para editar e publicar no Confluence."
         }
       }
     },
@@ -1684,7 +1685,8 @@
       "overwrite": "Sobrescrever a página do Confluence",
       "notConfigured": "Escolha um espaço do Confluence para o projeto deste documento em Integrações para publicá-lo.",
       "needsProject": "Associe o documento a um projeto com espaço no Confluence para publicá-lo.",
-      "notConnected": "Conecte o Confluence em Integrações para publicar documentos."
+      "notConnected": "Conecte o Confluence em Integrações para publicar documentos.",
+      "integrationsLink": "Ir para Integrações"
     },
     "editor": {
       "back": "Todos os documentos",

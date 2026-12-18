@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { CircleCheck, CircleDashed, CircleX, Download, ExternalLink, Printer } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -42,9 +43,12 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 export function CycleReportSection({
   report,
   exportHref,
+  actions,
 }: {
   report: CycleReport;
   exportHref: Record<ReportExportFormat, string>;
+  /** Extra buttons next to the exports, such as "Create document". */
+  actions?: ReactNode;
 }) {
   const t = useTranslations("reports.cycle");
   const tAssignee = useTranslations("testCycles.cycle.table");
@@ -80,6 +84,7 @@ export function CycleReportSection({
             <Printer aria-hidden className="size-4" />
             {t("printable")}
           </a>
+          {actions}
         </div>
       </div>
 

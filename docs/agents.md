@@ -169,6 +169,12 @@ pnpm --filter @qa-hub/agents agent audit-repository evals/fixtures/inputs/audit-
 QA_HUB_REPLAY=true pnpm --filter @qa-hub/agents dev   # every run replays, whatever provider is asked for
 ```
 
+In replay mode `GET /v1/providers` lists only `replay`, since every run
+replays whatever provider is asked for. Replay still clones the repository
+of a repository task, because the runner prepares the workspace before the
+provider is called; `QA_HUB_REPLAY_SKIP_CLONE=true` swaps the clone for the
+fixture the recordings were made from.
+
 ### Environment
 
 | Variable | Effect |
@@ -178,6 +184,7 @@ QA_HUB_REPLAY=true pnpm --filter @qa-hub/agents dev   # every run replays, whate
 | `QA_ANALYZE_BIN` | Path of the `qa-analyze` binary. Default: `target/release`, then `target/debug`. |
 | `QA_HUB_REPLAY` | `true` sends every run to the replay provider. |
 | `QA_HUB_REPLAY_DELAY_MS` | Pause before each replayed event (default 250). |
+| `QA_HUB_REPLAY_SKIP_CLONE` | With `QA_HUB_REPLAY=true`, repository tasks read the bundled `tiny-shop` fixture instead of cloning the requested GitHub URL, so demos and end-to-end tests need no network. Static analysis still runs for real on the fixture. |
 | `QA_HUB_CLAUDE_MODEL`, `QA_HUB_CODEX_MODEL`, `OLLAMA_URL`, `OLLAMA_MODEL` | Provider settings. |
 
 ## Threat model for repository tasks

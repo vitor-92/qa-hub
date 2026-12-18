@@ -12,6 +12,8 @@ export interface RunData {
   /** A project of the shared workspace with one test case, `sharedCase`. */
   sharedProject: { id: string; key: string };
   sharedCase: { key: string; title: string };
+  /** A cycle of the shared project with `sharedCase` in it, not executed yet. */
+  sharedCycle: { key: string; executionId: string };
 }
 
 export function readRunData(): RunData {

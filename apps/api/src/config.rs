@@ -1,4 +1,4 @@
-use std::{env, net::SocketAddr, str::FromStr, time::Duration};
+use std::{env, fmt, net::SocketAddr, path::PathBuf, str::FromStr, time::Duration};
 
 use anyhow::{Context, Result};
 
@@ -13,6 +13,45 @@ pub struct Config {
     /// served over HTTPS.
     pub cookie_secure: bool,
     pub log_format: LogFormat,
+    /// Where execution evidence (screenshots, logs, videos) is stored.
+    pub storage: StorageConfig,
+    /// Largest evidence file accepted by an upload, in bytes.
+    pub evidence_max_bytes: usize,
+}
+
+/// Default for `EVIDENCE_MAX_BYTES`: 20 MiB.
+pub const EVIDENCE_MAX_BYTES_DEFAULT: usize = 20 * 1024 * 1024;
+
+/// The evidence storage backend, chosen with `STORAGE_BACKEND`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StorageConfig {
+    /// Process memory. For tests only: everything is lost on restart.
+    Memory,
+    /// A directory on the local disk (`STORAGE_FS_DIR`). The default, so
+    /// development and CI need no object store.
+    Fs { dir: PathBuf },
+    /// An S3-compatible bucket: MinIO locally, AWS S3 or similar in production.
+    S3(S3Config),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct S3Config {
+    /// `S3_ENDPOINT`, e.g. `http://127.0.0.1:9100` for MinIO. `None` uses AWS.
+    pub endpoint: Option<String>,
+    pub bucket: String,
+    pub region: String,
+    pub access_key_id: String,
+    pub secret_access_key: Secret,
+}
+
+/// A value that must not reach the logs: its `Debug` output is redacted.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Secret(pub String);
+
+impl fmt::Debug for Secret {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Secret(***)")
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,7 +80,46 @@ impl Config {
                 "json" => LogFormat::Json,
                 _ => LogFormat::Pretty,
             },
+            storage: storage_from_env()?,
+            evidence_max_bytes: parse_var("EVIDENCE_MAX_BYTES", EVIDENCE_MAX_BYTES_DEFAULT)?,
         })
+    }
+}
+
+fn storage_from_env() -> Result<StorageConfig> {
+    match var_or("STORAGE_BACKEND", "fs")
+        .trim()
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "memory" => Ok(StorageConfig::Memory),
+        "fs" => Ok(StorageConfig::Fs {
+            dir: PathBuf::from(var_or("STORAGE_FS_DIR", "./data/evidence")),
+        }),
+        "s3" => {
+            // The MinIO root account from docker-compose is the fallback, so a
+            // local `STORAGE_BACKEND=s3` works with the stock .env.
+            let access_key_id = env::var("S3_ACCESS_KEY_ID")
+                .or_else(|_| env::var("MINIO_ROOT_USER"))
+                .context(
+                    "S3_ACCESS_KEY_ID (or MINIO_ROOT_USER) must be set for STORAGE_BACKEND=s3",
+                )?;
+            let secret_access_key = env::var("S3_SECRET_ACCESS_KEY")
+                .or_else(|_| env::var("MINIO_ROOT_PASSWORD"))
+                .context(
+                    "S3_SECRET_ACCESS_KEY (or MINIO_ROOT_PASSWORD) must be set for STORAGE_BACKEND=s3",
+                )?;
+            Ok(StorageConfig::S3(S3Config {
+                endpoint: env::var("S3_ENDPOINT")
+                    .ok()
+                    .filter(|value| !value.trim().is_empty()),
+                bucket: var_or("S3_BUCKET", "qa-hub-evidence"),
+                region: var_or("S3_REGION", "us-east-1"),
+                access_key_id,
+                secret_access_key: Secret(secret_access_key),
+            }))
+        }
+        other => anyhow::bail!("STORAGE_BACKEND must be s3, fs or memory, not {other:?}"),
     }
 }
 
@@ -73,7 +151,12 @@ fn split_list(raw: &str) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::split_list;
+    use super::{Secret, split_list};
+
+    #[test]
+    fn secrets_are_redacted_in_debug_output() {
+        assert_eq!(format!("{:?}", Secret("hunter2".into())), "Secret(***)");
+    }
 
     #[test]
     fn split_list_trims_and_drops_empty_items() {

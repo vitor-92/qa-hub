@@ -789,6 +789,64 @@
         ]
       }
     },
+    "/v1/workspaces/{workspace_id}/dashboard": {
+      "get": {
+        "tags": [
+          "workspaces"
+        ],
+        "summary": "Test execution numbers and recent activity of a workspace.",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dashboard numbers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found or caller is not a member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/v1/workspaces/{workspace_id}/members": {
       "get": {
         "tags": [
@@ -3065,6 +3123,2510 @@
         ]
       }
     },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles": {
+      "get": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "List the test cycles of a project, newest first, with their progress.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Statuses, e.g. `planned,in_progress`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Text found in the key or the name, ignoring case.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "`true` lists archived cycles instead of the others.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cycles, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TestCycle"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed query string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Create a test cycle. Its key is the next free `{PROJECT_KEY}-C{n}`.",
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCycleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Cycle created, without executions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestCycle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not plan cycles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}": {
+      "get": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "A test cycle with its progress.",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "description": "Cycle id, or its key such as `CHK-C3`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Test cycle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestCycle"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Edit a test cycle: its details and its status.",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "description": "Cycle id, or its key such as `CHK-C3`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCycleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Cycle after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestCycle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not plan cycles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/archive": {
+      "post": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Archive a cycle: it leaves the list and becomes read-only, results kept.",
+        "operationId": "archive",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "description": "Cycle id, or its key such as `CHK-C3`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cycle archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestCycle"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not plan cycles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/executions": {
+      "get": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "List the executions of a cycle in their order.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "description": "Cycle id, or its key such as `CHK-C3`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Statuses, e.g. `failed,blocked`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignee",
+            "in": "query",
+            "description": "A user id, or `unassigned`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Text found in the case key or title, ignoring case.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Executions in cycle order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TestExecutionSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed query string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown status or assignee",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Add cases to a cycle, by selection or by folder and filters. Each becomes\nan execution pinned to the case's current version. Cases already in the\ncycle are skipped.",
+        "operationId": "add",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "description": "Cycle id, or its key such as `CHK-C3`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCasesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "How many cases were added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddCasesResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not plan cycles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No selection, unknown or archived cases, or too many matches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/executions/bulk": {
+      "post": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Assign many executions, or record the same result on them, at once.",
+        "operationId": "bulk",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "description": "Cycle id, or its key such as `CHK-C3`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkExecutionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Every execution was updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkExecutionsResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not assign (manage_cycles) or record results (execute_tests)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Nothing to change, a non-member assignee, a non-final status, or executions of another cycle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/report": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "The report of one cycle: status breakdown, results by assignee and by\npriority, failed and blocked executions, and the execution timeline.",
+        "operationId": "cycle_report",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "description": "Cycle id, or its key such as `CHK-C3`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The cycle report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/report/export": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Export a cycle report as CSV (one row per execution), Markdown or a\nprintable HTML page.",
+        "operationId": "export_cycle_report",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "description": "Cycle id, or its key such as `CHK-C3`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "`csv` (default), `markdown` or `html` (a printable page).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "markdown",
+                "html"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file: text/csv, text/markdown or text/html",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed query string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cycles/{cycle_id}/restore": {
+      "post": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Bring an archived cycle back.",
+        "operationId": "restore",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "description": "Cycle id, or its key such as `CHK-C3`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cycle restored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestCycle"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not plan cycles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}": {
+      "get": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "An execution with everything the player needs: the case at the version\nbeing run, the current attempt and its step results, earlier attempts,\nevidence, defects and its neighbours in the cycle.",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The execution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestExecution"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or execution not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Remove a case from a cycle. An execution with results is only removed\nwith `force=true`; its attempts and evidence go with it.",
+        "operationId": "remove",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "Required to remove an execution that already has results.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed from the cycle"
+          },
+          "400": {
+            "description": "Malformed query string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not plan cycles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or execution not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The execution has results and `force` was not set (`execution_has_results`), or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Assign an execution to a member of the workspace.",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExecutionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The execution after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestExecution"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not plan cycles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or execution not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The assignee is not a member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/bug-report": {
+      "get": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "A bug report built from the execution's current attempt: title,\nenvironment, steps with expected and actual results, notes, evidence and\nlinks. What \"Create Jira bug\" will send once Jira is connected.",
+        "operationId": "bug_report",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report as structured data and Markdown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BugReportResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or execution not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/defects": {
+      "put": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Replace the defects linked to an execution.",
+        "operationId": "set_defects",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDefectsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The execution after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestExecution"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not execute tests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or execution not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A malformed or duplicate link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/evidence": {
+      "post": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Upload a screenshot, log, video or other file as evidence of the current\nattempt, starting the first attempt if there is none.",
+        "description": "Sent as `multipart/form-data` with a `file` field and an optional `step`.\nThe size cap is 20 MiB unless configured otherwise (`EVIDENCE_MAX_BYTES`).",
+        "operationId": "upload",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceUpload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "File stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not multipart, no `file` field, or an unreadable body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not execute tests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project, execution or step not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is over the size cap (`payload_too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The content is not an accepted kind (`unsupported_media_type`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The file is empty or `step` is not a number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/evidence/{evidence_id}": {
+      "get": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Download an evidence file. Images are sent `inline` (for thumbnails and\nthe lightbox); everything else as an `attachment`.",
+        "operationId": "download",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "description": "Evidence id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file's bytes, with its recognised content type",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project, execution or file not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Delete an evidence file. Its uploader may delete it; anyone else needs\n`manage_cycles`.",
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "description": "Evidence id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not execute tests, or the file is someone else's and the caller may not plan cycles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project, execution or file not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/refresh": {
+      "post": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Move an execution to the case's latest version.",
+        "description": "Attempts already finished keep the version they ran; the next attempt\nruns the new one. An attempt still in progress switches to the new\nversion and loses its step results, which belonged to the old steps.",
+        "operationId": "refresh",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The execution, pinned to the latest version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestExecution"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not plan cycles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or execution not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/result": {
+      "patch": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Set the overall status, comment or duration of the current attempt,\nstarting the first attempt if there is none.",
+        "operationId": "record_result",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordResultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The execution after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestExecution"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not execute tests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or execution not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`not_run`, a comment too long, or a duration out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/runs": {
+      "post": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Start another attempt (\"run again\"). The latest attempt must have a\nfinal result; it stays in the history. The new attempt runs the pinned\ncase version.",
+        "operationId": "rerun",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The execution with its new attempt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestExecution"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not execute tests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or execution not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current attempt has no final result yet, or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/steps/{position}": {
+      "put": {
+        "tags": [
+          "test-cycles"
+        ],
+        "summary": "Record the result of one step on the current attempt, starting the first\nattempt if there is none.",
+        "operationId": "record_step",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "description": "Execution id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "position",
+            "in": "path",
+            "description": "Step number, from 1",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordStepRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The execution after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestExecution"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not execute tests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project, execution or step not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project or the cycle is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Actual result too long",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/v1/workspaces/{workspace_id}/projects/{project_id}/folders": {
       "get": {
         "tags": [
@@ -3597,10 +6159,372 @@
           }
         ]
       }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/reports/coverage": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "For each requirement or issue linked from the project's active cases,\nthe cases covering it and their latest results: failing, passing, or\nuncovered (some covering case has no result yet).",
+        "operationId": "coverage",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Requirement coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/reports/flaky": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Cases whose recent results flip between passed and failed across\ncycles and re-runs. See `domain::reports::flaky_score` for the score.",
+        "operationId": "flaky",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "window",
+            "in": "query",
+            "description": "Most recent passed or failed attempts looked at, 3 to 50. Default 10.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "threshold",
+            "in": "query",
+            "description": "Flip rate from which a case is flaky, 0.1 to 1. Default 0.4.",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unstable cases, most unstable first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlakyReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed query string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`window` or `threshold` out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/reports/trend": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Pass rate per cycle over time, and results recorded per day.",
+        "operationId": "trend",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Days of daily counts, 7 to 180. Default 30.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The trend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed query string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`days` out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "Activity": {
+        "type": "object",
+        "description": "One entry of the activity feed, from the audit log.",
+        "required": [
+          "id",
+          "action",
+          "entity_type",
+          "entity_id",
+          "metadata",
+          "created_at"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Dotted verb such as `test_execution.result_recorded`."
+          },
+          "actor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "What the audit entry recorded, such as keys and statuses."
+          }
+        }
+      },
+      "AddCasesRequest": {
+        "type": "object",
+        "description": "Which cases to add to a cycle: `case_ids`, or a `filter`, not both.",
+        "properties": {
+          "case_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Cases picked one by one, at most 1000."
+          },
+          "filter": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CaseSelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "AddCasesResult": {
+        "type": "object",
+        "required": [
+          "added",
+          "already_in_cycle"
+        ],
+        "properties": {
+          "added": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Executions created.",
+            "minimum": 0
+          },
+          "already_in_cycle": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Matching cases that were already in the cycle.",
+            "minimum": 0
+          }
+        }
+      },
       "AddMemberRequest": {
         "type": "object",
         "required": [
@@ -3617,6 +6541,29 @@
             "$ref": "#/components/schemas/Role"
           }
         }
+      },
+      "AssigneeCounts": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/GroupCounts"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "assignee": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/UserRef",
+                    "description": "`null` for executions assigned to nobody."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "AuthResponse": {
         "type": "object",
@@ -3650,6 +6597,213 @@
           "inter",
           "nubank"
         ]
+      },
+      "BugReport": {
+        "type": "object",
+        "description": "A bug report for one execution.",
+        "required": [
+          "title",
+          "case_key",
+          "case_title",
+          "environment",
+          "preconditions",
+          "steps",
+          "links",
+          "evidence"
+        ],
+        "properties": {
+          "case_key": {
+            "type": "string"
+          },
+          "case_title": {
+            "type": "string"
+          },
+          "cycle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Cycle name and key, e.g. `Release 2.3 smoke (CHK-C3)`."
+          },
+          "environment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentEntry"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BugReportEvidence"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BugReportLink"
+            }
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The tester's comment."
+          },
+          "preconditions": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BugReportStep"
+            }
+          },
+          "title": {
+            "type": "string",
+            "description": "Suggested issue summary, at most 255 characters."
+          }
+        }
+      },
+      "BugReportEvidence": {
+        "type": "object",
+        "required": [
+          "filename",
+          "content_type",
+          "size_bytes",
+          "url"
+        ],
+        "properties": {
+          "content_type": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "step": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The step it was attached to, from 1; `null` for the whole execution."
+          },
+          "url": {
+            "type": "string",
+            "description": "Where the file can be downloaded (an authorized API address)."
+          }
+        }
+      },
+      "BugReportLink": {
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "BugReportResponse": {
+        "type": "object",
+        "description": "The bug report and its Markdown rendering.",
+        "required": [
+          "report",
+          "markdown"
+        ],
+        "properties": {
+          "markdown": {
+            "type": "string"
+          },
+          "report": {
+            "$ref": "#/components/schemas/BugReport"
+          }
+        }
+      },
+      "BugReportStep": {
+        "type": "object",
+        "required": [
+          "action",
+          "test_data",
+          "expected",
+          "actual",
+          "status"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StepStatus"
+          },
+          "test_data": {
+            "type": "string"
+          }
+        }
+      },
+      "BulkExecutionsRequest": {
+        "type": "object",
+        "description": "The same change to many executions of a cycle.",
+        "required": [
+          "execution_ids"
+        ],
+        "properties": {
+          "assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Assign them to this member; `null` unassigns them. Needs\n`manage_cycles`."
+          },
+          "execution_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "1 to 500 executions of this cycle."
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionStatus",
+                "description": "Record this result on each one's current attempt: `passed`,\n`failed`, `blocked` or `skipped`. Needs `execute_tests`."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "BulkExecutionsResult": {
+        "type": "object",
+        "required": [
+          "updated"
+        ],
+        "properties": {
+          "updated": {
+            "type": "integer",
+            "description": "Executions that changed.",
+            "minimum": 0
+          }
+        }
       },
       "BulkUpdateRequest": {
         "type": "object",
@@ -3784,6 +6938,64 @@
           }
         }
       },
+      "CaseSelection": {
+        "type": "object",
+        "description": "Cases picked by folder and filters instead of one by one. Every active\ncase that matches all of the given criteria is added.",
+        "properties": {
+          "automations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Automation"
+            }
+          },
+          "folder_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A folder id, or `root` for cases outside every folder."
+          },
+          "include_subfolders": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "With a folder, include the cases of its subfolders. Default `true`."
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Cases with at least one of these labels."
+          },
+          "priorities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Priority"
+            }
+          },
+          "q": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text found in the key or title."
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Status"
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseType"
+            }
+          }
+        }
+      },
       "CaseType": {
         "type": "string",
         "description": "What kind of testing the case does.",
@@ -3818,6 +7030,144 @@
           "imported",
           "bulk_edited"
         ]
+      },
+      "CoverageReport": {
+        "type": "object",
+        "required": [
+          "totals",
+          "requirements"
+        ],
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            },
+            "description": "Failing first, then uncovered, then passing."
+          },
+          "totals": {
+            "$ref": "#/components/schemas/CoverageTotals"
+          }
+        }
+      },
+      "CoverageStatus": {
+        "type": "string",
+        "description": "Where a requirement stands, judged by the latest result of each case\nthat covers it.",
+        "enum": [
+          "failing",
+          "passing",
+          "uncovered"
+        ]
+      },
+      "CoverageTotals": {
+        "type": "object",
+        "required": [
+          "passing",
+          "failing",
+          "uncovered"
+        ],
+        "properties": {
+          "failing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uncovered": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CoveringCase": {
+        "type": "object",
+        "description": "A case covering a requirement, with its latest result in any cycle.",
+        "required": [
+          "id",
+          "key",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "latest_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "latest_status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionStatus",
+                "description": "`null` when the case was never executed."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateCycleRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "build": {
+            "type": "string",
+            "example": "2.4.0-rc1"
+          },
+          "description": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string",
+            "example": "staging"
+          },
+          "name": {
+            "type": "string",
+            "example": "Sprint 43 regression"
+          },
+          "owner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A member of the workspace; defaults to the creator."
+          },
+          "planned_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY-MM-DD`, not before `planned_start`."
+          },
+          "planned_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY-MM-DD`."
+          },
+          "status": {
+            "$ref": "#/components/schemas/CycleStatus",
+            "description": "Default `planned`."
+          }
+        }
       },
       "CreateFolderRequest": {
         "type": "object",
@@ -3958,6 +7308,180 @@
           }
         }
       },
+      "CyclePoint": {
+        "type": "object",
+        "description": "A cycle's place in the trend.",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "status",
+          "created_at",
+          "counts",
+          "total"
+        ],
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/StatusCounts"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pass_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CycleStatus"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CycleRef": {
+        "type": "object",
+        "description": "The cycle an execution belongs to, as shown in the player's header.",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "status",
+          "environment",
+          "build",
+          "archived"
+        ],
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "build": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "example": "CHK-C3"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CycleStatus"
+          }
+        }
+      },
+      "CycleReport": {
+        "type": "object",
+        "description": "Everything the cycle report shows.",
+        "required": [
+          "cycle",
+          "by_assignee",
+          "by_priority",
+          "problems",
+          "timeline"
+        ],
+        "properties": {
+          "by_assignee": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssigneeCounts"
+            }
+          },
+          "by_priority": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriorityCounts"
+            },
+            "description": "Most important first."
+          },
+          "cycle": {
+            "$ref": "#/components/schemas/TestCycle"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestExecutionSummary"
+            },
+            "description": "Failed and blocked executions with their defects."
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayCounts"
+            },
+            "description": "Attempts with a final result per day, re-runs included."
+          }
+        }
+      },
+      "CycleStatus": {
+        "type": "string",
+        "description": "Where a cycle is in its life. People set it; the API only moves a\n`planned` cycle to `in_progress` when its first result is recorded.",
+        "enum": [
+          "planned",
+          "in_progress",
+          "done"
+        ]
+      },
+      "Dashboard": {
+        "type": "object",
+        "required": [
+          "active_cycles",
+          "flaky_cases",
+          "recent_activity"
+        ],
+        "properties": {
+          "active_cycles": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Cycles neither done nor archived, in active projects."
+          },
+          "flaky_cases": {
+            "type": "integer",
+            "description": "Active cases currently over the flaky threshold, workspace-wide.",
+            "minimum": 0
+          },
+          "latest_cycle": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LatestCycle",
+                "description": "The most recently created cycle that has executions."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent_activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Activity"
+            },
+            "description": "The latest changes, newest first. Step-by-step recording is left out."
+          }
+        }
+      },
       "DataKind": {
         "type": "string",
         "description": "Everything the crate generates. Serialized in snake_case\n(`\"titulo_eleitor\"`), which is also what [`FromStr`] accepts.\n\nThe declaration order feeds the batch seed, so add new kinds at the end\nto keep existing seeds reproducible.",
@@ -3979,6 +7503,28 @@
           "person",
           "company"
         ]
+      },
+      "DayCounts": {
+        "type": "object",
+        "description": "Results recorded on one day (UTC).",
+        "required": [
+          "day",
+          "counts",
+          "total"
+        ],
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/StatusCounts"
+          },
+          "day": {
+            "type": "string",
+            "description": "`YYYY-MM-DD`."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "DocumentDetails": {
         "oneOf": [
@@ -4163,6 +7709,22 @@
         ],
         "description": "Information read out of a valid document."
       },
+      "EnvironmentEntry": {
+        "type": "object",
+        "description": "A name and value describing where the test ran.",
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
       "ErrorBody": {
         "type": "object",
         "description": "Error envelope returned by every endpoint.",
@@ -4200,6 +7762,114 @@
           }
         }
       },
+      "Evidence": {
+        "type": "object",
+        "description": "An evidence file's metadata. Its bytes are at `url`.",
+        "required": [
+          "id",
+          "filename",
+          "content_type",
+          "size_bytes",
+          "sha256",
+          "is_image",
+          "attempt",
+          "created_at",
+          "url"
+        ],
+        "properties": {
+          "attempt": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The attempt it was attached to."
+          },
+          "content_type": {
+            "type": "string",
+            "description": "Recognised from the file's content, not from what the client claimed.",
+            "example": "image/png"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Sanitized: no path, no characters that break headers.",
+            "example": "checkout-error.png"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_image": {
+            "type": "boolean",
+            "description": "Images can be shown inline; other files download."
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Hex SHA-256 of the content."
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "step_position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The step it belongs to, from 1; `null` for the execution as a whole."
+          },
+          "uploaded_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "API path that serves the file (prefix it with the API's base URL)."
+          }
+        }
+      },
+      "EvidenceUpload": {
+        "type": "object",
+        "description": "The form fields of an upload.",
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "The file. Its type is recognised from its content: PNG, JPEG, GIF,\nWebP, PDF, MP4, WebM, ZIP, JSON or UTF-8 text."
+          },
+          "step": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Attach it to this step (from 1) instead of the whole execution."
+          }
+        }
+      },
+      "ExecutionStatus": {
+        "type": "string",
+        "description": "The result of an execution, or of one attempt at it.",
+        "enum": [
+          "not_run",
+          "in_progress",
+          "passed",
+          "failed",
+          "blocked",
+          "skipped"
+        ]
+      },
       "FieldError": {
         "type": "object",
         "required": [
@@ -4214,6 +7884,119 @@
           "message": {
             "type": "string",
             "example": "must be a valid email address"
+          }
+        }
+      },
+      "FlakyAttempt": {
+        "type": "object",
+        "description": "One attempt in a flaky case's recent history.",
+        "required": [
+          "status",
+          "cycle_key",
+          "executed_at"
+        ],
+        "properties": {
+          "cycle_key": {
+            "type": "string"
+          },
+          "executed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExecutionStatus"
+          }
+        }
+      },
+      "FlakyCase": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "key",
+          "title",
+          "score",
+          "recent"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlakyAttempt"
+            },
+            "description": "The attempts in the window, oldest first."
+          },
+          "score": {
+            "$ref": "#/components/schemas/FlakyScore"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "FlakyReport": {
+        "type": "object",
+        "required": [
+          "window",
+          "min_attempts",
+          "threshold",
+          "cases"
+        ],
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlakyCase"
+            },
+            "description": "Cases whose results changed at least once in the window, most\nunstable first; `score.flaky` marks those over the threshold."
+          },
+          "min_attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "threshold": {
+            "type": "number",
+            "format": "double"
+          },
+          "window": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "FlakyScore": {
+        "type": "object",
+        "description": "How unstable a case's recent results are.",
+        "required": [
+          "attempts",
+          "flips",
+          "flip_rate",
+          "flaky"
+        ],
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "description": "Passed or failed attempts in the window.",
+            "minimum": 0
+          },
+          "flaky": {
+            "type": "boolean"
+          },
+          "flip_rate": {
+            "type": "number",
+            "format": "double",
+            "description": "`flips ÷ (attempts − 1)`, from 0 (always the same) to 1 (alternating)."
+          },
+          "flips": {
+            "type": "integer",
+            "description": "Times the result changed between consecutive attempts.",
+            "minimum": 0
           }
         }
       },
@@ -4680,6 +8463,30 @@
           }
         }
       },
+      "GroupCounts": {
+        "type": "object",
+        "description": "Counts of one group (an assignee, a priority) with its pass rate.",
+        "required": [
+          "counts",
+          "total"
+        ],
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/StatusCounts"
+          },
+          "pass_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "Health": {
         "type": "object",
         "required": [
@@ -4949,6 +8756,44 @@
           "record"
         ]
       },
+      "LatestCycle": {
+        "type": "object",
+        "description": "The cycle the \"latest pass rate\" tile describes.",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "counts",
+          "progress"
+        ],
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/StatusCounts"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "example": "CHK-C3"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pass_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "progress": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "Link": {
         "type": "object",
         "description": "A requirement, issue or page the case covers.",
@@ -5177,12 +9022,57 @@
           "read",
           "execute_tests",
           "write_tests",
+          "manage_cycles",
           "run_agents",
           "manage_projects",
           "manage_integrations",
           "manage_members",
           "manage_workspace"
         ]
+      },
+      "PinnedCase": {
+        "type": "object",
+        "description": "The case as it was at the version an attempt runs.",
+        "required": [
+          "version",
+          "title",
+          "objective",
+          "preconditions",
+          "priority",
+          "steps",
+          "links"
+        ],
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "description": "Requirements and issues the case covers."
+          },
+          "objective": {
+            "type": "string"
+          },
+          "preconditions": {
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "PlateFormat": {
         "type": "string",
@@ -5200,6 +9090,24 @@
           "high",
           "medium",
           "low"
+        ]
+      },
+      "PriorityCounts": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/GroupCounts"
+          },
+          {
+            "type": "object",
+            "required": [
+              "priority"
+            ],
+            "properties": {
+              "priority": {
+                "$ref": "#/components/schemas/Priority"
+              }
+            }
+          }
         ]
       },
       "Project": {
@@ -5247,6 +9155,55 @@
           }
         }
       },
+      "RecordResultRequest": {
+        "type": "object",
+        "description": "Changes to the current attempt's result. Omitted fields keep their value.",
+        "properties": {
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Time spent, in seconds (0 to 7 days); `null` clears it."
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionStatus",
+                "description": "The overall status. `not_run` is not accepted: an attempt that was\nstarted is at least `in_progress`. When it differs from what the\nstep results suggest, the override is recorded."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "RecordStepRequest": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "actual_result": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What actually happened. Omitted keeps the text already recorded."
+          },
+          "status": {
+            "$ref": "#/components/schemas/StepStatus"
+          }
+        }
+      },
       "RegisterRequest": {
         "type": "object",
         "required": [
@@ -5281,6 +9238,37 @@
           }
         }
       },
+      "Requirement": {
+        "type": "object",
+        "description": "A requirement or issue linked from test cases.",
+        "required": [
+          "kind",
+          "ref",
+          "title",
+          "status",
+          "cases"
+        ],
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoveringCase"
+            }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LinkKind"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CoverageStatus"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "RestoreVersionRequest": {
         "type": "object",
         "required": [
@@ -5304,6 +9292,21 @@
           "tester",
           "viewer"
         ]
+      },
+      "SetDefectsRequest": {
+        "type": "object",
+        "required": [
+          "defects"
+        ],
+        "properties": {
+          "defects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "description": "The whole list, replacing the current one. Same kinds and rules as\ntest case links: `jira_issue` (`PAY-123`), `url` or `confluence_page`."
+          }
+        }
       },
       "Sex": {
         "type": "string",
@@ -5331,6 +9334,44 @@
           "deprecated"
         ]
       },
+      "StatusCounts": {
+        "type": "object",
+        "description": "How many executions are in each status.",
+        "required": [
+          "not_run",
+          "in_progress",
+          "passed",
+          "failed",
+          "blocked",
+          "skipped"
+        ],
+        "properties": {
+          "blocked": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "in_progress": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "not_run": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "passed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "Step": {
         "type": "object",
         "description": "One step: what to do, with which data, and what should happen.",
@@ -5350,6 +9391,39 @@
             "type": "string"
           }
         }
+      },
+      "StepResult": {
+        "type": "object",
+        "description": "The result of one step in an attempt.",
+        "required": [
+          "position",
+          "status",
+          "actual_result"
+        ],
+        "properties": {
+          "actual_result": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "From 1."
+          },
+          "status": {
+            "$ref": "#/components/schemas/StepStatus"
+          }
+        }
+      },
+      "StepStatus": {
+        "type": "string",
+        "description": "The outcome of one step in an attempt.",
+        "enum": [
+          "not_run",
+          "passed",
+          "failed",
+          "blocked",
+          "skipped"
+        ]
       },
       "TestCase": {
         "type": "object",
@@ -5677,6 +9751,119 @@
           }
         }
       },
+      "TestCycle": {
+        "type": "object",
+        "description": "A test cycle with the status counts of its executions.",
+        "required": [
+          "id",
+          "project_id",
+          "key",
+          "name",
+          "description",
+          "status",
+          "environment",
+          "build",
+          "counts",
+          "total",
+          "progress",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "build": {
+            "type": "string",
+            "description": "The build or version under test.",
+            "example": "2.3.0-rc1"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StatusCounts"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string",
+            "description": "Where the cycle runs, e.g. `staging`.",
+            "example": "staging"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "example": "CHK-C3"
+          },
+          "name": {
+            "type": "string",
+            "example": "Release 2.3 smoke"
+          },
+          "owner": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pass_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Passed ÷ (passed + failed + blocked), from 0 to 1; `null` before any\nsuch result."
+          },
+          "planned_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY-MM-DD`, not before `planned_start`."
+          },
+          "planned_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY-MM-DD`.",
+            "example": "2026-12-01"
+          },
+          "progress": {
+            "type": "number",
+            "format": "double",
+            "description": "Share of executions with a final result (skipped included), 0 to 1."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CycleStatus"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "TestDataCatalog": {
         "type": "object",
         "description": "The generators, in display order, with their options.",
@@ -5703,6 +9890,182 @@
             "description": "Most values accepted by validate-batch.",
             "example": 1000,
             "minimum": 0
+          }
+        }
+      },
+      "TestExecution": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TestExecutionSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "cycle",
+              "case",
+              "history",
+              "evidence",
+              "position",
+              "cycle_size"
+            ],
+            "properties": {
+              "case": {
+                "$ref": "#/components/schemas/PinnedCase",
+                "description": "The case at the version of the latest attempt (or the pinned version\nbefore the first attempt)."
+              },
+              "cycle": {
+                "$ref": "#/components/schemas/CycleRef"
+              },
+              "cycle_size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Evidence"
+                },
+                "description": "Files of every attempt, oldest first."
+              },
+              "history": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TestRun"
+                },
+                "description": "Every attempt, newest first, without step results."
+              },
+              "next_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "position": {
+                "type": "integer",
+                "description": "1-based place of this execution in the cycle, and the cycle's size.",
+                "minimum": 0
+              },
+              "previous_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "run": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TestRun",
+                    "description": "The latest attempt with its step results; `null` before the first."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Everything the execution player shows."
+      },
+      "TestExecutionSummary": {
+        "type": "object",
+        "description": "One case in a cycle: a row of the cycle's table.",
+        "required": [
+          "id",
+          "cycle_id",
+          "case_id",
+          "case_key",
+          "case_title",
+          "case_priority",
+          "case_version",
+          "latest_case_version",
+          "status",
+          "attempts",
+          "defects"
+        ],
+        "properties": {
+          "assignee": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many attempts were made."
+          },
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "case_key": {
+            "type": "string",
+            "example": "CHK-T12"
+          },
+          "case_priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "case_title": {
+            "type": "string"
+          },
+          "case_version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The case version this execution runs."
+          },
+          "cycle_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "defects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            }
+          },
+          "executed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "executed_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "folder_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "latest_case_version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The case's current version; newer than `case_version` when the case\nchanged after it was added, and \"refresh\" would move to it."
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExecutionStatus",
+            "description": "The latest attempt's status; `not_run` before the first one."
           }
         }
       },
@@ -5744,6 +10107,125 @@
           }
         }
       },
+      "TestRun": {
+        "type": "object",
+        "description": "One attempt at an execution.",
+        "required": [
+          "id",
+          "attempt",
+          "case_version",
+          "status",
+          "status_overridden",
+          "comment",
+          "started_at",
+          "step_results"
+        ],
+        "properties": {
+          "attempt": {
+            "type": "integer",
+            "format": "int32",
+            "description": "From 1; a re-run adds one."
+          },
+          "case_version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The case version this attempt runs."
+          },
+          "comment": {
+            "type": "string"
+          },
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "executed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "executed_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExecutionStatus"
+          },
+          "status_overridden": {
+            "type": "boolean",
+            "description": "The recorded status differs from what the steps suggested when it was set."
+          },
+          "step_results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepResult"
+            },
+            "description": "One entry per step of `case_version`, in order. Empty in `history`."
+          },
+          "suggested_status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionStatus",
+                "description": "What the step results point to now; `null` while they point nowhere."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "TrendReport": {
+        "type": "object",
+        "required": [
+          "cycles",
+          "daily"
+        ],
+        "properties": {
+          "cycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CyclePoint"
+            },
+            "description": "The latest cycles (at most 20), oldest first."
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayCounts"
+            },
+            "description": "One entry per day, oldest first, days without results included."
+          }
+        }
+      },
       "Uf": {
         "type": "string",
         "description": "A Brazilian state or the Federal District, serialized as its two-letter\ncode (`\"SP\"`).",
@@ -5776,6 +10258,81 @@
           "SE",
           "TO"
         ]
+      },
+      "UpdateCycleRequest": {
+        "type": "object",
+        "description": "Changes to a cycle. Omitted fields keep their value; `null` clears the\noptional ones.",
+        "properties": {
+          "build": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "environment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "`null` clears the owner."
+          },
+          "planned_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY-MM-DD`; `null` clears it."
+          },
+          "planned_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY-MM-DD`; `null` clears it."
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CycleStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "UpdateExecutionRequest": {
+        "type": "object",
+        "properties": {
+          "assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A member of the workspace; `null` unassigns."
+          }
+        }
       },
       "UpdateMemberRequest": {
         "type": "object",
@@ -6236,6 +10793,14 @@
     {
       "name": "test-cases",
       "description": "The test case library of a project: folders, cases, versions, bulk edits and CSV"
+    },
+    {
+      "name": "test-cycles",
+      "description": "Test cycles, their executions, step results, re-runs, defects and evidence files"
+    },
+    {
+      "name": "reports",
+      "description": "Cycle reports and exports, trends, requirement coverage and flaky tests"
     },
     {
       "name": "test-data",

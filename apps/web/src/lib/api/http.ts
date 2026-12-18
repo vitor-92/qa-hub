@@ -6,6 +6,8 @@ export interface RequestOptions {
   body?: unknown;
   /** Sent as is instead of `body`, such as a CSV file. */
   rawBody?: { contentType: string; content: string };
+  /** Sent as multipart/form-data; the browser sets the boundary. */
+  formData?: FormData;
   headers?: Record<string, string>;
   signal?: AbortSignal;
 }
@@ -29,8 +31,9 @@ function parseJson(text: string): unknown {
  * @throws {ApiUnreachableError} when no response arrives.
  */
 export async function request<T>(baseUrl: string, path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, rawBody, headers, signal } = options;
-  const contentType = rawBody?.contentType ?? (body === undefined ? undefined : "application/json");
+  const { method = "GET", body, rawBody, formData, headers, signal } = options;
+  const contentType =
+    formData === undefined ? (rawBody?.contentType ?? (body === undefined ? undefined : "application/json")) : undefined;
 
   let response: Response;
   try {
@@ -44,7 +47,7 @@ export async function request<T>(baseUrl: string, path: string, options: Request
         ...(contentType === undefined ? {} : { "Content-Type": contentType }),
         ...headers,
       },
-      body: rawBody?.content ?? (body === undefined ? undefined : JSON.stringify(body)),
+      body: formData ?? rawBody?.content ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch (cause) {
     throw new ApiUnreachableError(cause);

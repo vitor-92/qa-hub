@@ -1,10 +1,12 @@
 //! HTTP surface: routes, middleware and the OpenAPI document.
 
 mod auth;
+mod dashboard;
 mod dto;
 mod health;
 mod projects;
 mod test_cases;
+mod test_cycles;
 mod test_data;
 mod validation;
 mod workspaces;
@@ -13,6 +15,7 @@ use std::time::Duration;
 
 use axum::{
     Router,
+    extract::DefaultBodyLimit,
     http::{HeaderName, HeaderValue, Method, StatusCode, header},
 };
 use tower_http::{
@@ -42,6 +45,8 @@ mod tags {
     pub const WORKSPACES: &str = "workspaces";
     pub const PROJECTS: &str = "projects";
     pub const TEST_CASES: &str = "test-cases";
+    pub const TEST_CYCLES: &str = "test-cycles";
+    pub const REPORTS: &str = "reports";
 }
 
 #[derive(OpenApi)]
@@ -57,6 +62,8 @@ mod tags {
         (name = tags::WORKSPACES, description = "Workspaces and their members"),
         (name = tags::PROJECTS, description = "Projects inside a workspace"),
         (name = tags::TEST_CASES, description = "The test case library of a project: folders, cases, versions, bulk edits and CSV"),
+        (name = tags::TEST_CYCLES, description = "Test cycles, their executions, step results, re-runs, defects and evidence files"),
+        (name = tags::REPORTS, description = "Cycle reports and exports, trends, requirement coverage and flaky tests"),
     )
 )]
 struct ApiDoc;
@@ -111,6 +118,49 @@ fn api_router() -> OpenApiRouter<AppState> {
         .routes(routes!(test_cases::history::list))
         .routes(routes!(test_cases::history::get))
         .routes(routes!(test_cases::history::restore))
+        .routes(routes!(dashboard::get))
+        .routes(routes!(
+            test_cycles::cycles::list,
+            test_cycles::cycles::create
+        ))
+        .routes(routes!(
+            test_cycles::cycles::get,
+            test_cycles::cycles::update
+        ))
+        .routes(routes!(test_cycles::cycles::archive))
+        .routes(routes!(test_cycles::cycles::restore))
+        .routes(routes!(
+            test_cycles::executions::list,
+            test_cycles::executions::add
+        ))
+        .routes(routes!(test_cycles::executions::bulk))
+        .routes(routes!(test_cycles::reports::cycle_report))
+        .routes(routes!(test_cycles::reports::export_cycle_report))
+        .routes(routes!(
+            test_cycles::executions::get,
+            test_cycles::executions::update,
+            test_cycles::executions::remove
+        ))
+        .routes(routes!(test_cycles::executions::refresh))
+        .routes(routes!(test_cycles::executions::rerun))
+        .routes(routes!(test_cycles::executions::record_step))
+        .routes(routes!(test_cycles::executions::record_result))
+        .routes(routes!(test_cycles::executions::set_defects))
+        .routes(routes!(test_cycles::executions::bug_report))
+        .routes(routes!(
+            test_cycles::evidence::download,
+            test_cycles::evidence::delete
+        ))
+        .routes(routes!(test_cycles::reports::trend))
+        .routes(routes!(test_cycles::reports::coverage))
+        .routes(routes!(test_cycles::reports::flaky))
+        // Uploads enforce their own, configurable size cap while reading the
+        // file, so axum's default 2 MiB body limit is lifted for this route.
+        .merge(
+            OpenApiRouter::new()
+                .routes(routes!(test_cycles::evidence::upload))
+                .layer(DefaultBodyLimit::disable()),
+        )
 }
 
 /// The OpenAPI document, generated from the same route definitions the server

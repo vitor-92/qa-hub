@@ -4,8 +4,6 @@
 
 mod common;
 
-use std::time::Duration;
-
 use axum::{
     Router,
     body::Body,
@@ -13,11 +11,7 @@ use axum::{
 };
 use common::{TestApp, TestUser};
 use http_body_util::BodyExt;
-use qa_hub_api::{
-    config::{Config, LogFormat},
-    http,
-    state::AppState,
-};
+use qa_hub_api::{http, state::AppState};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -43,15 +37,8 @@ impl Download {
 /// `TestApp` decodes every body as JSON; exports are files, so they go
 /// through a router of their own on the same database.
 async fn post_raw(db: &PgPool, path: &str, body: String, cookie: &str) -> Download {
-    let config = Config {
-        database_url: String::new(),
-        bind_addr: ([127, 0, 0, 1], 0).into(),
-        session_ttl: Duration::from_secs(3600),
-        cors_origins: Vec::new(),
-        cookie_secure: false,
-        log_format: LogFormat::Pretty,
-    };
-    let router: Router = http::router(AppState::new(db.clone(), config));
+    let storage = std::sync::Arc::new(qa_hub_api::storage::MemoryStorage::default());
+    let router: Router = http::router(AppState::new(db.clone(), common::config(), storage));
     let request = Request::builder()
         .method(Method::POST)
         .uri(path)

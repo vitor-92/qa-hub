@@ -12,3 +12,4 @@ Records are immutable once accepted; a later record supersedes an earlier one.
 | [0005](0005-agents-service-and-plugin.md) | A separate agent service, skills in a Claude Code plugin |
 | [0006](0006-untrusted-repositories.md) | Repositories under analysis are untrusted input |
 | [0007](0007-test-case-versioning.md) | Test case versions as immutable snapshots, edits guarded by optimistic concurrency |
+| [0008](0008-evidence-storage.md) | Evidence behind a storage trait, served only through the API |

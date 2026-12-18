@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update test_execution_runs\n        set status = $2, suggested_status = $3, status_overridden = $4, comment = $5,\n            duration_seconds = $6, executed_by = $7, executed_at = $8, updated_at = now()\n        where id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "test_execution_status",
+            "kind": {
+              "Enum": [
+                "not_run",
+                "in_progress",
+                "passed",
+                "failed",
+                "blocked",
+                "skipped"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "test_execution_status",
+            "kind": {
+              "Enum": [
+                "not_run",
+                "in_progress",
+                "passed",
+                "failed",
+                "blocked",
+                "skipped"
+              ]
+            }
+          }
+        },
+        "Bool",
+        "Text",
+        "Int4",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "354537516a3ea166e46bb5e7f223ce9e8ad64e2098aec56bb2ccc7132249e5ee"
+}

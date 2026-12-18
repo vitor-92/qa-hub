@@ -8,6 +8,7 @@
 //! - [`auth`]: sessions, password hashing and the authenticated-user extractor
 //! - [`db`]: SQL, one module per aggregate
 //! - [`domain`]: pure rules (roles and permissions, slugs, project keys)
+//! - [`storage`]: the evidence blob store (S3, local disk or memory)
 //!
 //! [`seed`] holds the demo data behind `pnpm db:seed`.
 
@@ -19,4 +20,5 @@ pub mod error;
 pub mod http;
 pub mod seed;
 pub mod state;
+pub mod storage;
 pub mod telemetry;

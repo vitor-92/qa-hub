@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select position, status as \"status: StepStatus\", actual_result\n        from test_step_results where run_id = $1 order by position\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_step_results",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status: StepStatus",
+        "type_info": {
+          "Custom": {
+            "name": "test_step_status",
+            "kind": {
+              "Enum": [
+                "not_run",
+                "passed",
+                "failed",
+                "blocked",
+                "skipped"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_step_results",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "actual_result",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_step_results",
+            "name": "actual_result"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "0b83bd084c3d8c24a30fba20a8fb1ba9fd078c6ff0611147014e8d8a472507fc"
+}

@@ -34,6 +34,14 @@ pub enum ApiError {
     /// Test cases of an archived project are read-only.
     #[error("the project is archived; restore it to change its test cases")]
     ProjectArchived,
+    /// Removing a case from a cycle would discard results already recorded.
+    #[error("the execution already has results; confirm with force=true to remove it with them")]
+    ExecutionHasResults,
+    /// An upload whose content is not one of the accepted kinds.
+    #[error(
+        "this kind of file is not accepted; upload an image (PNG, JPEG, GIF, WebP), a PDF, a video (MP4, WebM), a ZIP, JSON or plain text"
+    )]
+    UnsupportedMediaType,
     #[error("request validation failed")]
     Validation(Vec<FieldError>),
     #[error("{0}")]
@@ -96,7 +104,9 @@ impl ApiError {
             | Self::LastOwner
             | Self::VersionConflict(_)
             | Self::FolderNotEmpty
-            | Self::ProjectArchived => StatusCode::CONFLICT,
+            | Self::ProjectArchived
+            | Self::ExecutionHasResults => StatusCode::CONFLICT,
+            Self::UnsupportedMediaType => StatusCode::UNSUPPORTED_MEDIA_TYPE,
             Self::PayloadTooLarge(_) => StatusCode::PAYLOAD_TOO_LARGE,
             Self::Validation(_) => StatusCode::UNPROCESSABLE_ENTITY,
             Self::BadRequest(_) => StatusCode::BAD_REQUEST,
@@ -115,6 +125,8 @@ impl ApiError {
             Self::VersionConflict(_) => "version_conflict",
             Self::FolderNotEmpty => "folder_not_empty",
             Self::ProjectArchived => "project_archived",
+            Self::ExecutionHasResults => "execution_has_results",
+            Self::UnsupportedMediaType => "unsupported_media_type",
             Self::PayloadTooLarge(_) => "payload_too_large",
             Self::Validation(_) => "validation_failed",
             Self::BadRequest(_) => "bad_request",

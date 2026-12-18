@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into test_executions\n            (id, project_id, cycle_id, case_id, case_version, position, added_by)\n        select u.id, $1, $2, c.id, c.version,\n               (coalesce((select max(position) from test_executions where cycle_id = $2), 0)\n                + u.ord)::int,\n               $5\n        from unnest($3::uuid[], $4::uuid[]) with ordinality as u (case_id, id, ord)\n        join test_cases c on c.id = u.case_id and c.project_id = $1\n        order by u.ord\n        on conflict (cycle_id, case_id) do nothing\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray",
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2850afe7076e507b3be32ac419e2748be05e18ab3c7aeedb309fddcc1b98a574"
+}

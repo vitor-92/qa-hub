@@ -6,7 +6,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::{Library, TestApp, TestUser, three_step_case};
+use common::{Library, PNG, TestApp, TestUser, three_step_case};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
@@ -616,6 +616,42 @@ async fn testers_execute_but_do_not_plan_cycles(db: PgPool) {
     assert_eq!(edit.status, StatusCode::FORBIDDEN);
     let remove = s.app.delete(&s.execution(0), Some(&tester.cookie)).await;
     assert_eq!(remove.status, StatusCode::FORBIDDEN);
+    let archive = s
+        .app
+        .post(
+            &s.lib.path("/cycles/CHK-C1/archive"),
+            json!({}),
+            Some(&tester.cookie),
+        )
+        .await;
+    assert_eq!(archive.status, StatusCode::FORBIDDEN);
+    let assign = s
+        .app
+        .patch(
+            &s.execution(0),
+            json!({ "assignee_id": tester.id }),
+            Some(&tester.cookie),
+        )
+        .await;
+    assert_eq!(assign.status, StatusCode::FORBIDDEN);
+    let bulk_assign = s
+        .app
+        .post(
+            &s.lib.path("/cycles/CHK-C1/executions/bulk"),
+            json!({ "execution_ids": s.executions, "assignee_id": tester.id }),
+            Some(&tester.cookie),
+        )
+        .await;
+    assert_eq!(bulk_assign.status, StatusCode::FORBIDDEN);
+    let refresh = s
+        .app
+        .post(
+            &format!("{}/refresh", s.execution(0)),
+            json!({}),
+            Some(&tester.cookie),
+        )
+        .await;
+    assert_eq!(refresh.status, StatusCode::FORBIDDEN);
 
     let step = s
         .app
@@ -666,6 +702,50 @@ async fn leads_plan_cycles(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn a_cycle_stays_editable_after_its_owner_leaves(db: PgPool) {
+    let s = setup(db, 0).await;
+    let lead = s.member("Lena Lead", "lead").await;
+    let created = s
+        .app
+        .post(
+            &s.lib.path("/cycles"),
+            json!({ "name": "Lead's cycle" }),
+            Some(&lead.cookie),
+        )
+        .await;
+    assert_eq!(created.status, StatusCode::CREATED, "{}", created.body);
+    let removed = s
+        .app
+        .delete(
+            &format!("/v1/workspaces/{}/members/{}", s.lib.workspace_id, lead.id),
+            Some(&s.owner.cookie),
+        )
+        .await;
+    assert_eq!(removed.status, StatusCode::NO_CONTENT, "{}", removed.body);
+
+    let renamed = s
+        .app
+        .patch(
+            &s.lib.path("/cycles/CHK-C2"),
+            json!({ "name": "Renamed" }),
+            Some(&s.owner.cookie),
+        )
+        .await;
+    assert_eq!(renamed.status, StatusCode::OK, "{}", renamed.body);
+    // Handing it to someone outside the workspace is still refused.
+    let stranger = s.app.register("Sam Stranger").await;
+    let handed = s
+        .app
+        .patch(
+            &s.lib.path("/cycles/CHK-C2"),
+            json!({ "owner_id": stranger.id }),
+            Some(&s.owner.cookie),
+        )
+        .await;
+    assert_eq!(handed.status, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[sqlx::test]
 async fn viewers_read_but_do_not_execute(db: PgPool) {
     let s = setup(db, 1).await;
     let viewer = s.member("Vera Viewer", "viewer").await;
@@ -690,6 +770,44 @@ async fn viewers_read_but_do_not_execute(db: PgPool) {
     assert_eq!(result.status, StatusCode::FORBIDDEN);
     let rerun = s.app.rerun(&viewer, &s.lib, &s.executions[0]).await;
     assert_eq!(rerun.status, StatusCode::FORBIDDEN);
+    let defects = s
+        .app
+        .put(
+            &format!("{}/defects", s.execution(0)),
+            json!({ "defects": [{ "kind": "jira_issue", "ref": "PAY-1" }] }),
+            Some(&viewer.cookie),
+        )
+        .await;
+    assert_eq!(defects.status, StatusCode::FORBIDDEN);
+    let bulk_status = s
+        .app
+        .post(
+            &s.lib.path("/cycles/CHK-C1/executions/bulk"),
+            json!({ "execution_ids": s.executions, "status": "passed" }),
+            Some(&viewer.cookie),
+        )
+        .await;
+    assert_eq!(bulk_status.status, StatusCode::FORBIDDEN);
+    let upload = s
+        .app
+        .upload(
+            &format!("{}/evidence", s.execution(0)),
+            "shot.png",
+            PNG,
+            None,
+            Some(&viewer.cookie),
+        )
+        .await;
+    assert_eq!(upload.status, StatusCode::FORBIDDEN);
+    let edit = s
+        .app
+        .patch(
+            &s.lib.path("/cycles/CHK-C1"),
+            json!({ "name": "Renamed" }),
+            Some(&viewer.cookie),
+        )
+        .await;
+    assert_eq!(edit.status, StatusCode::FORBIDDEN);
 }
 
 #[sqlx::test]
@@ -711,6 +829,61 @@ async fn non_members_get_404(db: PgPool) {
         .record_step(&stranger, &s.lib, &s.executions[0], 1, "passed")
         .await;
     assert_eq!(step.status, StatusCode::NOT_FOUND);
+    let execution = s.execution(0);
+    let writes = [
+        ("POST", s.lib.path("/cycles"), json!({ "name": "Mine" })),
+        (
+            "PATCH",
+            s.lib.path("/cycles/CHK-C1"),
+            json!({ "name": "Mine" }),
+        ),
+        ("POST", s.lib.path("/cycles/CHK-C1/archive"), json!({})),
+        (
+            "POST",
+            s.lib.path("/cycles/CHK-C1/executions"),
+            json!({ "case_ids": s.case_ids }),
+        ),
+        (
+            "POST",
+            s.lib.path("/cycles/CHK-C1/executions/bulk"),
+            json!({ "execution_ids": s.executions, "status": "passed" }),
+        ),
+        ("PATCH", execution.clone(), json!({ "assignee_id": null })),
+        (
+            "PATCH",
+            format!("{execution}/result"),
+            json!({ "status": "passed" }),
+        ),
+        (
+            "PUT",
+            format!("{execution}/defects"),
+            json!({ "defects": [] }),
+        ),
+        ("POST", format!("{execution}/runs"), json!({})),
+        ("POST", format!("{execution}/refresh"), json!({})),
+    ];
+    for (method, path, body) in writes {
+        let cookie = Some(stranger.cookie.as_str());
+        let response = match method {
+            "POST" => s.app.post(&path, body, cookie).await,
+            "PATCH" => s.app.patch(&path, body, cookie).await,
+            _ => s.app.put(&path, body, cookie).await,
+        };
+        assert_eq!(response.status, StatusCode::NOT_FOUND, "{method} {path}");
+    }
+    let remove = s.app.delete(&execution, Some(&stranger.cookie)).await;
+    assert_eq!(remove.status, StatusCode::NOT_FOUND);
+    let upload = s
+        .app
+        .upload(
+            &format!("{execution}/evidence"),
+            "shot.png",
+            PNG,
+            None,
+            Some(&stranger.cookie),
+        )
+        .await;
+    assert_eq!(upload.status, StatusCode::NOT_FOUND);
 
     // An execution id from another project is not found under this one.
     let other = s.app.library(&s.owner, "MOB").await;

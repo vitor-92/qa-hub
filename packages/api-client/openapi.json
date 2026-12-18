@@ -4570,6 +4570,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "The file is empty or `step` is not a number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           }
         },
         "security": [

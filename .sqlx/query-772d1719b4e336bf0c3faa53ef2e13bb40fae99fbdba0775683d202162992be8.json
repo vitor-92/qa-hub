@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select c.id as case_id, c.key as case_key, c.title as case_title,\n               p.key as project_key, cy.key as cycle_key,\n               r.status as \"status: ExecutionStatus\", r.executed_at as \"executed_at!\"\n        from test_execution_runs r\n        join test_executions e on e.id = r.execution_id\n        join test_cases c on c.id = e.case_id\n        join test_cycles cy on cy.id = e.cycle_id\n        join projects p on p.id = e.project_id\n        where p.workspace_id = $1\n          and ($2::uuid is null or p.id = $2)\n          and p.archived_at is null\n          and c.archived_at is null\n          and r.executed_at is not null\n          and r.status in ('passed', 'failed')\n        order by c.id, r.executed_at, r.attempt\n        ",
+  "query": "\n        select c.id as case_id, c.key as case_key, c.title as case_title,\n               p.key as project_key, cy.key as cycle_key,\n               r.status as \"status: ExecutionStatus\", r.executed_at as \"executed_at!\"\n        from test_execution_runs r\n        join test_executions e on e.id = r.execution_id\n        join test_cases c on c.id = e.case_id\n        join test_cycles cy on cy.id = e.cycle_id\n        join projects p on p.id = e.project_id\n        where p.workspace_id = $1\n          and ($2::uuid is null or p.id = $2)\n          -- Workspace-wide (the dashboard) leaves archived projects out; a\n          -- project asked for by id is reported even when archived.\n          and ($2::uuid is not null or p.archived_at is null)\n          and c.archived_at is null\n          and r.executed_at is not null\n          and r.status in ('passed', 'failed')\n        order by c.id, r.executed_at, r.attempt\n        ",
   "describe": {
     "columns": [
       {
@@ -111,5 +111,5 @@
       true
     ]
   },
-  "hash": "235122aebcd47333ffdf5758f280f846aa7ee478a3bc8b1bf6915f9c9171213b"
+  "hash": "772d1719b4e336bf0c3faa53ef2e13bb40fae99fbdba0775683d202162992be8"
 }

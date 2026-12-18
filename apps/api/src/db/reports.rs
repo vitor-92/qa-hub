@@ -226,7 +226,9 @@ pub async fn verdict_attempts(
         join projects p on p.id = e.project_id
         where p.workspace_id = $1
           and ($2::uuid is null or p.id = $2)
-          and p.archived_at is null
+          -- Workspace-wide (the dashboard) leaves archived projects out; a
+          -- project asked for by id is reported even when archived.
+          and ($2::uuid is not null or p.archived_at is null)
           and c.archived_at is null
           and r.executed_at is not null
           and r.status in ('passed', 'failed')

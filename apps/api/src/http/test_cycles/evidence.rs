@@ -92,6 +92,9 @@ pub(super) async fn delete_objects(state: &AppState, keys: Vec<String>) {
     }
 }
 
+/// Longest `step` form field read, in bytes.
+const STEP_FIELD_MAX: usize = 16;
+
 fn multipart_error(error: &MultipartError) -> ApiError {
     ApiError::BadRequest(format!(
         "the upload could not be read: {}",
@@ -136,6 +139,7 @@ pub struct EvidenceUpload {
         (status = 409, description = "The project or the cycle is archived", body = ErrorBody),
         (status = 413, description = "The file is over the size cap (`payload_too_large`)", body = ErrorBody),
         (status = 415, description = "The content is not an accepted kind (`unsupported_media_type`)", body = ErrorBody),
+        (status = 422, description = "The file is empty or `step` is not a number", body = ErrorBody),
     )
 )]
 pub async fn upload(
@@ -184,7 +188,15 @@ pub async fn upload(
                 file = Some((name, bytes));
             }
             Some("step") => {
-                let text = field.text().await.map_err(|e| multipart_error(&e))?;
+                // A step number is a few bytes; stop reading anything longer.
+                let mut raw = Vec::new();
+                while let Some(chunk) = field.chunk().await.map_err(|e| multipart_error(&e))? {
+                    raw.extend_from_slice(&chunk);
+                    if raw.len() > STEP_FIELD_MAX {
+                        return Err(ApiError::invalid_field("step", "must be a step number"));
+                    }
+                }
+                let text = String::from_utf8_lossy(&raw);
                 let text = text.trim();
                 if !text.is_empty() {
                     step =

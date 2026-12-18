@@ -131,10 +131,13 @@ pub struct CreateCycleRequest {
 }
 
 /// Checks the rules that need more than one field or the database.
+/// `kept_owner` is the owner the cycle already has: it may have left the
+/// workspace since, which must not block unrelated edits.
 async fn checked(
     state: &AppState,
     workspace_id: Uuid,
     fields: CycleFields,
+    kept_owner: Option<Uuid>,
 ) -> ApiResult<CycleFields> {
     let mut problems = Vec::new();
     if fields.name.is_empty() || fields.name.chars().count() > 200 {
@@ -166,6 +169,7 @@ async fn checked(
         ));
     }
     if let Some(owner_id) = fields.owner_id
+        && Some(owner_id) != kept_owner
         && db::workspaces::find_role(&state.db, workspace_id, owner_id)
             .await?
             .is_none()
@@ -234,7 +238,7 @@ pub async fn create(
         planned_end: optional_date("planned_end", body.planned_end.as_deref())?,
         owner_id: Some(body.owner_id.unwrap_or(user.id)),
     };
-    let fields = checked(&state, workspace_id, fields).await?;
+    let fields = checked(&state, workspace_id, fields, None).await?;
 
     let mut tx = state.db.begin().await?;
     let number = db::test_cycles::allocate_number(&mut *tx, project.id).await?;
@@ -392,7 +396,7 @@ pub async fn update(
     if let Some(owner_id) = body.owner_id {
         next.owner_id = owner_id;
     }
-    let next = checked(&state, workspace_id, next).await?;
+    let next = checked(&state, workspace_id, next, current.owner_id).await?;
 
     let mut tx = state.db.begin().await?;
     db::test_cycles::lock(&mut *tx, project.id, cycle.id).await?;

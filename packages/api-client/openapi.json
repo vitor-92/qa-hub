@@ -2947,7 +2947,7 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/DataKind",
-                "description": "The kind it was validated as: the requested one, or the best guess\nwhen detecting. `null` when detection matched nothing."
+                "description": "The kind it was validated as: the requested one, or the best guess\nwhen detecting. For a value detection rejects, the kind whose shape\nit has (a CPF with a wrong check digit); `null` when nothing fits."
               },
               {
                 "type": "null"

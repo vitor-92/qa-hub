@@ -549,6 +549,12 @@ async fn without_a_kind_the_value_is_detected(db: PgPool) {
     assert_eq!(plate["kind"], "plate");
     assert_eq!(plate["details"]["format"], "mercosul");
 
+    // Nothing validates, but the value has a CPF's shape: the reason names it.
+    let near_miss = detect("529.982.247-24").await;
+    assert_eq!(near_miss["valid"], false);
+    assert_eq!(near_miss["kind"], "cpf");
+    assert_eq!(near_miss["error"]["code"], "bad_check_digit");
+
     let nothing = detect("not a document").await;
     assert_eq!(nothing["valid"], false);
     assert_eq!(nothing["kind"], Value::Null);

@@ -552,7 +552,8 @@ pub struct ValidationResult {
     pub input: String,
     pub valid: bool,
     /// The kind it was validated as: the requested one, or the best guess
-    /// when detecting. `null` when detection matched nothing.
+    /// when detecting. For a value detection rejects, the kind whose shape
+    /// it has (a CPF with a wrong check digit); `null` when nothing fits.
     pub kind: Option<Kind>,
     /// Canonical unmasked value.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -598,27 +599,32 @@ fn validation_kind(raw: Option<&str>) -> ApiResult<Option<Kind>> {
 
 fn check(kind: Option<Kind>, input: String) -> ValidationResult {
     let outcome = match kind {
-        Some(kind) => validate_value(kind, &input).map(|found| (found, Vec::new())),
+        Some(kind) => validate_value(kind, &input)
+            .map(|found| (found, Vec::new()))
+            .map_err(|error| (Some(kind), error)),
         None => {
             let mut guesses = detect(&input).into_iter();
             match guesses.next() {
                 Some(best) => Ok((best, guesses.map(|other| other.kind).collect())),
-                None if is_blank(&input) => Err(ValidationError::Empty),
-                None => {
-                    return ValidationResult {
-                        input,
-                        valid: false,
-                        kind: None,
-                        value: None,
-                        formatted: None,
-                        details: None,
-                        also_valid_as: Vec::new(),
-                        error: Some(InvalidValue::new(
-                            InvalidCode::Unrecognized,
-                            "no supported document accepts this value",
-                        )),
-                    };
-                }
+                None if is_blank(&input) => Err((None, ValidationError::Empty)),
+                None => match near_miss(&input) {
+                    Some((kind, error)) => Err((Some(kind), error)),
+                    None => {
+                        return ValidationResult {
+                            input,
+                            valid: false,
+                            kind: None,
+                            value: None,
+                            formatted: None,
+                            details: None,
+                            also_valid_as: Vec::new(),
+                            error: Some(InvalidValue::new(
+                                InvalidCode::Unrecognized,
+                                "no supported document accepts this value",
+                            )),
+                        };
+                    }
+                },
             }
         }
     };
@@ -634,7 +640,7 @@ fn check(kind: Option<Kind>, input: String) -> ValidationResult {
             also_valid_as,
             error: None,
         },
-        Err(error) => ValidationResult {
+        Err((kind, error)) => ValidationResult {
             input,
             valid: false,
             kind,
@@ -645,6 +651,50 @@ fn check(kind: Option<Kind>, input: String) -> ValidationResult {
             error: Some(error.into()),
         },
     }
+}
+
+/// When detection finds no valid kind, the kind the value was most likely
+/// meant to be: one whose length and characters fit but whose check digits
+/// fail. A kind whose official mask has the input's shape wins, so
+/// `529.982.247-24` is reported as a CPF with a bad check digit rather than
+/// as unrecognized.
+fn near_miss(input: &str) -> Option<(Kind, ValidationError)> {
+    let input_shape = shape(input.trim());
+    let mut first = None;
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.is_validatable()) {
+        let Err(error) = validate_value(kind, input) else {
+            continue;
+        };
+        if !matches!(
+            error,
+            ValidationError::BadCheckDigit | ValidationError::RepeatedSequence
+        ) {
+            continue;
+        }
+        if masked_shape(kind).is_some_and(|mask| mask == input_shape) {
+            return Some((kind, error));
+        }
+        first.get_or_insert((kind, error));
+    }
+    first
+}
+
+/// The input with every letter and digit replaced by `#`.
+fn shape(text: &str) -> String {
+    text.chars()
+        .map(|c| if c.is_alphanumeric() { '#' } else { c })
+        .collect()
+}
+
+/// The shape of a masked sample of `kind`, e.g. `###.###.###-##` for a CPF.
+fn masked_shape(kind: Kind) -> Option<String> {
+    let options = Options {
+        masked: true,
+        reference_date: Date::new(2026, 1, 1),
+        ..Options::default()
+    };
+    let batch = generate_many(kind, 1, Some(0), &options).ok()?;
+    batch.items.first()?.as_text().map(shape)
 }
 
 fn is_blank(input: &str) -> bool {
@@ -789,6 +839,10 @@ mod tests {
         let result = check(None, "hello".into());
         assert!(!result.valid);
         assert_eq!(result.error.unwrap().code, InvalidCode::Unrecognized);
+
+        let near = check(None, "529.982.247-24".into());
+        assert_eq!(near.kind, Some(Kind::Cpf));
+        assert_eq!(near.error.unwrap().code, InvalidCode::BadCheckDigit);
 
         let blank = check(None, " ..- ".into());
         assert_eq!(blank.error.unwrap().code, InvalidCode::Empty);

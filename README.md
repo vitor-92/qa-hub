@@ -155,7 +155,7 @@ Tests > Cycles runs the library:
 - **Evidence** by drag and drop, paste (`Ctrl+V` attaches a screenshot to the
   current step) or upload, with thumbnails and a lightbox. Files are checked
   by their magic bytes, capped at 20 MB, stored under random keys on S3 (or
-  MinIO), the local disk or in memory, and served only through an endpoint
+  RustFS locally), the local disk or in memory, and served only through an endpoint
   that checks access.
 - **Re-runs keep history**: each attempt is a run of its own, which is what
   the flaky-test detection reads.
@@ -242,7 +242,7 @@ tasks, Claude Code signed in (`claude`), or `ANTHROPIC_API_KEY`.
 ```sh
 cp .env.example .env              # then set AGENTS_TOKEN to a random string
 pnpm install
-pnpm infra:up                     # Postgres, test Postgres, Redis, MinIO
+pnpm infra:up                     # Postgres, test Postgres, Redis
 pnpm db:seed                      # demo accounts, workspace, projects, test cases and cycles
 pnpm dev:all                      # API, web and agents together (Ctrl+C stops all)
 ```
@@ -276,7 +276,14 @@ every check.
 
 Evidence files (screenshots and other attachments) go to `./data/evidence`
 by default (`STORAGE_BACKEND=fs`, git-ignored). Set `STORAGE_BACKEND=s3` to
-use the MinIO bucket from `S3_BUCKET` instead; create the bucket first.
+use an S3-compatible bucket instead. Locally, `pnpm infra:s3` starts
+[RustFS](https://github.com/rustfs/rustfs) on 127.0.0.1:9100 (MinIO no longer
+publishes community images); create the bucket once with a signed request:
+
+```sh
+curl --aws-sigv4 "aws:amz:us-east-1:s3" --user qahub:qahub-secret \
+  -X PUT http://127.0.0.1:9100/qa-hub-evidence
+```
 
 Run the end-to-end suite (Playwright starts the API, the web app and the
 agents service in replay mode, or reuses them if they are already running;

@@ -10,7 +10,7 @@
 | `plugins/qa-hub` | QA skills and subagents shared by every provider and installable in Claude Code. | loaded by the agents service |
 | Postgres | System of record. | |
 | Redis | Job queue for integration syncs (next phase). Agent runs do not need it: see [Agent runs](#agent-runs). | |
-| Evidence storage | Execution evidence such as screenshots: an S3-compatible bucket (MinIO locally), a folder on disk, or memory in tests. See [Evidence storage](#evidence-storage). | |
+| Evidence storage | Execution evidence such as screenshots: an S3-compatible bucket (RustFS locally), a folder on disk, or memory in tests. See [Evidence storage](#evidence-storage). | |
 
 ## Request path
 
@@ -312,7 +312,7 @@ See [ADR 0008](adr/0008-evidence-storage.md). The API owns a `Storage` trait
 
 | Backend | Use | Settings |
 |---|---|---|
-| `s3` | MinIO locally, AWS S3 or any S3-compatible store, through `object_store` | `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (default to the MinIO root user) |
+| `s3` | RustFS locally, AWS S3 or any S3-compatible store, through `object_store` | `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (default to `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD`) |
 | `fs` (default) | one machine, no extra service | `STORAGE_FS_DIR`, default `./data/evidence`, git-ignored |
 | `memory` | integration tests | none |
 

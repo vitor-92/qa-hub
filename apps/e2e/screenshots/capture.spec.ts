@@ -2,8 +2,8 @@ import path from "node:path";
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { QaHubApi } from "../support/api";
-import { BASE_URL, REPO_ROOT } from "../support/env";
+import { ATLASSIAN_EMAIL, ATLASSIAN_TOKEN, QaHubApi } from "../support/api";
+import { ATLASSIAN_URL, BASE_URL, REPO_ROOT } from "../support/env";
 
 /**
  * Captures the README screenshots from the seeded demo data (`pnpm db:seed`).
@@ -227,5 +227,54 @@ test.describe("signed in as the demo user", () => {
     await capture(page, "repo-quality-measured");
     await scrollToTop(page, page.getByTestId("ai-assessment"));
     await capture(page, "repo-quality-assessment");
+  });
+
+  /**
+   * The demo workspace connected to the suite's mock Atlassian site, never a
+   * real one. The API must run with INTEGRATIONS_ALLOW_INSECURE_BASE_URL=true,
+   * as `web-servers.ts` starts it. The connection is removed afterwards.
+   */
+  test.describe("with the mock Atlassian site", () => {
+    test.beforeEach(async ({ page }) => {
+      const base = `/api/v1/workspaces/${workspaceId}/integrations`;
+      const overview = (await (await page.request.get(base)).json()) as { atlassian: unknown };
+      if (!overview.atlassian) {
+        const connect = await page.request.post(`${base}/atlassian`, {
+          data: { base_url: ATLASSIAN_URL, email: ATLASSIAN_EMAIL, api_token: ATLASSIAN_TOKEN },
+        });
+        expect(connect.status(), await connect.text()).toBe(201);
+      }
+      await api.configureProject(workspaceId, projectId);
+    });
+
+    test.afterEach(async ({ page }) => {
+      await page.request.delete(`/api/v1/workspaces/${workspaceId}/integrations/atlassian`);
+    });
+
+    test("integrations", async ({ page }) => {
+      await page.goto("/integrations");
+      await expect(page.getByTestId("token-hint")).toBeVisible();
+      await expect(page.locator('tr[data-project="CHK"]')).toContainText("PAY · Bug / Test");
+      await capture(page, "integrations");
+    });
+
+    test("docs editor", async ({ page }) => {
+      const documents = (await (await page.request.get(`/api/v1/workspaces/${workspaceId}/documents`)).json()) as {
+        id: string;
+        title: string;
+      }[];
+      const plan = documents.find((document) => document.title === "Release 2.3 test plan");
+      if (!plan) {
+        throw new Error("The seeded test plan is missing. Run `pnpm db:seed` first.");
+      }
+      const publish = await page.request.post(`/api/v1/workspaces/${workspaceId}/documents/${plan.id}/publish`, {
+        data: { force: true },
+      });
+      expect(publish.status(), await publish.text()).toBe(200);
+      await page.goto(`/docs/${plan.id}`);
+      await expect(page.getByTestId("sync-status")).toContainText("Published");
+      await expect(page.getByTestId("document-preview").getByRole("table").first()).toBeVisible();
+      await capture(page, "docs-editor");
+    });
   });
 });

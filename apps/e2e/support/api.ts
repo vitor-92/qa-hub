@@ -2,6 +2,10 @@ import { expect, type APIRequestContext } from "@playwright/test";
 
 import { newAccount, type TestUser } from "./users";
 
+/** The account the suite connects to the mock Atlassian site with. Not a real token. */
+export const ATLASSIAN_EMAIL = "qa-bot@example.com";
+export const ATLASSIAN_TOKEN = "e2e-mock-token-not-a-secret-7c1d";
+
 export type Role = "owner" | "admin" | "lead" | "tester" | "viewer";
 
 export interface Workspace {
@@ -169,6 +173,31 @@ export class QaHubApi {
       `/api/v1/workspaces/${workspaceId}/projects/${projectId}/executions/${executionId}/result`,
       { data: { status } },
     );
+    expect(response.status(), await response.text()).toBe(200);
+  }
+
+  /** Connects the workspace to the mock Atlassian site, as the Integrations page does. */
+  async connectAtlassian(workspaceId: string, siteUrl: string): Promise<void> {
+    const response = await this.request.post(`/api/v1/workspaces/${workspaceId}/integrations/atlassian`, {
+      data: { base_url: siteUrl, email: ATLASSIAN_EMAIL, api_token: ATLASSIAN_TOKEN },
+    });
+    expect(response.status(), await response.text()).toBe(201);
+  }
+
+  /**
+   * Points a project at the mock site's PAY project (Bug and Test issue types)
+   * and its QA space.
+   */
+  async configureProject(workspaceId: string, projectId: string): Promise<void> {
+    const response = await this.request.put(`/api/v1/workspaces/${workspaceId}/integrations/projects/${projectId}`, {
+      data: {
+        jira_project_key: "PAY",
+        jira_bug_issue_type: { id: "10004", name: "Bug" },
+        jira_test_issue_type: { id: "10010", name: "Test" },
+        confluence_space: { id: "98304", key: "QA" },
+        confluence_parent_page_id: null,
+      },
+    });
     expect(response.status(), await response.text()).toBe(200);
   }
 }

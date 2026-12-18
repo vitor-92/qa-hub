@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["*.ts", "tests", "screenshots", "support"]
+  "include": ["*.ts", "tests", "screenshots", "support", "mock-atlassian"]
 }

@@ -122,6 +122,12 @@ jobs:
       E2E_WEB_CMD: pnpm --filter @qa-hub/web start
       E2E_AGENTS_URL: http://127.0.0.1:4100
       E2E_AGENTS_TOKEN: ci-e2e-agents-token-not-a-secret
+      # Jira and Confluence are the suite's mock Atlassian site
+      # (apps/e2e/mock-atlassian), started by Playwright. The API gets this
+      # throwaway encryption key and INTEGRATIONS_ALLOW_INSECURE_BASE_URL=true,
+      # the test-only switch that lets it accept the mock's http URL.
+      E2E_ATLASSIAN_URL: http://127.0.0.1:4150
+      E2E_INTEGRATIONS_ENCRYPTION_KEY: Y2ktZTJlLWtleS1ub3QtYS1zZWNyZXQtMDEyMzQ1Njc=
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable

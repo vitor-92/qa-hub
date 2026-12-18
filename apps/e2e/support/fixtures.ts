@@ -7,7 +7,9 @@ import { AppShell } from "./pages/app-shell";
 import { CaseLibraryPage } from "./pages/case-library-page";
 import { CasePage } from "./pages/case-page";
 import { CyclePage } from "./pages/cycle-page";
+import { DocsPage } from "./pages/docs-page";
 import { ExecutionPlayer } from "./pages/execution-player";
+import { IntegrationsPage } from "./pages/integrations-page";
 import { LoginPage } from "./pages/login-page";
 import { MembersPage } from "./pages/members-page";
 import { ProjectsPage } from "./pages/projects-page";
@@ -41,6 +43,8 @@ interface Fixtures {
   player: ExecutionPlayer;
   aiStudioPage: AiStudioPage;
   repoQualityPage: RepoQualityPage;
+  integrationsPage: IntegrationsPage;
+  docsPage: DocsPage;
 }
 
 export const test = base.extend<Fixtures>({
@@ -106,6 +110,12 @@ export const test = base.extend<Fixtures>({
   },
   repoQualityPage: async ({ page }, use) => {
     await use(new RepoQualityPage(page));
+  },
+  integrationsPage: async ({ page }, use) => {
+    await use(new IntegrationsPage(page));
+  },
+  docsPage: async ({ page }, use) => {
+    await use(new DocsPage(page));
   },
 });
 

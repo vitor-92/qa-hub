@@ -13,9 +13,11 @@ import { parseArgs } from "node:util";
 
 import { createProviders, type ProviderId } from "../src/providers/index.ts";
 import { runTask } from "../src/runner.ts";
-import { auditRepository, generateTestCases } from "../src/tasks/index.ts";
+import { auditRepository, generateTestCases, writeTestDocumentation } from "../src/tasks/index.ts";
+import { WriteTestDocumentationInput } from "../src/tasks/write-test-documentation.ts";
 import { gradeTinyShopAudit } from "./graders/audit-repository.ts";
 import { gradeTransferLimit } from "./graders/generate-test-cases.ts";
+import { gradeCheckoutReleaseReport } from "./graders/write-test-documentation.ts";
 import type { Grade } from "./graders/grader.ts";
 
 const here = import.meta.dirname;
@@ -48,6 +50,16 @@ const CASES: EvalCase[] = [
         },
       });
       return { ...summarize(outcome), grade: gradeTinyShopAudit(outcome.output) };
+    },
+  },
+  {
+    id: "release-report-checkout",
+    run: async (providerId) => {
+      const input = WriteTestDocumentationInput.parse(
+        JSON.parse(await readFile(fixture("inputs", "release-report-checkout.json"), "utf8")),
+      );
+      const outcome = await runTask(writeTestDocumentation, input, providerOrThrow(providerId));
+      return { ...summarize(outcome), grade: gradeCheckoutReleaseReport(outcome.output, input) };
     },
   },
 ];

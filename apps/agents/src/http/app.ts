@@ -4,7 +4,8 @@ import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { z } from "zod";
 
-import { ProviderError, type AgentProvider, type ProviderId } from "../providers/types.ts";
+import type { StaticAnalyzer } from "../analysis/static-analysis.ts";
+import { PROVIDER_IDS, ProviderError, type AgentProvider, type ProviderId } from "../providers/types.ts";
 import { TaskInputError, outputSchemaOf, runTask } from "../runner.ts";
 import { TASKS, isTaskId } from "../tasks/index.ts";
 import { RunStore, isFinished, type RunRecord } from "./run-store.ts";
@@ -15,11 +16,14 @@ export interface AppOptions {
   token: string;
   allowLocalRepositories?: boolean;
   store?: RunStore;
+  /** Send every run to the replay provider (`QA_HUB_REPLAY=true`), for demos and end-to-end tests. */
+  replayOnly?: boolean;
+  staticAnalyzer?: StaticAnalyzer;
 }
 
 const StartRun = z.object({
   taskId: z.string(),
-  provider: z.enum(["claude-code", "codex", "ollama"]),
+  provider: z.enum(PROVIDER_IDS),
   input: z.unknown(),
 });
 
@@ -28,7 +32,14 @@ const StartRun = z.object({
  * Rust API authenticates users, checks the `RunAgents` permission, and calls
  * this service with a shared token.
  */
-export function createApp({ providers, token, allowLocalRepositories = false, store = new RunStore() }: AppOptions) {
+export function createApp({
+  providers,
+  token,
+  allowLocalRepositories = false,
+  store = new RunStore(),
+  replayOnly = false,
+  staticAnalyzer,
+}: AppOptions) {
   const app = new Hono();
 
   app.get("/health", (c) => c.json({ status: "ok" }));
@@ -74,7 +85,8 @@ export function createApp({ providers, token, allowLocalRepositories = false, st
     if (!body.success) {
       return c.json({ error: { code: "bad_request", message: z.prettifyError(body.error) } }, 400);
     }
-    const { taskId, provider: providerId, input } = body.data;
+    const { taskId, input } = body.data;
+    const providerId = replayOnly ? "replay" : body.data.provider;
     if (!isTaskId(taskId)) {
       return c.json({ error: { code: "not_found", message: `unknown task ${taskId}` } }, 404);
     }
@@ -99,6 +111,7 @@ export function createApp({ providers, token, allowLocalRepositories = false, st
       runId: run.id,
       signal: controller.signal,
       allowLocalRepositories,
+      ...(staticAnalyzer === undefined ? {} : { staticAnalyzer }),
       onEvent: (event) => {
         store.addEvent(run.id, event);
       },

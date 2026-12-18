@@ -22,6 +22,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import { testCyclesApi, type Evidence, type Link as DefectLink, type StepStatus, type TestExecution } from "@/lib/api";
+import type { JiraIssueStatus } from "@/lib/api/integrations";
+
+import { JiraBugAction, type JiraBugContext } from "../integrations/jira-bug-action";
+import { jiraKeysOf } from "../integrations/jira-status";
+import { useIssueStatuses } from "../integrations/use-issue-statuses";
 
 import { ActionFeedback, type Feedback } from "../settings/action-feedback";
 import { PriorityBadge } from "../test-cases/badges";
@@ -51,6 +56,8 @@ interface ExecutionPlayerProps {
   currentUserId: string;
   canExecute: boolean;
   canManage: boolean;
+  /** Jira for this project, or null when integrations are off or unreachable. */
+  jira?: (JiraBugContext & { statuses: JiraIssueStatus[] }) | null;
 }
 
 const stepTones: Record<MarkableStepStatus, string> = {
@@ -85,6 +92,7 @@ export function ExecutionPlayer({
   currentUserId,
   canExecute,
   canManage,
+  jira = null,
 }: ExecutionPlayerProps) {
   const t = useTranslations("testCycles.player");
   const tStatus = useTranslations("testCycles.enums.executionStatus");
@@ -117,6 +125,7 @@ export function ExecutionPlayer({
   }, [runningSince]);
 
   const { run, case: pinned } = execution;
+  const statuses = useIssueStatuses(workspaceId, jira?.statuses, jiraKeysOf(execution.defects), Boolean(jira?.connected));
   const steps = pinned.steps;
   const writable = canExecute && !execution.cycle.archived;
   const finished = run !== null && run !== undefined && isFinal(run.status);
@@ -729,6 +738,7 @@ export function ExecutionPlayer({
           <Card title={t("defects.heading")}>
             <DefectsEditor
               defects={execution.defects}
+              statuses={statuses}
               onChange={
                 writable
                   ? (defects: DefectLink[]) => call(() => api.setDefects(execution.id, defects), t("defects.saved"))
@@ -743,17 +753,18 @@ export function ExecutionPlayer({
                 <ClipboardCopy aria-hidden className="size-3.5" />
                 {t("bug.copy")}
               </Button>
-              <span title={t("bug.connectJira")} className="self-start">
-                <Button size="sm" variant="secondary" disabled aria-describedby="jira-hint">
-                  {t("bug.createJira")}
-                </Button>
-              </span>
-              <p id="jira-hint" className="text-xs text-fg-subtle">
-                {t("bug.connectJira")}{" "}
-                <Link href="/integrations" className="text-accent hover:underline">
-                  {t("bug.integrations")}
-                </Link>
-              </p>
+              <JiraBugAction
+                workspaceId={workspaceId}
+                projectId={projectId}
+                executionId={execution.id}
+                jira={jira}
+                canFile={writable}
+                hasResult={finished}
+                onCreated={(updated) => {
+                  setExecution(updated);
+                  router.refresh();
+                }}
+              />
             </div>
           </Card>
 

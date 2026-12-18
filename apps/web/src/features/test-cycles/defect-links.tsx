@@ -1,6 +1,9 @@
-import { Bug, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 import type { Link as DefectLink } from "@/lib/api";
+
+import { JiraChip } from "../integrations/jira-chip";
+import type { StatusIndex } from "../integrations/jira-status";
 
 function hostOf(address: string): string {
   try {
@@ -10,8 +13,11 @@ function hostOf(address: string): string {
   }
 }
 
-/** Defect links as compact chips; Jira keys show as text since no Jira site is connected yet. */
-export function DefectLinks({ defects }: { defects: readonly DefectLink[] }) {
+/**
+ * Defect links as compact chips. Jira keys show their live status when
+ * `statuses` has them, and the plain key otherwise.
+ */
+export function DefectLinks({ defects, statuses }: { defects: readonly DefectLink[]; statuses?: StatusIndex }) {
   if (defects.length === 0) {
     return <span className="text-fg-subtle">–</span>;
   }
@@ -31,13 +37,11 @@ export function DefectLinks({ defects }: { defects: readonly DefectLink[] }) {
               <span className="truncate">{defect.title || hostOf(defect.ref)}</span>
             </a>
           ) : (
-            <span
-              title={defect.title || undefined}
-              className="inline-flex items-center gap-1 rounded border border-danger/40 px-1.5 py-px font-mono text-xs text-danger"
-            >
-              <Bug aria-hidden className="size-3" />
-              {defect.ref}
-            </span>
+            <JiraChip
+              issueKey={defect.ref}
+              status={statuses?.get(defect.ref.trim().toUpperCase())}
+              title={defect.title}
+            />
           )}
         </li>
       ))}

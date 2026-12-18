@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { TabPanel, Tabs } from "@/components/ui/tabs";
 import { testLibraryApi, type TestCase, type TestFolder } from "@/lib/api";
 
+import { CaseJiraPanel, type CaseJiraContext } from "../integrations/case-jira-panel";
 import { describeActionError, type ActionErrorDescription } from "../settings/action-error";
 import { ActionFeedback } from "../settings/action-feedback";
 
@@ -36,6 +37,8 @@ interface CaseDetailProps {
   /** Last change, already formatted for the user's locale. */
   updatedLabel: string;
   canWrite: boolean;
+  /** Jira for this project, or null when integrations are off or unreachable. */
+  jira?: CaseJiraContext | null;
 }
 
 /** A test case with its details, steps, links and history, editable by people who may write tests. */
@@ -48,6 +51,7 @@ export function CaseDetail({
   versions,
   updatedLabel,
   canWrite,
+  jira = null,
 }: CaseDetailProps) {
   const t = useTranslations("testCases.detail");
   const router = useRouter();
@@ -229,6 +233,15 @@ export function CaseDetail({
         </TabPanel>
         <TabPanel idPrefix="case" id="links" selected={tab === "links"}>
           <LinksEditor {...editorProps} newKey={newKey} />
+          <CaseJiraPanel
+            workspaceId={workspaceId}
+            projectId={projectId}
+            testCase={current}
+            jira={jira}
+            canWrite={editable}
+            dirty={dirty}
+            onUpdated={adopt}
+          />
         </TabPanel>
         <TabPanel idPrefix="case" id="history" selected={tab === "history"}>
           <HistoryPanel

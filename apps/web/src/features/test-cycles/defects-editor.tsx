@@ -8,21 +8,25 @@ import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import type { Link, LinkKind } from "@/lib/api";
 
+import type { StatusIndex } from "../integrations/jira-status";
+
 import { DefectLinks } from "./defect-links";
 
 interface DefectsEditorProps {
   defects: readonly Link[];
   /** `null` when the person may only look. */
   onChange: ((defects: Link[]) => Promise<boolean>) | null;
+  /** Live Jira statuses, when Jira is connected. */
+  statuses?: StatusIndex;
 }
 
 /** Defects found by this execution: Jira keys or links to any tracker. */
-export function DefectsEditor({ defects, onChange }: DefectsEditorProps) {
+export function DefectsEditor({ defects, onChange, statuses }: DefectsEditorProps) {
   const t = useTranslations("testCycles.player.defects");
   const [kind, setKind] = useState<LinkKind>("jira_issue");
 
   if (!onChange) {
-    return <DefectLinks defects={defects} />;
+    return <DefectLinks defects={defects} statuses={statuses} />;
   }
 
   async function add(event: FormEvent<HTMLFormElement>) {
@@ -45,7 +49,7 @@ export function DefectsEditor({ defects, onChange }: DefectsEditorProps) {
         <ul className="flex flex-col gap-1.5">
           {defects.map((defect, index) => (
             <li key={`${defect.kind}:${defect.ref}`} className="flex items-center justify-between gap-2 text-sm">
-              <DefectLinks defects={[defect]} />
+              <DefectLinks defects={[defect]} statuses={statuses} />
               <span className="min-w-0 flex-1 truncate text-xs text-fg-subtle">{defect.title}</span>
               <button
                 type="button"

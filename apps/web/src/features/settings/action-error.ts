@@ -26,6 +26,21 @@ const CODE_KEYS: Partial<Record<string, ActionErrorKey>> = {
   payload_too_large: "fileTooLarge",
   unsupported_media_type: "unsupportedFile",
   execution_has_results: "executionHasResults",
+  integrations_disabled: "integrationsDisabled",
+  integration_not_connected: "integrationNotConnected",
+  integration_not_configured: "integrationNotConfigured",
+  integration_secret_unreadable: "integrationSecretUnreadable",
+  integration_base_url_refused: "integrationBaseUrlRefused",
+  jira_unauthorized: "atlassianUnauthorized",
+  confluence_unauthorized: "atlassianUnauthorized",
+  jira_forbidden: "atlassianForbidden",
+  confluence_forbidden: "atlassianForbidden",
+  jira_rate_limited: "atlassianRateLimited",
+  confluence_rate_limited: "atlassianRateLimited",
+  jira_unreachable: "atlassianUnreachable",
+  confluence_unreachable: "atlassianUnreachable",
+  jira_not_found: "jiraNotFound",
+  confluence_not_found: "confluenceNotFound",
 };
 
 /**

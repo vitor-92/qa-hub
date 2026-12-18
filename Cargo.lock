@@ -1409,6 +1409,7 @@ dependencies = [
  "dotenvy",
  "hex",
  "http-body-util",
+ "qa-hub-datagen",
  "rand",
  "serde",
  "serde_json",
@@ -1437,6 +1438,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
+ "utoipa",
 ]
 
 [[package]]

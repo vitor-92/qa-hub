@@ -109,6 +109,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/test-data/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate a batch and download it as a CSV, JSON or SQL file. Takes the
+         *     same body as generate; records become one column per field, with the
+         *     address flattened into `address_*` columns.
+         */
+        post: operations["export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/test-data/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate a batch of test data. The same seed, options and reference date
+         *     always give the same items.
+         */
+        post: operations["generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/test-data/kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the generators with the options each one reads. */
+        get: operations["kinds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/test-data/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate one value as a given kind, or detect its kind. */
+        post: operations["validate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/test-data/validate-batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate up to 1000 values at once, one result per value. */
+        post: operations["validate_batch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces": {
         parameters: {
             query?: never;
@@ -234,6 +326,21 @@ export interface components {
         AuthResponse: {
             user: components["schemas"]["User"];
         };
+        /**
+         * @description Supported banks.
+         * @enum {string}
+         */
+        Bank: "banco_do_brasil" | "itau" | "bradesco" | "caixa" | "santander" | "inter" | "nubank";
+        /**
+         * @description Card brands with a known prefix table.
+         * @enum {string}
+         */
+        CardBrand: "visa" | "mastercard" | "amex" | "elo" | "hipercard" | "diners";
+        /**
+         * @description Which certificate a matrícula belongs to.
+         * @enum {string}
+         */
+        CertificateType: "birth" | "marriage" | "death";
         CreateProjectRequest: {
             description?: string;
             /**
@@ -247,6 +354,71 @@ export interface components {
         CreateWorkspaceRequest: {
             /** @example Payments Squad */
             name: string;
+        };
+        /**
+         * @description Everything the crate generates. Serialized in snake_case
+         *     (`"titulo_eleitor"`), which is also what [`FromStr`] accepts.
+         *
+         *     The declaration order feeds the batch seed, so add new kinds at the end
+         *     to keep existing seeds reproducible.
+         * @enum {string}
+         */
+        DataKind: "cpf" | "cnpj" | "rg" | "cnh" | "titulo_eleitor" | "pis" | "renavam" | "certidao" | "inscricao_estadual" | "plate" | "credit_card" | "bank_account" | "cep" | "address" | "person" | "company";
+        /** @description Information read out of a valid document. */
+        DocumentDetails: {
+            /**
+             * Format: int32
+             * @description Fiscal region, 0 to 9.
+             */
+            fiscal_region: number;
+            /** @description States in that region. */
+            states: components["schemas"]["Uf"][];
+        } | {
+            /** @description Whether the first 12 positions contain letters (the 2026 format). */
+            alphanumeric: boolean;
+            /** @description Positions 9 to 12; `0001` is the head office. */
+            branch: string;
+            /** @description First 8 positions, shared by every branch of the company. */
+            root: string;
+        } | {
+            uf?: components["schemas"]["Uf"] | null;
+            /**
+             * Format: int32
+             * @description The two-digit code, 01 to 28.
+             */
+            uf_code: number;
+        } | {
+            /**
+             * Format: int32
+             * @description Book type digit (1 birth, 2 marriage, 4 death, ...).
+             */
+            book_type: number;
+            certificate?: components["schemas"]["CertificateType"] | null;
+            /** @description The registry office's national code (CNS). */
+            registry_office: string;
+            /**
+             * Format: int32
+             * @description Year of registration.
+             */
+            year: number;
+        } | {
+            /** @description Old (LLL-NNNN) or Mercosul (LLLNLNN). */
+            format: components["schemas"]["PlateFormat"];
+            /** @description For an old plate, the Mercosul plate it converts to. */
+            mercosul_equivalent?: string | null;
+        } | {
+            brand?: components["schemas"]["CardBrand"] | null;
+        } | {
+            /** @description The bank. */
+            bank: components["schemas"]["Bank"];
+            /**
+             * @description Whether the bank's real check-digit rule was applied. `false`
+             *     means only the structure was checked.
+             */
+            check_digits_verified: boolean;
+        } | {
+            /** @description The state. */
+            uf: components["schemas"]["Uf"];
         };
         /** @description Error envelope returned by every endpoint. */
         ErrorBody: {
@@ -269,12 +441,247 @@ export interface components {
             /** @example must be a valid email address */
             message: string;
         };
+        /**
+         * @description Options for [`generate`](crate::generate). Every field is optional;
+         *     `Options::default()` gives unmasked values with random choices.
+         */
+        GenerateOptions: {
+            /**
+             * @description Generate CNPJs in the alphanumeric format (from July 2026).
+             * @default false
+             */
+            alphanumeric_cnpj: boolean;
+            /** @default null */
+            bank: components["schemas"]["Bank"] | null;
+            /** @default null */
+            card_brand: components["schemas"]["CardBrand"] | null;
+            /** @default null */
+            certificate: components["schemas"]["CertificateType"] | null;
+            /**
+             * @description Apply the official mask (`529.982.247-25`) to documents, CEPs and
+             *     phones. Validation accepts both forms either way.
+             * @default false
+             */
+            masked: boolean;
+            /**
+             * Format: int32
+             * @description Maximum age for [`Kind::Person`]; default [`DEFAULT_MAX_AGE`].
+             * @default null
+             */
+            max_age: number | null;
+            /**
+             * Format: int32
+             * @description Minimum age for [`Kind::Person`]; default [`DEFAULT_MIN_AGE`].
+             * @default null
+             */
+            min_age: number | null;
+            /** @default null */
+            plate_format: components["schemas"]["PlateFormat"] | null;
+            /**
+             * Format: date
+             * @description "Today" for ages, card expiry, certificate years and opening dates.
+             *     Defaults to the system date (UTC); set it for fully reproducible
+             *     output.
+             * @default null
+             */
+            reference_date: string | null;
+            /** @default null */
+            sex: components["schemas"]["Sex"] | null;
+            /** @default null */
+            uf: components["schemas"]["Uf"] | null;
+        };
+        GenerateRequest: {
+            /**
+             * Format: int64
+             * @description How many items, from 1 to 10000.
+             * @example 10
+             */
+            count: number;
+            kind: components["schemas"]["DataKind"];
+            options?: components["schemas"]["GenerateOptions"] | null;
+            /**
+             * Format: int64
+             * @description Reproduces an earlier batch. Omit it for a random one; the response
+             *     carries the seed used either way.
+             * @example 42
+             */
+            seed?: number | null;
+        };
+        GenerateResponse: {
+            /** @description Strings for documents, objects for records. */
+            items: components["schemas"]["GeneratedItem"][];
+            kind: components["schemas"]["DataKind"];
+            /**
+             * Format: date
+             * @description "Today" for ages, expiry dates and years. Send it back in `options`
+             *     to reproduce the batch on another day.
+             * @example 2026-07-01
+             */
+            reference_date: string;
+            /**
+             * Format: int64
+             * @description Seed that reproduces this batch, given the same options and
+             *     `reference_date`.
+             * @example 42
+             */
+            seed: number;
+        };
+        /** @description A generated address. */
+        GeneratedAddress: {
+            /** @description A CEP in the state's Correios range (not necessarily the city's). */
+            cep: string;
+            /** @description A real municipality of the state. */
+            city: string;
+            /** @description Apartment, block or similar. */
+            complement?: string | null;
+            /** @description Neighbourhood, generic. */
+            neighborhood: string;
+            /** @description House number. */
+            number: string;
+            /** @description Street name, generic such as "Rua das Flores". */
+            street: string;
+            /** @description The state. */
+            uf: components["schemas"]["Uf"];
+        };
+        /** @description A generated bank account. */
+        GeneratedBankAccount: {
+            /** @description Account number without its check digit. */
+            account: string;
+            /** @description Account check digit. */
+            account_check_digit: string;
+            /** @description Agency number, 4 digits. */
+            agency: string;
+            /** @description Agency check digit, for banks that print one. */
+            agency_check_digit?: string | null;
+            /** @description The bank. */
+            bank: components["schemas"]["Bank"];
+            /** @description COMPE code. */
+            bank_code: string;
+            /** @description Bank name. */
+            bank_name: string;
+            /** @description Whether the check digits follow the bank's real rule. */
+            check_digits_verified: boolean;
+            /** @description `"BBB AAAA[-D] CCCCCCCC-D"`, the form [`validate`] reads. */
+            formatted: string;
+        };
+        /** @description A generated company. */
+        GeneratedCompany: {
+            /** @description Head office address. */
+            address: components["schemas"]["GeneratedAddress"];
+            /** @description CNPJ of the head office. */
+            cnpj: string;
+            /** @description Razão social, the registered name. */
+            corporate_name: string;
+            /** @description E-mail under the reserved `example.com` domain. */
+            email: string;
+            /**
+             * Format: date
+             * @description Date the company was opened.
+             */
+            opening_date: string;
+            /** @description Landline with an area code of the company's state. */
+            phone: string;
+            /** @description Inscrição Estadual, present when the state is SP, RJ or MG. */
+            state_registration?: string | null;
+            /** @description Nome fantasia, the trade name. */
+            trade_name: string;
+        };
+        /** @description A generated credit card. */
+        GeneratedCreditCard: {
+            /** @description Brand. */
+            brand: components["schemas"]["CardBrand"];
+            /** @description Security code. */
+            cvv: string;
+            /** @description Expiry as `MM/YY`. */
+            expiry: string;
+            /** @description Holder name as printed, upper case without accents. */
+            holder: string;
+            /** @description Card number, grouped with spaces when masked. */
+            number: string;
+        };
+        /**
+         * @description One generated item. Serializes without a tag: documents become plain
+         *     JSON strings, records become objects.
+         */
+        GeneratedItem: string | components["schemas"]["GeneratedCreditCard"] | components["schemas"]["GeneratedBankAccount"] | components["schemas"]["GeneratedAddress"] | components["schemas"]["GeneratedPerson"] | components["schemas"]["GeneratedCompany"];
+        /** @description A generated person. */
+        GeneratedPerson: {
+            /** @description Home address. */
+            address: components["schemas"]["GeneratedAddress"];
+            /**
+             * Format: int32
+             * @description Age on the reference date.
+             */
+            age: number;
+            /**
+             * Format: date
+             * @description Birth date.
+             */
+            birth_date: string;
+            /** @description CPF whose fiscal region matches the address state. */
+            cpf: string;
+            /** @description E-mail on a reserved domain (RFC 2606), derived from the name. */
+            email: string;
+            /** @description Mobile phone with an area code of the address state. */
+            mobile_phone: string;
+            /** @description Full name: a given name and two surnames. */
+            name: string;
+            /** @description RG under the São Paulo rule. */
+            rg: string;
+            /** @description Sex, matching the given name. */
+            sex: components["schemas"]["Sex"];
+        };
         Health: {
             /** @example ok */
             status: string;
             /** @example 0.1.0 */
             version: string;
         };
+        /**
+         * @description Why a value is not valid. `code` is stable; clients translate it.
+         * @enum {string}
+         */
+        InvalidCode: "empty" | "invalid_character" | "wrong_length" | "repeated_sequence" | "bad_check_digit" | "invalid_format" | "unknown_code" | "unrecognized";
+        InvalidValue: {
+            /** @description `invalid_character`: the character, as typed. */
+            character?: string | null;
+            code: components["schemas"]["InvalidCode"];
+            /** @description `wrong_length`: accepted lengths, e.g. `11` or `13, 16 or 19`. */
+            expected_length?: string | null;
+            /** @description `wrong_length`: significant characters found. */
+            found_length?: number | null;
+            /**
+             * @description English explanation, for logs and API users.
+             * @example the check digit does not match
+             */
+            message: string;
+            /** @description `invalid_character`: zero-based position in the trimmed input. */
+            position?: number | null;
+            /** @description `unknown_code`: the code found in the input. */
+            unknown_code?: string | null;
+        };
+        /**
+         * @description Group the generator is listed under.
+         * @enum {string}
+         */
+        KindCategory: "personal_documents" | "company" | "vehicles" | "finance" | "address" | "records";
+        /** @description One generator. */
+        KindInfo: {
+            category: components["schemas"]["KindCategory"];
+            /** @description Column names of the CSV and SQL exports, in order. */
+            columns: string[];
+            /** @description Whether `POST /v1/test-data/validate` has a rule for this kind. */
+            is_validatable: boolean;
+            kind: components["schemas"]["DataKind"];
+            /** @description Options this kind reads; any other option is ignored. */
+            options: components["schemas"]["OptionSpec"][];
+            output: components["schemas"]["KindOutput"];
+        };
+        /**
+         * @description Whether an item is a single string or an object.
+         * @enum {string}
+         */
+        KindOutput: "text" | "record";
         LoginRequest: {
             /** @example ana@example.com */
             email: string;
@@ -298,6 +705,43 @@ export interface components {
             role: components["schemas"]["Role"];
             workspace: components["schemas"]["Workspace"];
         };
+        OptionChoice: {
+            /**
+             * @description English display name, e.g. `São Paulo`. Clients may translate by `value`.
+             * @example São Paulo
+             */
+            label: string;
+            /**
+             * @description What to send, e.g. `SP` or `mercosul`.
+             * @example SP
+             */
+            value: string;
+        };
+        /**
+         * @description How a client should render an option.
+         * @enum {string}
+         */
+        OptionControl: "toggle" | "select" | "number";
+        /**
+         * @description Name of a generation option, as used in the `options` object.
+         * @enum {string}
+         */
+        OptionName: "masked" | "uf" | "alphanumeric_cnpj" | "certificate" | "plate_format" | "card_brand" | "bank" | "sex" | "min_age" | "max_age";
+        OptionSpec: {
+            /** @description Allowed values of a `select`. */
+            choices?: components["schemas"]["OptionChoice"][];
+            control: components["schemas"]["OptionControl"];
+            /**
+             * Format: int32
+             * @description Value used when the option is not sent.
+             */
+            default?: number | null;
+            /** Format: int32 */
+            max?: number | null;
+            /** Format: int32 */
+            min?: number | null;
+            name: components["schemas"]["OptionName"];
+        };
         /**
          * @description What a request is trying to do. Handlers ask for a permission, never for a
          *     role, so the role matrix lives in exactly one place: [`Role::allows`].
@@ -307,6 +751,11 @@ export interface components {
          * @enum {string}
          */
         Permission: "read" | "execute_tests" | "write_tests" | "run_agents" | "manage_projects" | "manage_integrations" | "manage_members" | "manage_workspace";
+        /**
+         * @description Plate layout.
+         * @enum {string}
+         */
+        PlateFormat: "old" | "mercosul";
         Project: {
             /**
              * Format: date-time
@@ -341,6 +790,31 @@ export interface components {
          * @enum {string}
          */
         Role: "owner" | "admin" | "lead" | "tester" | "viewer";
+        /**
+         * @description Sex as recorded on Brazilian documents.
+         * @enum {string}
+         */
+        Sex: "female" | "male";
+        /** @description The generators, in display order, with their options. */
+        TestDataCatalog: {
+            kinds: components["schemas"]["KindInfo"][];
+            /**
+             * @description Largest `count` accepted by generate and export.
+             * @example 10000
+             */
+            max_batch: number;
+            /**
+             * @description Most values accepted by validate-batch.
+             * @example 1000
+             */
+            max_validate_batch: number;
+        };
+        /**
+         * @description A Brazilian state or the Federal District, serialized as its two-letter
+         *     code (`"SP"`).
+         * @enum {string}
+         */
+        Uf: "AC" | "AL" | "AP" | "AM" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MT" | "MS" | "MG" | "PA" | "PB" | "PR" | "PE" | "PI" | "RJ" | "RN" | "RS" | "RO" | "RR" | "SC" | "SP" | "SE" | "TO";
         UpdateMemberRequest: {
             role: components["schemas"]["Role"];
         };
@@ -359,6 +833,58 @@ export interface components {
             id: string;
             /** @example Ana Souza */
             name: string;
+        };
+        ValidateBatchRequest: {
+            kind?: components["schemas"]["DataKind"] | null;
+            /**
+             * @description One value per line of the user's input, at most 1000.
+             * @example [
+             *       "529.982.247-25",
+             *       "111.111.111-11"
+             *     ]
+             */
+            values: string[];
+        };
+        ValidateBatchResponse: {
+            invalid_count: number;
+            /** @description One result per value, in the order sent. */
+            results: components["schemas"]["ValidationResult"][];
+            valid_count: number;
+        };
+        ValidateRequest: {
+            kind?: components["schemas"]["DataKind"] | null;
+            /**
+             * @description Masked or unmasked, e.g. `529.982.247-25` or `52998224725`.
+             * @example 529.982.247-25
+             */
+            value: string;
+        };
+        /**
+         * @description The outcome of validating one value. An invalid value is a normal
+         *     result, not an error response.
+         */
+        ValidationResult: {
+            /**
+             * @description Detection only: other kinds the value is also valid as. An unmasked
+             *     11-digit number can be both a CPF and a CNH.
+             */
+            also_valid_as: components["schemas"]["DataKind"][];
+            details?: components["schemas"]["DocumentDetails"] | null;
+            error?: components["schemas"]["InvalidValue"] | null;
+            /**
+             * @description The value with its official mask.
+             * @example 529.982.247-25
+             */
+            formatted?: string | null;
+            /** @description The value as sent. */
+            input: string;
+            kind?: components["schemas"]["DataKind"] | null;
+            valid: boolean;
+            /**
+             * @description Canonical unmasked value.
+             * @example 52998224725
+             */
+            value?: string | null;
         };
         Workspace: {
             /** Format: date-time */
@@ -585,6 +1111,288 @@ export interface operations {
             };
             /** @description Not signed in */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: {
+                /** @description `csv` (default), `json` or `sql`. */
+                format?: "csv" | "json" | "sql";
+                /**
+                 * @description Table of the SQL `INSERT` statements: letters, digits and
+                 *     underscores, optionally `schema.table`. Defaults to the kind's name.
+                 * @example customers
+                 */
+                table?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description The file, sent as an attachment named after the kind, count and seed */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="test-data-cpf-10-seed-42.csv"` */
+                    "content-disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/json": components["schemas"]["GeneratedItem"][];
+                    "application/sql": string;
+                };
+            };
+            /** @description Malformed request body or unknown format */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body over 512 KiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid generation request or table name */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    generate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description The generated batch */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerateResponse"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body over 512 KiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown kind, count out of range or invalid options */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    kinds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Generators in display order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestDataCatalog"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    validate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidateRequest"];
+            };
+        };
+        responses: {
+            /** @description The result, valid or not */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationResult"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body over 512 KiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown or non-validatable kind, or value too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    validate_batch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidateBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description One result per value */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidateBatchResponse"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body over 512 KiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown kind, no values, too many values or a value too long */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

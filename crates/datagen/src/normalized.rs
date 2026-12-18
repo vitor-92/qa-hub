@@ -39,6 +39,7 @@ impl Normalized {
 /// Information read out of a valid document.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(untagged)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = DocumentDetails))]
 pub enum Details {
     /// CPF: the 9th digit is the fiscal region where it was issued.
     Cpf {

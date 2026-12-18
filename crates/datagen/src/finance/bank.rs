@@ -14,6 +14,7 @@ use crate::{Details, Kind, Normalized, ValidationError};
 /// Supported banks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum Bank {
     /// Banco do Brasil, 001. Real rule.
     BancoDoBrasil,
@@ -152,6 +153,7 @@ fn itau_dac(agency: &[u8], account: &[u8]) -> char {
 
 /// A generated bank account.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = GeneratedBankAccount))]
 pub struct BankAccount {
     /// The bank.
     pub bank: Bank,

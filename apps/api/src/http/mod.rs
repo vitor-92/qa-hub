@@ -4,6 +4,7 @@ mod auth;
 mod dto;
 mod health;
 mod projects;
+mod test_data;
 mod validation;
 mod workspaces;
 
@@ -86,6 +87,7 @@ fn api_router() -> OpenApiRouter<AppState> {
         ))
         .routes(routes!(projects::list, projects::create))
         .routes(routes!(projects::update))
+        .merge(test_data::router())
 }
 
 /// The OpenAPI document, generated from the same route definitions the server

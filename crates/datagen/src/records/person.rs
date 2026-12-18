@@ -12,6 +12,7 @@ use crate::{Date, Uf};
 /// Sex as recorded on Brazilian documents.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum Sex {
     /// Feminino.
     Female,
@@ -21,12 +22,14 @@ pub enum Sex {
 
 /// A generated person.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = GeneratedPerson))]
 pub struct Person {
     /// Full name: a given name and two surnames.
     pub name: String,
     /// Sex, matching the given name.
     pub sex: Sex,
     /// Birth date.
+    #[cfg_attr(feature = "openapi", schema(value_type = String, format = Date))]
     pub birth_date: Date,
     /// Age on the reference date.
     pub age: u8,

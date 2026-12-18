@@ -10,7 +10,14 @@ import { BASE_URL, REPO_ROOT } from "../support/env";
  * Not part of the regular suite: run `pnpm --filter @qa-hub/e2e screenshots`.
  */
 const OUTPUT_DIR = path.join(REPO_ROOT, "docs", "screenshots");
-const DEMO = { email: "demo@qahub.dev", password: "qahub-demo-2026", workspaceSlug: "acme-qa" };
+const DEMO = {
+  email: "demo@qahub.dev",
+  password: "qahub-demo-2026",
+  workspaceSlug: "acme-qa",
+  projectKey: "CHK",
+  /** A seeded case with a revision, so its history has something to compare. */
+  caseTitle: "Pix QR code expires after 30 minutes",
+};
 
 async function capture(page: Page, name: string): Promise<void> {
   // Webfonts must be in before the shot, or the text renders in a fallback face.
@@ -27,14 +34,27 @@ test("sign-in page", async ({ page }) => {
 });
 
 test.describe("signed in as the demo user", () => {
+  let api: QaHubApi;
+  let workspaceId: string;
+  let projectId: string;
+
   test.beforeEach(async ({ page, context }) => {
-    const api = new QaHubApi(page.request);
+    api = new QaHubApi(page.request);
     await api.login(DEMO.email, DEMO.password);
     const demo = (await api.workspaces()).find((membership) => membership.workspace.slug === DEMO.workspaceSlug);
     if (!demo) {
       throw new Error("The demo workspace is missing. Run `pnpm db:seed` first.");
     }
-    await context.addCookies([{ name: "qa_workspace", value: demo.workspace.id, url: BASE_URL, httpOnly: true }]);
+    workspaceId = demo.workspace.id;
+    const project = (await api.projects(workspaceId)).find((candidate) => candidate.key === DEMO.projectKey);
+    if (!project) {
+      throw new Error(`The demo project ${DEMO.projectKey} is missing. Run \`pnpm db:seed\` first.`);
+    }
+    projectId = project.id;
+    await context.addCookies([
+      { name: "qa_workspace", value: workspaceId, url: BASE_URL, httpOnly: true },
+      { name: "qa_project", value: projectId, url: BASE_URL, httpOnly: true },
+    ]);
   });
 
   test("dashboard", async ({ page }) => {
@@ -53,5 +73,27 @@ test.describe("signed in as the demo user", () => {
     await page.goto("/settings/projects");
     await expect(page.getByRole("table", { name: /^Active projects/ })).toBeVisible();
     await capture(page, "projects");
+  });
+
+  test("test case library", async ({ page }) => {
+    await page.goto("/tests/cases");
+    await expect(page.getByRole("table", { name: "Test cases" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: /^Payment / })).toBeVisible();
+    await capture(page, "test-cases");
+  });
+
+  test("test case", async ({ page }) => {
+    const [demoCase] = await api.searchCases(workspaceId, projectId, DEMO.caseTitle);
+    if (!demoCase) {
+      throw new Error(`The demo case "${DEMO.caseTitle}" is missing. Run \`pnpm db:seed\` first.`);
+    }
+    await page.goto(`/tests/cases/${demoCase.key}`);
+    await page.getByRole("tab", { name: /^Steps/ }).click();
+    await expect(page.getByRole("listitem", { name: "Step 1", exact: true })).toBeVisible();
+    await capture(page, "test-case");
+
+    await page.getByRole("tab", { name: /^History/ }).click();
+    await expect(page.getByText(/^Changes from v\d+ to v\d+\.$/)).toBeVisible();
+    await capture(page, "test-case-history");
   });
 });

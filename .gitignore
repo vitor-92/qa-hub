@@ -33,5 +33,9 @@ lcov.info
 .DS_Store
 Thumbs.db
 
+# local evidence storage (STORAGE_BACKEND=fs)
+/data/
+/apps/api/data/
+
 # local agent state
 .claude/settings.local.json

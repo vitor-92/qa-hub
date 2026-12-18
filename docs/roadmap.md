@@ -50,11 +50,14 @@ Modeled on what teams use Zephyr Scale for:
 
 ## Then: test data
 
-Generators in the spirit of 4Devs, implemented in Rust and compiled to
-WebAssembly so they run in the browser offline and on the server in bulk:
-CPF, CNPJ, RG, CNH, voter ID, PIS, RENAVAM, vehicle plates, bank accounts
-with check digits, credit card numbers (Luhn), addresses and CEP, people and
-companies, plus validators for each. Bulk export to CSV and JSON.
+The generators, validators and exports are done (server-side, in
+`crates/datagen`). Next:
+
+- compile the crate to WebAssembly so single values are generated in the
+  browser, offline;
+- state registration rules for the remaining states;
+- check digits verified against official sources for more banks;
+- saved data sets that test cases can reference.
 
 ## Then: integrations and docs
 

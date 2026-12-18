@@ -11,18 +11,19 @@ agents to work on the parts that are slow to do by hand: reading a
 repository to find what is not tested, judging whether the existing tests can
 be trusted, and turning requirements or code into executable test cases.
 
-> Status: foundation, the AI layer with AI Studio and Repo Quality in the
-> app, test management (case library, test cycles, executions with evidence
-> and reports), and Jira and Confluence with a Docs module are in place (see
+> Status: every module works end to end: AI Studio and Repo Quality, test
+> management (case library, cycles, executions with evidence, reports), test
+> data, and Jira and Confluence with a Docs module (see
 > [what works today](#what-works-today)). The Atlassian integrations are
-> verified against a mock Atlassian server, not a live site yet. Test data in
-> the app is next; see the [roadmap](docs/roadmap.md).
+> verified against a mock Atlassian server, not a live site yet. What comes
+> next is in the [roadmap](docs/roadmap.md).
 
 | | |
 |---|---|
 | ![Execution player with step results, a screenshot attached to a failed step and a linked Jira defect](docs/screenshots/execution-player.png) | ![A test cycle with its stacked progress bar, pass rate and executions](docs/screenshots/test-cycle.png) |
 | ![Dashboard of the seeded "Acme QA" workspace with active cycles, the latest pass rate and flaky cases](docs/screenshots/dashboard.png) | ![Test case library with the folder tree, filters and the case table](docs/screenshots/test-cases.png) |
-| ![Members settings with a role picker per member](docs/screenshots/members.png) | ![Projects settings with the create form and active projects](docs/screenshots/projects.png) |
+| ![AI Studio review step: generated test cases as editable cards before they are saved to the library](docs/screenshots/ai-studio-review.png) | ![Repo Quality: measured facts from qa-analyze next to the AI's assessment](docs/screenshots/repo-quality-measured.png) |
+| ![Test Data: a batch of generated people with valid CPF, RG and address](docs/screenshots/test-data.png) | ![Integrations page connected to an Atlassian site with per-project Jira and Confluence settings](docs/screenshots/integrations.png) |
 
 <sub>Screenshots of the seeded demo data, captured by the Playwright suite
 (`pnpm --filter @qa-hub/e2e screenshots`).</sub>
@@ -51,6 +52,9 @@ be trusted, and turning requirements or code into executable test cases.
   step from the keyboard, attach screenshots, link defects, and read the
   pass rate, trends, requirement coverage and flaky cases in the reports
   (details [below](#test-cycles-and-reports)).
+- **Test data**, in the spirit of 4Devs (details [below](#test-data)):
+  Brazilian documents, cards, bank accounts, addresses, people and
+  companies, generated and validated by a Rust crate.
 - **Jira, Confluence and Docs**: Jira bugs from failed executions with their
   evidence, live Jira status on cases and executions, and test documents
   written in QA Hub and published to Confluence (details
@@ -183,6 +187,26 @@ Tests > Cycles runs the library:
 
 Design notes: [data model](docs/architecture.md#test-cycles-and-executions)
 and [ADR 0008](docs/adr/0008-evidence-storage.md) on evidence storage.
+
+### Test data
+
+Generators and validators for the data QA needs every day, built on
+[`crates/datagen`](crates/datagen/README.md), a Rust crate with check-digit
+rules tested against published examples and property tests.
+
+- **16 kinds**: CPF, CNPJ (including the alphanumeric CNPJ issued from July
+  2026), RG, CNH, voter ID, PIS, RENAVAM, civil registry certificates, state
+  registration (SP, RJ, MG), vehicle plates (old and Mercosul), credit cards
+  for six brands (Luhn), bank accounts, CEP, addresses, people and companies.
+- **Reproducible batches**: every batch returns its seed and reference date,
+  so the same data can be generated again for a bug report. Up to 10,000 items
+  per batch.
+- **Exports** to CSV, JSON and SQL `INSERT`s, and a **validator** that
+  auto-detects the document type, checks one value or a thousand lines, and
+  explains why a value is invalid (wrong check digit, wrong length, repeated
+  digits).
+
+![Test Data page with the generator list, the options for a person and four generated people](docs/screenshots/test-data.png)
 
 ### Jira, Confluence and Docs
 
@@ -386,6 +410,9 @@ apps/api            Rust API (Axum, SQLx, utoipa)
 apps/web            Next.js web app
 apps/agents         AI task runner, providers, evals
 apps/e2e            Playwright end-to-end suite and README screenshots
+crates/datagen      Brazilian test data generators and validators
+crates/repo-analyzer qa-analyze: static test inventory of a repository
+crates/atlassian    Jira Cloud and Confluence client, Markdown to ADF/storage
 packages/api-client Types generated from the API's OpenAPI document
 plugins/qa-hub      QA skills and subagents (Claude Code plugin)
 docs/               Architecture, ADRs, agent design, roadmap

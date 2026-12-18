@@ -13,6 +13,9 @@ data generation, and integrations with Jira, Confluence and GitHub.
 | `apps/agents` | AI task runner and its internal HTTP API | TypeScript, Claude Agent SDK, Hono, zod |
 | `apps/e2e` | End-to-end suite and README screenshots | Playwright, TypeScript |
 | `packages/api-client` | TypeScript types generated from the API's OpenAPI document | openapi-typescript |
+| `crates/datagen` | Brazilian test data generators and validators | Rust |
+| `crates/repo-analyzer` | `qa-analyze`: static test inventory the audit agents start from | Rust |
+| `crates/atlassian` | Jira Cloud v3 / Confluence v2 client, Markdown to ADF and storage | Rust, reqwest |
 | `plugins/qa-hub` | QA skills and subagents, in Claude Code plugin format | Markdown |
 | `docs/` | Architecture, ADRs, agent design | |
 

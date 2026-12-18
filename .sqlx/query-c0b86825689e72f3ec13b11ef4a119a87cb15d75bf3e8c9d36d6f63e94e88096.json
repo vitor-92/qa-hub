@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into test_case_counters as counter (project_id, next_number)\n        values ($1, 1 + $2)\n        on conflict (project_id)\n            do update set next_number = counter.next_number + $2\n        returning next_number - $2 as \"first!\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "first!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "c0b86825689e72f3ec13b11ef4a119a87cb15d75bf3e8c9d36d6f63e94e88096"
+}

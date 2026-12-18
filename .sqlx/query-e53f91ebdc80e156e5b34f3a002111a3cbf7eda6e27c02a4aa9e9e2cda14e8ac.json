@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                update test_folders set position = position + 1\n                where project_id = $1 and parent_id is not distinct from $2\n                  and position >= $3 and id <> $4\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e53f91ebdc80e156e5b34f3a002111a3cbf7eda6e27c02a4aa9e9e2cda14e8ac"
+}

@@ -66,6 +66,8 @@ pub struct WorkspaceDetail {
     pub member_count: i64,
     /// Projects that are not archived.
     pub active_project_count: i64,
+    /// Test cases that are not archived, in projects that are not archived.
+    pub test_case_count: i64,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -201,6 +203,8 @@ pub async fn get(
         .ok_or(ApiError::NotFound("workspace"))?;
     let member_count = db::workspaces::count_members(&state.db, workspace_id).await?;
     let active_project_count = db::projects::count_active(&state.db, workspace_id).await?;
+    let test_case_count =
+        db::test_cases::count_active_in_workspace(&state.db, workspace_id).await?;
 
     Ok(Json(WorkspaceDetail {
         workspace: workspace.into(),
@@ -209,6 +213,7 @@ pub async fn get(
         grantable_roles: role.grantable_roles(),
         member_count,
         active_project_count,
+        test_case_count,
     }))
 }
 

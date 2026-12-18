@@ -1,0 +1,391 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select c.id, c.project_id, c.number, c.key, c.folder_id, c.title, c.objective,\n               c.preconditions,\n               c.priority as \"priority: Priority\", c.status as \"status: Status\",\n               c.type as \"case_type: CaseType\", c.automation as \"automation: Automation\",\n               c.labels, c.estimated_minutes, c.owner_id, o.name as \"owner_name?\",\n               c.source as \"source: Source\", c.source_meta, c.version,\n               c.created_by, cb.name as \"created_by_name?\",\n               c.updated_by, ub.name as \"updated_by_name?\",\n               c.created_at, c.updated_at, c.archived_at\n        from test_cases c\n        left join users o on o.id = c.owner_id\n        left join users cb on cb.id = c.created_by\n        left join users ub on ub.id = c.updated_by\n        where c.project_id = $1 and c.id = any($2)\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "folder_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "folder_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "objective",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "objective"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "preconditions",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "preconditions"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "priority: Priority",
+        "type_info": {
+          "Custom": {
+            "name": "test_case_priority",
+            "kind": {
+              "Enum": [
+                "critical",
+                "high",
+                "medium",
+                "low"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "priority"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "status: Status",
+        "type_info": {
+          "Custom": {
+            "name": "test_case_status",
+            "kind": {
+              "Enum": [
+                "draft",
+                "ready",
+                "deprecated"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "case_type: CaseType",
+        "type_info": {
+          "Custom": {
+            "name": "test_case_type",
+            "kind": {
+              "Enum": [
+                "functional",
+                "smoke",
+                "regression",
+                "integration",
+                "e2e",
+                "performance",
+                "security",
+                "usability",
+                "accessibility"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "automation: Automation",
+        "type_info": {
+          "Custom": {
+            "name": "test_automation",
+            "kind": {
+              "Enum": [
+                "manual",
+                "automated",
+                "to_automate"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "automation"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "labels",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "labels"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "estimated_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "estimated_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "owner_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "owner_id"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "owner_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "source: Source",
+        "type_info": {
+          "Custom": {
+            "name": "test_case_source",
+            "kind": {
+              "Enum": [
+                "manual",
+                "ai",
+                "import"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "source_meta",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "source_meta"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "created_by_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "updated_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "updated_by"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "updated_by_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "archived_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "19e91fa58bfb46c816ad227fe5e0969c7c1b062e9138a663d0ed1219a7e237c0"
+}

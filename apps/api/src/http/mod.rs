@@ -4,6 +4,7 @@ mod auth;
 mod dto;
 mod health;
 mod projects;
+mod test_cases;
 mod validation;
 mod workspaces;
 
@@ -39,6 +40,7 @@ mod tags {
     pub const AUTH: &str = "auth";
     pub const WORKSPACES: &str = "workspaces";
     pub const PROJECTS: &str = "projects";
+    pub const TEST_CASES: &str = "test-cases";
 }
 
 #[derive(OpenApi)]
@@ -53,6 +55,7 @@ mod tags {
         (name = tags::AUTH, description = "Sign up, sign in and the current session"),
         (name = tags::WORKSPACES, description = "Workspaces and their members"),
         (name = tags::PROJECTS, description = "Projects inside a workspace"),
+        (name = tags::TEST_CASES, description = "The test case library of a project: folders, cases, versions, bulk edits and CSV"),
     )
 )]
 struct ApiDoc;
@@ -86,6 +89,26 @@ fn api_router() -> OpenApiRouter<AppState> {
         ))
         .routes(routes!(projects::list, projects::create))
         .routes(routes!(projects::update))
+        .routes(routes!(
+            test_cases::folders::list,
+            test_cases::folders::create
+        ))
+        .routes(routes!(
+            test_cases::folders::rename,
+            test_cases::folders::delete
+        ))
+        .routes(routes!(test_cases::folders::move_folder))
+        .routes(routes!(test_cases::cases::list, test_cases::cases::create))
+        .routes(routes!(test_cases::cases::bulk_update))
+        .routes(routes!(test_cases::transfer::export))
+        .routes(routes!(test_cases::transfer::import))
+        .routes(routes!(test_cases::cases::get, test_cases::cases::update))
+        .routes(routes!(test_cases::cases::archive))
+        .routes(routes!(test_cases::cases::restore))
+        .routes(routes!(test_cases::cases::duplicate))
+        .routes(routes!(test_cases::history::list))
+        .routes(routes!(test_cases::history::get))
+        .routes(routes!(test_cases::history::restore))
 }
 
 /// The OpenAPI document, generated from the same route definitions the server

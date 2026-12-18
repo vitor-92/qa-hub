@@ -34,7 +34,12 @@ pub struct TestApp {
 
 pub struct TestResponse {
     pub status: StatusCode,
+    /// The body parsed as JSON, or `Null` when it is not JSON.
     pub body: Value,
+    /// The raw body.
+    pub text: String,
+    pub content_type: Option<String>,
+    pub content_disposition: Option<String>,
     /// Raw `Set-Cookie` header, when the response set one.
     pub set_cookie: Option<String>,
 }
@@ -92,6 +97,25 @@ impl TestApp {
         self.send(Method::DELETE, path, None, cookie).await
     }
 
+    /// Sends `body` as is, with the given content type.
+    pub async fn post_raw(
+        &self,
+        path: &str,
+        content_type: &str,
+        body: impl Into<Vec<u8>>,
+        cookie: Option<&str>,
+    ) -> TestResponse {
+        let mut request = Request::builder()
+            .method(Method::POST)
+            .uri(path)
+            .header(header::CONTENT_TYPE, content_type);
+        if let Some(cookie) = cookie {
+            request = request.header(header::COOKIE, cookie);
+        }
+        self.dispatch(request.body(Body::from(body.into())).unwrap())
+            .await
+    }
+
     async fn send(
         &self,
         method: Method,
@@ -110,20 +134,31 @@ impl TestApp {
             None => request.body(Body::empty()),
         }
         .unwrap();
+        self.dispatch(request).await
+    }
 
+    async fn dispatch(&self, request: Request<Body>) -> TestResponse {
         let response = self.router.clone().oneshot(request).await.unwrap();
 
         let status = response.status();
-        let set_cookie = response
-            .headers()
-            .get(header::SET_COOKIE)
-            .map(|value| value.to_str().unwrap().to_owned());
+        let header_value = |name| {
+            response
+                .headers()
+                .get(name)
+                .map(|value: &axum::http::HeaderValue| value.to_str().unwrap().to_owned())
+        };
+        let set_cookie = header_value(header::SET_COOKIE);
+        let content_type = header_value(header::CONTENT_TYPE);
+        let content_disposition = header_value(header::CONTENT_DISPOSITION);
         let bytes = response.into_body().collect().await.unwrap().to_bytes();
         let body = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
 
         TestResponse {
             status,
             body,
+            text: String::from_utf8_lossy(&bytes).into_owned(),
+            content_type,
+            content_disposition,
             set_cookie,
         }
     }
@@ -184,5 +219,61 @@ impl TestApp {
             )
             .await;
         assert_eq!(response.status, StatusCode::NO_CONTENT, "{}", response.body);
+    }
+}
+
+/// A project with a test case library, owned by `owner`.
+pub struct Library {
+    pub workspace_id: String,
+    pub project_id: String,
+}
+
+impl Library {
+    /// `/v1/workspaces/{w}/projects/{p}` followed by `rest`.
+    pub fn path(&self, rest: &str) -> String {
+        format!(
+            "/v1/workspaces/{}/projects/{}{rest}",
+            self.workspace_id, self.project_id
+        )
+    }
+}
+
+impl TestApp {
+    /// Creates a project in `owner`'s personal workspace for test case tests.
+    pub async fn library(&self, owner: &TestUser, key: &str) -> Library {
+        let project_id = self
+            .create_project(owner, key, &format!("Project {key}"))
+            .await;
+        Library {
+            workspace_id: owner.workspace_id.clone(),
+            project_id,
+        }
+    }
+
+    pub async fn create_folder(
+        &self,
+        owner: &TestUser,
+        library: &Library,
+        name: &str,
+        parent_id: Option<&str>,
+    ) -> String {
+        let response = self
+            .post(
+                &library.path("/folders"),
+                json!({ "name": name, "parent_id": parent_id }),
+                Some(&owner.cookie),
+            )
+            .await;
+        assert_eq!(response.status, StatusCode::CREATED, "{}", response.body);
+        response.body["id"].as_str().unwrap().to_owned()
+    }
+
+    /// Creates a test case from `body` and returns it.
+    pub async fn create_case(&self, owner: &TestUser, library: &Library, body: Value) -> Value {
+        let response = self
+            .post(&library.path("/cases"), body, Some(&owner.cookie))
+            .await;
+        assert_eq!(response.status, StatusCode::CREATED, "{}", response.body);
+        response.body
     }
 }

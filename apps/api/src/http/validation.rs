@@ -69,3 +69,14 @@ where
     let raw = <Option<String> as serde::Deserialize>::deserialize(deserializer)?;
     Ok(raw.map(|value| value.trim().to_owned()))
 }
+
+/// For optional fields where `null` means something: a missing field is
+/// `None`, `null` is `Some(None)` and a value is `Some(Some(value))`. Use as
+/// `#[serde(default, deserialize_with = "double_option")]`.
+pub fn double_option<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::Deserialize<'de>,
+{
+    <Option<T> as serde::Deserialize>::deserialize(deserializer).map(Some)
+}

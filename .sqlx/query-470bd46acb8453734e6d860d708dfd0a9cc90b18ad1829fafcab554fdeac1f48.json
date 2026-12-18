@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select count(*) as \"count!\"\n        from test_cases c\n        where c.project_id = $1\n          and (c.archived_at is not null) = $2\n          and ($3::uuid[] is null or c.folder_id = any($3))\n          and (not $4 or c.folder_id is null)\n          and (cardinality($5::text[]) = 0 or c.status::text = any($5))\n          and (cardinality($6::text[]) = 0 or c.priority::text = any($6))\n          and (cardinality($7::text[]) = 0 or c.type::text = any($7))\n          and (cardinality($8::text[]) = 0 or c.automation::text = any($8))\n          and (cardinality($9::text[]) = 0 or c.labels && $9)\n          and ($10::uuid is null or c.owner_id = $10)\n          and ($11::text is null or c.key ilike $11 or c.title ilike $11)\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "UuidArray",
+        "Bool",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "470bd46acb8453734e6d860d708dfd0a9cc90b18ad1829fafcab554fdeac1f48"
+}

@@ -472,17 +472,6 @@
         "Plano priorizado dos casos de teste que ainda precisam ser escritos"
       ]
     },
-    "testCases": {
-      "title": "Casos de teste",
-      "description": "A biblioteca de casos de teste, com pastas, passos, prioridades e etiquetas.",
-      "emptyTitle": "Nenhum caso de teste ainda",
-      "emptyBody": "Aqui vai ficar a biblioteca usada por todos os ciclos de teste, organizada em pastas e escrita em passos com resultado esperado.",
-      "capabilities": [
-        "Pastas que organizam os casos por área do produto",
-        "Passos com resultado esperado e pré-condições",
-        "Prioridade e etiquetas em cada caso, para filtrar a biblioteca"
-      ]
-    },
     "testCycles": {
       "title": "Ciclos de teste",
       "description": "Planeje ciclos de teste, execute os casos e reporte os resultados com evidências.",
@@ -516,6 +505,344 @@
         "Confluence: publique os documentos escritos em Documentação",
         "GitHub: dê ao AI Studio e à Qualidade de repositórios acesso aos seus repositórios"
       ]
+    }
+  },
+  "testCases": {
+    "title": "Casos de teste",
+    "description": "A biblioteca de casos de teste do projeto: pastas, passos, todas as versões guardadas e importação e exportação em CSV.",
+    "projectPicker": {
+      "label": "Projeto"
+    },
+    "noProject": {
+      "title": "Nenhum projeto ainda",
+      "body": "Os casos de teste ficam dentro de um projeto. Crie um para começar a biblioteca.",
+      "bodyReadOnly": "Os casos de teste ficam dentro de um projeto. Peça para um admin do workspace criar um.",
+      "action": "Criar projeto"
+    },
+    "toolbar": {
+      "newCase": "Novo caso",
+      "importExport": "Importar / exportar"
+    },
+    "enums": {
+      "priority": {
+        "critical": "Crítica",
+        "high": "Alta",
+        "medium": "Média",
+        "low": "Baixa"
+      },
+      "status": {
+        "draft": "Rascunho",
+        "ready": "Pronto",
+        "deprecated": "Obsoleto"
+      },
+      "type": {
+        "functional": "Funcional",
+        "smoke": "Smoke",
+        "regression": "Regressão",
+        "integration": "Integração",
+        "e2e": "Ponta a ponta",
+        "performance": "Desempenho",
+        "security": "Segurança",
+        "usability": "Usabilidade",
+        "accessibility": "Acessibilidade"
+      },
+      "automation": {
+        "manual": "Manual",
+        "automated": "Automatizado",
+        "to_automate": "A automatizar"
+      },
+      "linkKind": {
+        "jira_issue": "Issue do Jira",
+        "url": "Link",
+        "confluence_page": "Página do Confluence"
+      },
+      "change": {
+        "created": "Criação",
+        "edited": "Edição",
+        "restored": "Restauração",
+        "imported": "Importação",
+        "bulk_edited": "Edição em massa"
+      }
+    },
+    "folders": {
+      "heading": "Pastas",
+      "new": "Nova",
+      "all": "Todos os casos",
+      "root": "Sem pasta",
+      "expand": "Expandir {name}",
+      "collapse": "Recolher {name}",
+      "caseCount": "{count, plural, one {# caso} other {# casos}}",
+      "actions": "Ações da pasta {name}",
+      "newSubfolder": "Nova subpasta",
+      "rename": "Renomear",
+      "move": "Mover",
+      "delete": "Excluir",
+      "createTitle": "Nova pasta",
+      "createInTitle": "Nova pasta em {name}",
+      "renameTitle": "Renomear pasta",
+      "moveTitle": "Mover {name}",
+      "deleteTitle": "Excluir {name}?",
+      "deleteBody": "Só dá para excluir uma pasta vazia. Mova os casos e subpastas dela para outro lugar antes.",
+      "nameLabel": "Nome da pasta",
+      "nameHint": "Até 120 caracteres. Pastas no mesmo nível precisam de nomes diferentes.",
+      "nameRequired": "Informe um nome.",
+      "nameTooLong": "Use no máximo 120 caracteres.",
+      "nameSlash": "O nome da pasta não pode ter barra.",
+      "moveLabel": "Colocar em",
+      "topLevel": "Nível principal",
+      "create": "Criar pasta",
+      "save": "Salvar",
+      "moveAction": "Mover pasta",
+      "deleteAction": "Excluir pasta",
+      "cancel": "Cancelar",
+      "saving": "Salvando…",
+      "feedback": {
+        "created": "Pasta {name} criada.",
+        "renamed": "Pasta renomeada para {name}.",
+        "moved": "Pasta {name} movida.",
+        "deleted": "Pasta {name} excluída."
+      }
+    },
+    "filters": {
+      "label": "Filtrar casos",
+      "search": "Buscar casos",
+      "searchPlaceholder": "Buscar por chave ou título",
+      "searchAction": "Buscar",
+      "status": "Status",
+      "priority": "Prioridade",
+      "type": "Tipo",
+      "automation": "Automação",
+      "owner": "Responsável",
+      "any": "Todos",
+      "anyOwner": "Qualquer responsável",
+      "clearFacet": "Limpar",
+      "labelFilter": "Etiqueta",
+      "removeLabel": "Remover filtro de etiqueta",
+      "archived": "Só arquivados",
+      "subfolders": "Incluir subpastas",
+      "clear": "Limpar filtros"
+    },
+    "table": {
+      "caption": "Casos de teste",
+      "selectAll": "Selecionar todos os casos desta página",
+      "select": "Selecionar {key}",
+      "sortBy": "Ordenar por {column}",
+      "columns": {
+        "key": "Chave",
+        "title": "Título",
+        "priority": "Prioridade",
+        "status": "Status",
+        "type": "Tipo",
+        "automation": "Automação",
+        "owner": "Responsável",
+        "updated": "Atualizado"
+      },
+      "archived": "Arquivado",
+      "filterByLabel": "Mostrar casos com a etiqueta {label}",
+      "steps": "{count, plural, =0 {Sem passos} one {# passo} other {# passos}}",
+      "noOwner": "Sem responsável"
+    },
+    "pagination": {
+      "label": "Páginas",
+      "summary": "{from}–{to} de {total}",
+      "page": "Página {page} de {pages}",
+      "previous": "Anterior",
+      "next": "Próxima"
+    },
+    "empty": {
+      "libraryTitle": "Nenhum caso de teste ainda",
+      "libraryBody": "Crie o primeiro caso ou importe um CSV exportado de outra ferramenta.",
+      "libraryBodyReadOnly": "Os casos escritos pelo seu time vão aparecer aqui.",
+      "filteredTitle": "Nenhum caso encontrado",
+      "filteredBody": "Tente outra busca ou limpe os filtros.",
+      "folderTitle": "Nada aqui ainda",
+      "folderBody": "Crie um caso nesta pasta ou traga casos para cá com a edição em massa.",
+      "folderBodyReadOnly": "Esta pasta não tem casos."
+    },
+    "bulk": {
+      "label": "Ações em massa",
+      "selected": "{count, plural, one {# caso selecionado} other {# casos selecionados}}",
+      "edit": "Editar selecionados",
+      "clear": "Limpar seleção",
+      "title": "Editar {count, plural, one {# caso} other {# casos}}",
+      "description": "Todos os casos selecionados mudam juntos, ou nenhum muda.",
+      "folder": "Mover para a pasta",
+      "status": "Definir status",
+      "priority": "Definir prioridade",
+      "keep": "Manter como está",
+      "root": "Sem pasta",
+      "nothing": "Escolha pelo menos uma alteração.",
+      "cancel": "Cancelar",
+      "apply": "Aplicar",
+      "applying": "Aplicando…",
+      "done": "{count, plural, one {# caso atualizado.} other {# casos atualizados.}}"
+    },
+    "csv": {
+      "title": "Importar e exportar",
+      "description": "CSV com uma linha por passo, nas colunas usadas pela maioria das ferramentas de gestão de testes.",
+      "exportTitle": "Exportar",
+      "exportBody": "{count, plural, =0 {Nenhum caso atende aos filtros atuais.} one {Baixa o caso que atende aos filtros atuais.} other {Baixa os # casos que atendem aos filtros atuais.}}",
+      "exportAction": "Baixar CSV",
+      "importTitle": "Importar",
+      "importBody": "Linhas com a chave de um caso existente atualizam esse caso; as demais viram casos novos. Pastas que não existem são criadas. Nada muda até o arquivo inteiro estar válido.",
+      "chooseFile": "Escolher arquivo CSV",
+      "check": "Verificar arquivo",
+      "checking": "Verificando…",
+      "tooLarge": "O arquivo passa de 2 MB. Divida-o e importe as partes.",
+      "errorsSummary": "{count, plural, one {O arquivo tem # problema. Corrija e verifique de novo; nada foi importado.} other {O arquivo tem # problemas. Corrija e verifique de novo; nada foi importado.}}",
+      "errorsCaption": "Problemas encontrados no arquivo",
+      "rowsCaption": "O que a importação vai fazer",
+      "summary": "Pronto para importar: {created, plural, one {# novo} other {# novos}}, {updated, plural, one {# atualizado} other {# atualizados}}, {unchanged} sem mudança, {folders, plural, one {# pasta nova} other {# pastas novas}}.",
+      "columns": {
+        "row": "Linha",
+        "column": "Coluna",
+        "problem": "Problema",
+        "action": "Ação",
+        "key": "Chave",
+        "title": "Título",
+        "folder": "Pasta",
+        "steps": "Passos"
+      },
+      "actions": {
+        "create": "Novo",
+        "update": "Atualizar",
+        "unchanged": "Sem mudança"
+      },
+      "importAction": "{count, plural, one {Importar # caso} other {Importar # casos}}",
+      "importing": "Importando…",
+      "close": "Fechar",
+      "imported": "Importação concluída: {created, plural, one {# novo} other {# novos}}, {updated, plural, one {# atualizado} other {# atualizados}}, {folders, plural, one {# pasta nova} other {# pastas novas}}."
+    },
+    "form": {
+      "detailsLegend": "Detalhes do caso",
+      "title": "Título",
+      "objective": "Objetivo",
+      "preconditions": "Pré-condições",
+      "priority": "Prioridade",
+      "status": "Status",
+      "type": "Tipo",
+      "automation": "Automação",
+      "folder": "Pasta",
+      "noFolder": "Sem pasta",
+      "owner": "Responsável",
+      "noOwner": "Sem responsável",
+      "estimate": "Estimativa (minutos)",
+      "estimateHint": "Opcional.",
+      "labels": "Etiquetas",
+      "labelsHint": "Separe com vírgulas ou espaços.",
+      "conflict": "Outra pessoa alterou este caso enquanto você editava. Recarregue para ver a versão dela; suas alterações não salvas serão perdidas.",
+      "reload": "Recarregar",
+      "fixFields": "Alguns campos precisam de atenção. Confira os campos destacados.",
+      "problems": {
+        "titleRequired": "Informe um título.",
+        "estimateInvalid": "Informe minutos inteiros, de 1 a 10080.",
+        "stepActionRequired": "Descreva a ação deste passo."
+      }
+    },
+    "steps": {
+      "legend": "Passos",
+      "empty": "Nenhum passo ainda.",
+      "stepLabel": "Passo {number}",
+      "action": "Ação",
+      "testData": "Dados de teste",
+      "expected": "Resultado esperado",
+      "moveUp": "Mover o passo {number} para cima",
+      "moveDown": "Mover o passo {number} para baixo",
+      "insertBelow": "Adicionar um passo depois do passo {number}",
+      "remove": "Remover o passo {number}",
+      "add": "Adicionar passo"
+    },
+    "links": {
+      "legend": "Links",
+      "empty": "Nenhum link ainda. Vincule a issue do Jira, o requisito ou a especificação que este caso cobre.",
+      "linkLabel": "Link {number}",
+      "kind": "Tipo",
+      "ref": "Referência",
+      "linkTitle": "Título",
+      "placeholders": {
+        "jira_issue": "CHK-123",
+        "url": "https://…",
+        "confluence_page": "https://…/wiki/… ou id da página"
+      },
+      "remove": "Remover o link {number}",
+      "add": "Adicionar link"
+    },
+    "create": {
+      "title": "Novo caso de teste",
+      "description": "Em {project}. Ele começa na versão 1; cada alteração depois disso guarda a versão anterior.",
+      "details": "Detalhes",
+      "steps": "Passos",
+      "links": "Links",
+      "cancel": "Cancelar",
+      "submit": "Criar caso",
+      "creating": "Criando…"
+    },
+    "detail": {
+      "breadcrumb": "Localização",
+      "library": "Casos de teste",
+      "archived": "Arquivado",
+      "meta": "Versão {version} · atualizado em {date} por {author}",
+      "someone": "alguém",
+      "duplicate": "Duplicar",
+      "archive": "Arquivar",
+      "restore": "Restaurar",
+      "saveFirst": "Salve ou descarte suas alterações antes.",
+      "archivedNotice": "Caso arquivado. Ele não aparece mais na biblioteca.",
+      "restored": "Caso de volta à biblioteca.",
+      "archivedReadOnly": "Este caso está arquivado. Restaure-o para editar.",
+      "projectArchived": "Este projeto está arquivado, então os casos dele são somente leitura.",
+      "tabsLabel": "Seções do caso",
+      "tabs": {
+        "details": "Detalhes",
+        "steps": "Passos",
+        "links": "Links",
+        "history": "Histórico"
+      },
+      "unsaved": "Alterações não salvas",
+      "discard": "Descartar",
+      "save": "Salvar alterações",
+      "saving": "Salvando…",
+      "savedVersion": "Salvo como versão {version}.",
+      "savedNoVersion": "Salvo. O conteúdo não mudou, então não foi preciso criar uma versão nova.",
+      "restoredVersion": "Restaurado como versão {version}."
+    },
+    "history": {
+      "versionsTitle": "Versões",
+      "columns": {
+        "version": "Versão",
+        "change": "Alteração",
+        "author": "Por",
+        "date": "Quando",
+        "actions": "Ações",
+        "field": "Campo"
+      },
+      "current": "Atual",
+      "restoredFrom": "da v{version}",
+      "unknownAuthor": "Desconhecido",
+      "restore": "Restaurar",
+      "restoreLabel": "Restaurar a versão {version}",
+      "compareTitle": "Comparar versões",
+      "from": "De",
+      "to": "Para",
+      "versionOption": "v{version} · {date}",
+      "versionLabel": "v{version}",
+      "loading": "Carregando versões…",
+      "differences": "Mudanças da v{from} para a v{to}.",
+      "identical": "A v{from} e a v{to} têm o mesmo conteúdo.",
+      "onlyChanges": "Mostrar só as mudanças",
+      "fieldsCaption": "Campos",
+      "stepsCaption": "Passos",
+      "linksCaption": "Links",
+      "changed": "alterado",
+      "noStep": "Não existe na {version}",
+      "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+      "formerMember": "Ex-membro",
+      "kinds": {
+        "same": "sem mudança",
+        "added": "adicionado",
+        "removed": "removido",
+        "changed": "alterado"
+      }
     }
   },
   "settings": {
@@ -660,7 +987,12 @@
       "userNotFound": "Nenhuma conta do QA Hub usa este e-mail. Peça para a pessoa se cadastrar antes.",
       "memberNotFound": "Esta pessoa não é mais membro. Recarregue a página para ver os dados atualizados.",
       "keyTaken": "Outro projeto deste workspace já usa esta chave.",
-      "unknown": "Algo deu errado do nosso lado. Tente de novo em instantes."
+      "unknown": "Algo deu errado do nosso lado. Tente de novo em instantes.",
+      "versionConflict": "Outra pessoa alterou este caso nesse meio-tempo. Recarregue para ver a versão mais recente.",
+      "folderNotEmpty": "Esta pasta ainda tem casos ou subpastas. Mova-os para outro lugar antes.",
+      "projectArchived": "Este projeto está arquivado, então os casos de teste dele não podem mudar.",
+      "fileTooLarge": "O arquivo é grande demais. Divida-o e tente de novo.",
+      "folderNameTaken": "Já existe outra pasta com este nome neste nível."
     },
     "noWorkspace": "Crie ou entre em um workspace para gerenciar membros e projetos."
   },

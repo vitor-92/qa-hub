@@ -9,6 +9,9 @@ export interface RunData {
   viewer: TestUser;
   /** Owned by `owner`; `viewer` is a viewer in it and has it active. */
   sharedWorkspace: { id: string; name: string };
+  /** A project of the shared workspace with one test case, `sharedCase`. */
+  sharedProject: { id: string; key: string };
+  sharedCase: { key: string; title: string };
 }
 
 export function readRunData(): RunData {

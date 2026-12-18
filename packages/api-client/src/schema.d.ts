@@ -311,6 +311,277 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the test cases of a project, filtered, sorted and paged. */
+        get: operations["list"];
+        put?: never;
+        /** Create a test case. Its key is the next free `{PROJECT_KEY}-T{n}`. */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move many cases to a folder and set their status or priority, all in one
+         *     transaction. A status or priority change creates a version of each case
+         *     it changes; bulk edits do not check versions.
+         */
+        post: operations["bulk_update"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export the cases that match the list filters as CSV, one row per step. */
+        get: operations["export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import test cases from CSV, all or nothing.
+         * @description The body is the CSV file itself (`Content-Type: text/csv`, at most 2 MiB).
+         *     A row whose Key is an existing case of this project updates that case:
+         *     the columns in the file replace its values and, when the content changes,
+         *     it gets a new version. Any other row creates a case. Missing folders are
+         *     created. The report lists every problem by row and column; when there is
+         *     any, or with `dry_run=true`, nothing is written.
+         *
+         *     Updates do not carry a version: like a bulk edit, an import applies to
+         *     the cases as they are when it runs, replacing edits made after the file
+         *     was exported.
+         */
+        post: operations["import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A test case with its steps and links. */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a test case. A change to its content creates a new version. */
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive a test case. It leaves the default list but keeps its key and history. */
+        post: operations["archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy a test case into a new one, in the same folder. The copy starts at
+         *     version 1 as a draft, titled "… (copy)", and remembers its origin in
+         *     `source_meta.duplicated_from`.
+         */
+        post: operations["duplicate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring an archived test case back to the library. */
+        post: operations["restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the versions of a test case, newest first. */
+        get: operations["list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One version of a test case with its full content. */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/versions/{version}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring back the content of an earlier version. History is never rewritten:
+         *     the old content becomes a new version.
+         */
+        post: operations["restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List every folder of a project. Clients build the tree from `parent_id`. */
+        get: operations["list"];
+        put?: never;
+        /** Create a folder. */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/folders/{folder_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a folder and its subfolders. Only folders whose whole subtree holds
+         *     no test cases, archived ones included, can be deleted.
+         */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        /** Rename a folder. */
+        patch: operations["rename"];
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/folders/{folder_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a folder, with its subfolders and cases, under another parent.
+         * @description A folder cannot move into itself or into one of its own subfolders.
+         */
+        post: operations["move_folder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -327,20 +598,88 @@ export interface components {
             user: components["schemas"]["User"];
         };
         /**
+         * @description Whether the case runs by hand, is automated, or is planned for automation.
+         * @enum {string}
+         */
+        Automation: "manual" | "automated" | "to_automate";
+        /**
          * @description Supported banks.
          * @enum {string}
          */
         Bank: "banco_do_brasil" | "itau" | "bradesco" | "caixa" | "santander" | "inter" | "nubank";
+        /** @description The same change applied to many cases at once. */
+        BulkUpdateRequest: {
+            /** @description 1 to 500 cases of this project. */
+            case_ids: string[];
+            /**
+             * Format: uuid
+             * @description Move every case to this folder; `null` moves them to the root.
+             */
+            folder_id?: string | null;
+            priority?: components["schemas"]["Priority"] | null;
+            status?: components["schemas"]["Status"] | null;
+        };
+        BulkUpdateResult: {
+            /** @description Cases that actually changed (moved or got a new version). */
+            updated: number;
+        };
         /**
          * @description Card brands with a known prefix table.
          * @enum {string}
          */
         CardBrand: "visa" | "mastercard" | "amex" | "elo" | "hipercard" | "diners";
         /**
+         * @description Everything a version of a test case holds.
+         *
+         *     Snapshots written by older code are read back with this type too, so a
+         *     field added later must have a `#[serde(default)]`.
+         */
+        CaseContent: {
+            automation?: components["schemas"]["Automation"];
+            /** Format: int32 */
+            estimated_minutes?: number | null;
+            labels?: string[];
+            links?: components["schemas"]["Link"][];
+            objective?: string;
+            /**
+             * Format: uuid
+             * @description A member of the workspace responsible for the case.
+             */
+            owner_id?: string | null;
+            preconditions?: string;
+            priority?: components["schemas"]["Priority"];
+            status?: components["schemas"]["Status"];
+            steps?: components["schemas"]["Step"][];
+            title: string;
+            type?: components["schemas"]["CaseType"];
+        };
+        /**
+         * @description What kind of testing the case does.
+         * @enum {string}
+         */
+        CaseType: "functional" | "smoke" | "regression" | "integration" | "e2e" | "performance" | "security" | "usability" | "accessibility";
+        /**
          * @description Which certificate a matrícula belongs to.
          * @enum {string}
          */
         CertificateType: "birth" | "marriage" | "death";
+        /**
+         * @description Why a version was written.
+         * @enum {string}
+         */
+        ChangeKind: "created" | "edited" | "restored" | "imported" | "bulk_edited";
+        CreateFolderRequest: {
+            /**
+             * @description 1 to 120 characters, without `/`.
+             * @example Pix
+             */
+            name: string;
+            /**
+             * Format: uuid
+             * @description Parent folder; omit or `null` for a top-level folder.
+             */
+            parent_id?: string | null;
+        };
         CreateProjectRequest: {
             description?: string;
             /**
@@ -350,6 +689,38 @@ export interface components {
             key: string;
             /** @example Web Checkout */
             name: string;
+        };
+        CreateTestCaseRequest: {
+            automation?: components["schemas"]["Automation"];
+            /**
+             * Format: int32
+             * @description 1 to 10080 minutes.
+             */
+            estimated_minutes?: number | null;
+            /**
+             * Format: uuid
+             * @description Folder of this project; omit for the root.
+             */
+            folder_id?: string | null;
+            labels?: string[];
+            links?: components["schemas"]["Link"][];
+            objective?: string;
+            /**
+             * Format: uuid
+             * @description A member of the workspace.
+             */
+            owner_id?: string | null;
+            preconditions?: string;
+            priority?: components["schemas"]["Priority"];
+            /** @description `manual` (default) or `ai`. Imports go through the CSV endpoint. */
+            source?: components["schemas"]["Source"];
+            /** @description Where the case came from, e.g. `{ "agent_run_id": "…" }`. At most 4 KiB. */
+            source_meta?: Record<string, never> | null;
+            status?: components["schemas"]["Status"];
+            steps?: components["schemas"]["Step"][];
+            /** @example Card payment is declined for insufficient funds */
+            title: string;
+            type?: components["schemas"]["CaseType"];
         };
         CreateWorkspaceRequest: {
             /** @example Payments Squad */
@@ -638,6 +1009,43 @@ export interface components {
             version: string;
         };
         /**
+         * @description What the import does with one case of the file.
+         * @enum {string}
+         */
+        ImportAction: "create" | "update" | "unchanged";
+        ImportError: {
+            /** @description Column name, or `null` for a problem with the whole row or file. */
+            column?: string | null;
+            message: string;
+            row: number;
+        };
+        /**
+         * @description The outcome of an import. Nothing is written unless `applied` is true:
+         *     either the whole file is imported or none of it.
+         */
+        ImportReport: {
+            applied: boolean;
+            created: number;
+            dry_run: boolean;
+            errors: components["schemas"]["ImportError"][];
+            /** @description Folders the import creates (or would create), parents first. */
+            folders_created: string[];
+            rows: components["schemas"]["ImportRow"][];
+            unchanged: number;
+            updated: number;
+        };
+        ImportRow: {
+            action: components["schemas"]["ImportAction"];
+            /** @description `/`-separated folder path; empty for the root. */
+            folder: string;
+            /** @description The case's key: the existing one for updates, the new one once created. */
+            key?: string | null;
+            /** @description Spreadsheet row where the case starts (the header is row 1). */
+            row: number;
+            steps: number;
+            title: string;
+        };
+        /**
          * @description Why a value is not valid. `code` is stable; clients translate it.
          * @enum {string}
          */
@@ -682,6 +1090,21 @@ export interface components {
          * @enum {string}
          */
         KindOutput: "text" | "record";
+        /** @description A requirement, issue or page the case covers. */
+        Link: {
+            kind: components["schemas"]["LinkKind"];
+            /**
+             * @description Issue key, address or page id, depending on `kind`.
+             * @example PAY-123
+             */
+            ref: string;
+            title?: string;
+        };
+        /**
+         * @description What a link points at.
+         * @enum {string}
+         */
+        LinkKind: "jira_issue" | "url" | "confluence_page";
         LoginRequest: {
             /** @example ana@example.com */
             email: string;
@@ -704,6 +1127,18 @@ export interface components {
         Membership: {
             role: components["schemas"]["Role"];
             workspace: components["schemas"]["Workspace"];
+        };
+        MoveFolderRequest: {
+            /**
+             * Format: uuid
+             * @description New parent; `null` moves the folder to the top level.
+             */
+            parent_id?: string | null;
+            /**
+             * Format: int32
+             * @description Place among the new siblings, from 0. Omit to put it last.
+             */
+            position?: number | null;
         };
         OptionChoice: {
             /**
@@ -756,6 +1191,12 @@ export interface components {
          * @enum {string}
          */
         PlateFormat: "old" | "mercosul";
+        /**
+         * @description How much a failure of this case would hurt. Sorted from most to least
+         *     important, which is also the database enum's order.
+         * @enum {string}
+         */
+        Priority: "critical" | "high" | "medium" | "low";
         Project: {
             /**
              * Format: date-time
@@ -785,6 +1226,17 @@ export interface components {
             /** @example a long passphrase */
             password: string;
         };
+        RenameFolderRequest: {
+            /** @example Pix */
+            name: string;
+        };
+        RestoreVersionRequest: {
+            /**
+             * Format: int32
+             * @description The case's current version, as for an update.
+             */
+            version: number;
+        };
         /**
          * @description A member's role inside one workspace, from most to least privileged.
          * @enum {string}
@@ -795,6 +1247,123 @@ export interface components {
          * @enum {string}
          */
         Sex: "female" | "male";
+        /**
+         * @description Who wrote the case: a person, the AI Studio, or a CSV import.
+         * @enum {string}
+         */
+        Source: "manual" | "ai" | "import";
+        /**
+         * @description Lifecycle of a case: drafted, ready to be executed, or kept only for history.
+         * @enum {string}
+         */
+        Status: "draft" | "ready" | "deprecated";
+        /** @description One step: what to do, with which data, and what should happen. */
+        Step: {
+            /** @example Pay with the card 4000 0000 0000 0002 */
+            action: string;
+            /** @example The payment is declined with "Card declined" */
+            expected_result?: string;
+            test_data?: string;
+        };
+        /** @description A test case with its steps and links. */
+        TestCase: {
+            /**
+             * Format: date-time
+             * @description When the case was archived; `null` while it is active.
+             */
+            archived_at?: string | null;
+            automation: components["schemas"]["Automation"];
+            /** Format: date-time */
+            created_at: string;
+            created_by?: components["schemas"]["UserRef"] | null;
+            /** Format: int32 */
+            estimated_minutes?: number | null;
+            /**
+             * Format: uuid
+             * @description `null` when the case is at the project root.
+             */
+            folder_id?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example CHK-T12 */
+            key: string;
+            labels: string[];
+            links: components["schemas"]["Link"][];
+            objective: string;
+            owner?: components["schemas"]["UserRef"] | null;
+            preconditions: string;
+            priority: components["schemas"]["Priority"];
+            /** Format: uuid */
+            project_id: string;
+            source: components["schemas"]["Source"];
+            /** @description Where the case came from, such as the AI run that generated it. */
+            source_meta?: Record<string, never> | null;
+            status: components["schemas"]["Status"];
+            steps: components["schemas"]["Step"][];
+            /** @example Pix payment fails when the QR code has expired */
+            title: string;
+            type: components["schemas"]["CaseType"];
+            /** Format: date-time */
+            updated_at: string;
+            updated_by?: components["schemas"]["UserRef"] | null;
+            /**
+             * Format: int32
+             * @description Send it back when updating; it changes with every edit of the content.
+             */
+            version: number;
+        };
+        /** @description One page of cases and how many match in total. */
+        TestCasePage: {
+            items: components["schemas"]["TestCaseSummary"][];
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            /** Format: int64 */
+            total: number;
+        };
+        /** @description A row of the case list. */
+        TestCaseSummary: {
+            /** Format: date-time */
+            archived_at?: string | null;
+            automation: components["schemas"]["Automation"];
+            /** Format: uuid */
+            folder_id?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example CHK-T12 */
+            key: string;
+            labels: string[];
+            owner?: components["schemas"]["UserRef"] | null;
+            priority: components["schemas"]["Priority"];
+            status: components["schemas"]["Status"];
+            /** Format: int64 */
+            step_count: number;
+            title: string;
+            type: components["schemas"]["CaseType"];
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description A version of a test case with the content it had. Snapshots never change. */
+        TestCaseVersion: components["schemas"]["TestCaseVersionSummary"] & {
+            content: components["schemas"]["CaseContent"];
+        };
+        /** @description One entry of a test case's history. */
+        TestCaseVersionSummary: {
+            author?: components["schemas"]["UserRef"] | null;
+            change: components["schemas"]["ChangeKind"];
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: int32
+             * @description For a `restored` version, the version whose content it brought back.
+             */
+            restored_from?: number | null;
+            /** Format: int32 */
+            version: number;
+        };
         /** @description The generators, in display order, with their options. */
         TestDataCatalog: {
             kinds: components["schemas"]["KindInfo"][];
@@ -808,6 +1377,28 @@ export interface components {
              * @example 1000
              */
             max_validate_batch: number;
+        };
+        /** @description A folder of the test case library. Folders form a tree per project. */
+        TestFolder: {
+            /**
+             * Format: int64
+             * @description Active test cases filed directly in this folder.
+             */
+            case_count: number;
+            /** Format: uuid */
+            id: string;
+            /** @example Credit card */
+            name: string;
+            /**
+             * Format: uuid
+             * @description `null` for a top-level folder.
+             */
+            parent_id?: string | null;
+            /**
+             * Format: int32
+             * @description Order among its siblings, from 0.
+             */
+            position: number;
         };
         /**
          * @description A Brazilian state or the Federal District, serialized as its two-letter
@@ -826,9 +1417,53 @@ export interface components {
             /** @example Web Checkout */
             name?: string | null;
         };
+        /**
+         * @description Changes to a test case. Omitted fields keep their value. `steps` and
+         *     `links`, when sent, replace the whole list.
+         */
+        UpdateTestCaseRequest: {
+            automation?: components["schemas"]["Automation"] | null;
+            /**
+             * Format: int32
+             * @description `null` clears the estimate.
+             */
+            estimated_minutes?: number | null;
+            /**
+             * Format: uuid
+             * @description `null` moves the case to the root. Moving does not create a version.
+             */
+            folder_id?: string | null;
+            labels?: string[] | null;
+            links?: components["schemas"]["Link"][] | null;
+            objective?: string | null;
+            /**
+             * Format: uuid
+             * @description `null` clears the owner.
+             */
+            owner_id?: string | null;
+            preconditions?: string | null;
+            priority?: components["schemas"]["Priority"] | null;
+            status?: components["schemas"]["Status"] | null;
+            steps?: components["schemas"]["Step"][] | null;
+            title?: string | null;
+            type?: components["schemas"]["CaseType"] | null;
+            /**
+             * Format: int32
+             * @description The version the change was made on. When it is no longer current the
+             *     update is refused with `409 version_conflict`.
+             */
+            version: number;
+        };
         User: {
             /** @example ana@example.com */
             email: string;
+            /** Format: uuid */
+            id: string;
+            /** @example Ana Souza */
+            name: string;
+        };
+        /** @description A user mentioned by a record, such as a case's owner or a version's author. */
+        UserRef: {
             /** Format: uuid */
             id: string;
             /** @example Ana Souza */
@@ -920,6 +1555,11 @@ export interface components {
             permissions: components["schemas"]["Permission"][];
             /** @description The caller's role in this workspace. */
             role: components["schemas"]["Role"];
+            /**
+             * Format: int64
+             * @description Test cases that are not archived, in projects that are not archived.
+             */
+            test_case_count: number;
             workspace: components["schemas"]["Workspace"];
         };
     };
@@ -1992,6 +2632,1294 @@ export interface operations {
                 };
             };
             /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                /** @description A folder id, or `root` for cases outside every folder. Omit for all. */
+                folder?: string;
+                /** @description With a folder id, include the cases of its subfolders. Default `true`. */
+                include_subfolders?: boolean;
+                /** @description Statuses, e.g. `draft,ready`. */
+                status?: string;
+                /** @description Priorities, e.g. `critical,high`. */
+                priority?: string;
+                /** @description Types, e.g. `smoke,regression`. */
+                type?: string;
+                /** @description Automation states, e.g. `to_automate`. */
+                automation?: string;
+                /** @description Labels; a case matches with any one of them. */
+                label?: string;
+                /** @description Only cases owned by this user. */
+                owner_id?: string;
+                /** @description Text found in the key or the title, ignoring case. */
+                q?: string;
+                /** @description `true` lists archived cases instead of active ones. */
+                archived?: boolean;
+                /** @description Default `updated_at`. */
+                sort?: "key" | "title" | "priority" | "status" | "created_at" | "updated_at";
+                /** @description Default `desc` for dates, `asc` otherwise. */
+                order?: "asc" | "desc";
+                /** @description From 1. Default 1. */
+                page?: number;
+                /** @description 1 to 100. Default 50. */
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of cases, without their steps */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCasePage"];
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown filter value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTestCaseRequest"];
+            };
+        };
+        responses: {
+            /** @description Test case created at version 1 */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCase"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project is archived (`project_archived`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    bulk_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Every case was updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkUpdateResult"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description No change requested, unknown folder, or cases not in the project */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: {
+                /** @description A folder id, or `root` for cases outside every folder. Omit for all. */
+                folder?: string;
+                /** @description With a folder id, include the cases of its subfolders. Default `true`. */
+                include_subfolders?: boolean;
+                /** @description Statuses, e.g. `draft,ready`. */
+                status?: string;
+                /** @description Priorities, e.g. `critical,high`. */
+                priority?: string;
+                /** @description Types, e.g. `smoke,regression`. */
+                type?: string;
+                /** @description Automation states, e.g. `to_automate`. */
+                automation?: string;
+                /** @description Labels; a case matches with any one of them. */
+                label?: string;
+                /** @description Only cases owned by this user. */
+                owner_id?: string;
+                /** @description Text found in the key or the title, ignoring case. */
+                q?: string;
+                /** @description `true` lists archived cases instead of active ones. */
+                archived?: boolean;
+                /** @description Default `updated_at`. */
+                sort?: "key" | "title" | "priority" | "status" | "created_at" | "updated_at";
+                /** @description Default `desc` for dates, `asc` otherwise. */
+                order?: "asc" | "desc";
+                /** @description From 1. Default 1. */
+                page?: number;
+                /** @description 1 to 100. Default 50. */
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV file (UTF-8 with a byte order mark) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown filter value, or more than 10000 cases match */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    import: {
+        parameters: {
+            query?: {
+                /** @description Check the file and report what would happen, without writing anything. */
+                dry_run?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The CSV file */
+        requestBody: {
+            content: {
+                "text/csv": string;
+            };
+        };
+        responses: {
+            /** @description The file was checked; `applied` says whether it was imported */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReport"];
+                };
+            };
+            /** @description Not sent as text/csv, or malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The file is larger than 2 MiB (`payload_too_large`) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Test case */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCase"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or test case not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTestCaseRequest"];
+            };
+        };
+        responses: {
+            /** @description Test case after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCase"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or test case not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The case changed since `version` (`version_conflict`), or the project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Test case archived */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCase"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or test case not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    duplicate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The new test case */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCase"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or test case not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Test case restored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCase"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or test case not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Versions, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCaseVersionSummary"][];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or test case not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+                /** @description Version number, from 1 */
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The version and its content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCaseVersion"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project, test case or version not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+                /** @description The version to bring back */
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Test case after the restore */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCase"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project, test case or version not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The case changed since `version` (`version_conflict`), or the project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The old content breaks a current rule, e.g. its owner left the workspace */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Folders, siblings in display order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestFolder"][];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFolderRequest"];
+            };
+        };
+        responses: {
+            /** @description Folder created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestFolder"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A sibling has this name, or the project is archived (`project_archived`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid name or unknown parent */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Folder id */
+                folder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Folder deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or folder not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The folder holds test cases (`folder_not_empty`), or the project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Folder id */
+                folder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameFolderRequest"];
+            };
+        };
+        responses: {
+            /** @description Folder renamed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestFolder"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or folder not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A sibling has this name, or the project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid name */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    move_folder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Folder id */
+                folder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveFolderRequest"];
+            };
+        };
+        responses: {
+            /** @description Folder moved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestFolder"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or folder not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The new parent has a folder with this name, or the project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown parent, or the move would put the folder inside itself */
             422: {
                 headers: {
                     [name: string]: unknown;

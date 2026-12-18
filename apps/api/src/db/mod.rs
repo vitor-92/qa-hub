@@ -5,6 +5,8 @@
 pub mod audit;
 pub mod projects;
 pub mod sessions;
+pub mod test_cases;
+pub mod test_folders;
 pub mod users;
 pub mod workspaces;
 

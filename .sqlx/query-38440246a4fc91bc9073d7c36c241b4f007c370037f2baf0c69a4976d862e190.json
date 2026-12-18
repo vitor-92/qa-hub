@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update test_folders set name = $3, updated_at = now()\n        where project_id = $1 and id = $2\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "38440246a4fc91bc9073d7c36c241b4f007c370037f2baf0c69a4976d862e190"
+}

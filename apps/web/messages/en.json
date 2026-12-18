@@ -472,17 +472,6 @@
         "A prioritized plan of the test cases still to be written"
       ]
     },
-    "testCases": {
-      "title": "Test Cases",
-      "description": "The library of test cases, with folders, steps, priorities and labels.",
-      "emptyTitle": "No test cases yet",
-      "emptyBody": "Test Cases will hold the library every test cycle draws from, organized in folders and written as steps with expected results.",
-      "capabilities": [
-        "Folders that organize cases by product area",
-        "Steps with an expected result, plus preconditions",
-        "A priority and labels on every case, to filter the library"
-      ]
-    },
     "testCycles": {
       "title": "Test Cycles",
       "description": "Plan test cycles, run executions and report the results with evidence.",
@@ -516,6 +505,344 @@
         "Confluence: publish the documents written in Docs",
         "GitHub: give AI Studio and Repo Quality access to your repositories"
       ]
+    }
+  },
+  "testCases": {
+    "title": "Test Cases",
+    "description": "The project's test case library: folders, steps, every version kept, and CSV import and export.",
+    "projectPicker": {
+      "label": "Project"
+    },
+    "noProject": {
+      "title": "No project yet",
+      "body": "Test cases live in a project. Create one to start its library.",
+      "bodyReadOnly": "Test cases live in a project. Ask a workspace admin to create one.",
+      "action": "Create a project"
+    },
+    "toolbar": {
+      "newCase": "New case",
+      "importExport": "Import / export"
+    },
+    "enums": {
+      "priority": {
+        "critical": "Critical",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      },
+      "status": {
+        "draft": "Draft",
+        "ready": "Ready",
+        "deprecated": "Deprecated"
+      },
+      "type": {
+        "functional": "Functional",
+        "smoke": "Smoke",
+        "regression": "Regression",
+        "integration": "Integration",
+        "e2e": "End-to-end",
+        "performance": "Performance",
+        "security": "Security",
+        "usability": "Usability",
+        "accessibility": "Accessibility"
+      },
+      "automation": {
+        "manual": "Manual",
+        "automated": "Automated",
+        "to_automate": "To automate"
+      },
+      "linkKind": {
+        "jira_issue": "Jira issue",
+        "url": "Web link",
+        "confluence_page": "Confluence page"
+      },
+      "change": {
+        "created": "Created",
+        "edited": "Edited",
+        "restored": "Restored",
+        "imported": "Imported",
+        "bulk_edited": "Bulk edit"
+      }
+    },
+    "folders": {
+      "heading": "Folders",
+      "new": "New",
+      "all": "All cases",
+      "root": "Without folder",
+      "expand": "Expand {name}",
+      "collapse": "Collapse {name}",
+      "caseCount": "{count, plural, one {# case} other {# cases}}",
+      "actions": "Actions for folder {name}",
+      "newSubfolder": "New subfolder",
+      "rename": "Rename",
+      "move": "Move",
+      "delete": "Delete",
+      "createTitle": "New folder",
+      "createInTitle": "New folder in {name}",
+      "renameTitle": "Rename folder",
+      "moveTitle": "Move {name}",
+      "deleteTitle": "Delete {name}?",
+      "deleteBody": "Only an empty folder can be deleted. Move its cases and subfolders elsewhere first.",
+      "nameLabel": "Folder name",
+      "nameHint": "Up to 120 characters. Sibling folders need different names.",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use at most 120 characters.",
+      "nameSlash": "A folder name can't contain a slash.",
+      "moveLabel": "Put it in",
+      "topLevel": "Top level",
+      "create": "Create folder",
+      "save": "Save",
+      "moveAction": "Move folder",
+      "deleteAction": "Delete folder",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "feedback": {
+        "created": "Folder {name} created.",
+        "renamed": "Folder renamed to {name}.",
+        "moved": "Folder {name} moved.",
+        "deleted": "Folder {name} deleted."
+      }
+    },
+    "filters": {
+      "label": "Filter cases",
+      "search": "Search cases",
+      "searchPlaceholder": "Search by key or title",
+      "searchAction": "Search",
+      "status": "Status",
+      "priority": "Priority",
+      "type": "Type",
+      "automation": "Automation",
+      "owner": "Owner",
+      "any": "Any",
+      "anyOwner": "Any owner",
+      "clearFacet": "Clear",
+      "labelFilter": "Label",
+      "removeLabel": "Remove label filter",
+      "archived": "Archived only",
+      "subfolders": "Include subfolders",
+      "clear": "Clear filters"
+    },
+    "table": {
+      "caption": "Test cases",
+      "selectAll": "Select every case on this page",
+      "select": "Select {key}",
+      "sortBy": "Sort by {column}",
+      "columns": {
+        "key": "Key",
+        "title": "Title",
+        "priority": "Priority",
+        "status": "Status",
+        "type": "Type",
+        "automation": "Automation",
+        "owner": "Owner",
+        "updated": "Updated"
+      },
+      "archived": "Archived",
+      "filterByLabel": "Show cases labelled {label}",
+      "steps": "{count, plural, =0 {No steps} one {# step} other {# steps}}",
+      "noOwner": "Unassigned"
+    },
+    "pagination": {
+      "label": "Pages",
+      "summary": "{from}–{to} of {total}",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "empty": {
+      "libraryTitle": "No test cases yet",
+      "libraryBody": "Create the first case, or import a CSV exported from another tool.",
+      "libraryBodyReadOnly": "Cases written by your team will show up here.",
+      "filteredTitle": "No cases match",
+      "filteredBody": "Try another search or clear the filters.",
+      "folderTitle": "Nothing here yet",
+      "folderBody": "Create a case in this folder, or move cases here with bulk edit.",
+      "folderBodyReadOnly": "This folder has no cases."
+    },
+    "bulk": {
+      "label": "Bulk actions",
+      "selected": "{count, plural, one {# case selected} other {# cases selected}}",
+      "edit": "Edit selected",
+      "clear": "Clear selection",
+      "title": "Edit {count, plural, one {# case} other {# cases}}",
+      "description": "Every selected case changes together, or none does.",
+      "folder": "Move to folder",
+      "status": "Set status",
+      "priority": "Set priority",
+      "keep": "Keep as is",
+      "root": "Without folder",
+      "nothing": "Choose at least one change.",
+      "cancel": "Cancel",
+      "apply": "Apply",
+      "applying": "Applying…",
+      "done": "{count, plural, one {# case updated.} other {# cases updated.}}"
+    },
+    "csv": {
+      "title": "Import and export",
+      "description": "CSV with one row per step, in the columns most test management tools use.",
+      "exportTitle": "Export",
+      "exportBody": "{count, plural, =0 {No cases match the current filters.} one {Downloads the case that matches the current filters.} other {Downloads the # cases that match the current filters.}}",
+      "exportAction": "Download CSV",
+      "importTitle": "Import",
+      "importBody": "Rows with the key of an existing case update it; the others become new cases. Missing folders are created. Nothing changes until the whole file is valid.",
+      "chooseFile": "Choose a CSV file",
+      "check": "Check file",
+      "checking": "Checking…",
+      "tooLarge": "The file is larger than 2 MB. Split it and import the parts.",
+      "errorsSummary": "{count, plural, one {The file has # problem. Fix it and check again; nothing was imported.} other {The file has # problems. Fix them and check again; nothing was imported.}}",
+      "errorsCaption": "Problems found in the file",
+      "rowsCaption": "What the import will do",
+      "summary": "Ready to import: {created} new, {updated} updated, {unchanged} unchanged, {folders, plural, one {# new folder} other {# new folders}}.",
+      "columns": {
+        "row": "Row",
+        "column": "Column",
+        "problem": "Problem",
+        "action": "Action",
+        "key": "Key",
+        "title": "Title",
+        "folder": "Folder",
+        "steps": "Steps"
+      },
+      "actions": {
+        "create": "New",
+        "update": "Update",
+        "unchanged": "Unchanged"
+      },
+      "importAction": "{count, plural, one {Import # case} other {Import # cases}}",
+      "importing": "Importing…",
+      "close": "Close",
+      "imported": "Import done: {created} new, {updated} updated, {folders, plural, one {# new folder} other {# new folders}}."
+    },
+    "form": {
+      "detailsLegend": "Case details",
+      "title": "Title",
+      "objective": "Objective",
+      "preconditions": "Preconditions",
+      "priority": "Priority",
+      "status": "Status",
+      "type": "Type",
+      "automation": "Automation",
+      "folder": "Folder",
+      "noFolder": "Without folder",
+      "owner": "Owner",
+      "noOwner": "Unassigned",
+      "estimate": "Estimate (minutes)",
+      "estimateHint": "Optional.",
+      "labels": "Labels",
+      "labelsHint": "Separate with commas or spaces.",
+      "conflict": "Someone else changed this case while you were editing. Reload to see their version; your unsaved changes will be lost.",
+      "reload": "Reload",
+      "fixFields": "Some fields need attention. Check the highlighted fields.",
+      "problems": {
+        "titleRequired": "Enter a title.",
+        "estimateInvalid": "Enter whole minutes, from 1 to 10080.",
+        "stepActionRequired": "Describe the action of this step."
+      }
+    },
+    "steps": {
+      "legend": "Steps",
+      "empty": "No steps yet.",
+      "stepLabel": "Step {number}",
+      "action": "Action",
+      "testData": "Test data",
+      "expected": "Expected result",
+      "moveUp": "Move step {number} up",
+      "moveDown": "Move step {number} down",
+      "insertBelow": "Add a step after step {number}",
+      "remove": "Remove step {number}",
+      "add": "Add step"
+    },
+    "links": {
+      "legend": "Links",
+      "empty": "No links yet. Link the Jira issue, requirement or spec this case covers.",
+      "linkLabel": "Link {number}",
+      "kind": "Kind",
+      "ref": "Reference",
+      "linkTitle": "Title",
+      "placeholders": {
+        "jira_issue": "CHK-123",
+        "url": "https://…",
+        "confluence_page": "https://…/wiki/… or page id"
+      },
+      "remove": "Remove link {number}",
+      "add": "Add link"
+    },
+    "create": {
+      "title": "New test case",
+      "description": "In {project}. It starts as version 1; every later change keeps the previous version.",
+      "details": "Details",
+      "steps": "Steps",
+      "links": "Links",
+      "cancel": "Cancel",
+      "submit": "Create case",
+      "creating": "Creating…"
+    },
+    "detail": {
+      "breadcrumb": "Location",
+      "library": "Test cases",
+      "archived": "Archived",
+      "meta": "Version {version} · updated {date} by {author}",
+      "someone": "someone",
+      "duplicate": "Duplicate",
+      "archive": "Archive",
+      "restore": "Restore",
+      "saveFirst": "Save or discard your changes first.",
+      "archivedNotice": "Case archived. It no longer shows in the library.",
+      "restored": "Case restored to the library.",
+      "archivedReadOnly": "This case is archived. Restore it to edit it.",
+      "projectArchived": "This project is archived, so its cases are read-only.",
+      "tabsLabel": "Case sections",
+      "tabs": {
+        "details": "Details",
+        "steps": "Steps",
+        "links": "Links",
+        "history": "History"
+      },
+      "unsaved": "Unsaved changes",
+      "discard": "Discard",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "savedVersion": "Saved as version {version}.",
+      "savedNoVersion": "Saved. The content did not change, so no new version was needed.",
+      "restoredVersion": "Restored as version {version}."
+    },
+    "history": {
+      "versionsTitle": "Versions",
+      "columns": {
+        "version": "Version",
+        "change": "Change",
+        "author": "By",
+        "date": "When",
+        "actions": "Actions",
+        "field": "Field"
+      },
+      "current": "Current",
+      "restoredFrom": "from v{version}",
+      "unknownAuthor": "Unknown",
+      "restore": "Restore",
+      "restoreLabel": "Restore version {version}",
+      "compareTitle": "Compare versions",
+      "from": "From",
+      "to": "To",
+      "versionOption": "v{version} · {date}",
+      "versionLabel": "v{version}",
+      "loading": "Loading versions…",
+      "differences": "Changes from v{from} to v{to}.",
+      "identical": "v{from} and v{to} have the same content.",
+      "onlyChanges": "Only show changes",
+      "fieldsCaption": "Fields",
+      "stepsCaption": "Steps",
+      "linksCaption": "Links",
+      "changed": "changed",
+      "noStep": "Not in {version}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "formerMember": "Former member",
+      "kinds": {
+        "same": "unchanged",
+        "added": "added",
+        "removed": "removed",
+        "changed": "changed"
+      }
     }
   },
   "settings": {
@@ -660,7 +987,12 @@
       "userNotFound": "No QA Hub account uses this email. Ask them to sign up first.",
       "memberNotFound": "This person is no longer a member. Reload the page to see the latest data.",
       "keyTaken": "Another project in this workspace already uses this key.",
-      "unknown": "Something went wrong on our side. Try again in a moment."
+      "unknown": "Something went wrong on our side. Try again in a moment.",
+      "versionConflict": "Someone else changed this case meanwhile. Reload to see the latest version.",
+      "folderNotEmpty": "This folder still has cases or subfolders. Move them elsewhere first.",
+      "projectArchived": "This project is archived, so its test cases can't change.",
+      "fileTooLarge": "The file is too large. Split it and try again.",
+      "folderNameTaken": "Another folder at this level already has this name."
     },
     "noWorkspace": "Create or join a workspace to manage its members and projects."
   },

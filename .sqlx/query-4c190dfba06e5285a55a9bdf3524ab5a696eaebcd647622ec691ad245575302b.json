@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into test_case_versions\n            (case_id, version, snapshot, change, restored_from, author_id, created_at)\n        values ($1, $2, $3, $4, $5, $6, coalesce($7, now()))\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Jsonb",
+        {
+          "Custom": {
+            "name": "test_case_change",
+            "kind": {
+              "Enum": [
+                "created",
+                "edited",
+                "restored",
+                "imported",
+                "bulk_edited"
+              ]
+            }
+          }
+        },
+        "Int4",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4c190dfba06e5285a55a9bdf3524ab5a696eaebcd647622ec691ad245575302b"
+}

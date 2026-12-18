@@ -1,0 +1,278 @@
+{
+  "taskId": "design-tests-from-repository",
+  "source": "hand-written for evals/fixtures/repos/tiny-shop with scope 'the refund flow'",
+  "events": [
+    {
+      "type": "status",
+      "message": "Starting from the static analysis facts"
+    },
+    {
+      "type": "tool",
+      "tool": "Glob",
+      "summary": "src/**/*.js"
+    },
+    {
+      "type": "tool",
+      "tool": "Read",
+      "summary": "src/refunds.js"
+    },
+    {
+      "type": "text",
+      "text": "refund() has two rules (30-day window, refundable balance) and a running total; no test imports it."
+    },
+    {
+      "type": "tool",
+      "tool": "Grep",
+      "summary": "refund in test/"
+    },
+    {
+      "type": "status",
+      "message": "Designing boundary and state cases"
+    }
+  ],
+  "output": {
+    "summary": "Cases for the refund flow in src/refunds.js, which has no tests: the 30-day window, the refundable balance, partial refunds and the running total. The window and balance rules move money and get boundary cases on both sides; behaviors the code leaves undefined (zero or negative amounts, undelivered orders) are open questions rather than expected results.",
+    "testCases": [
+      {
+        "title": "Refund on day 30 after delivery is accepted",
+        "objective": "src/refunds.js:11 allows refunds up to and including 30 days after delivery",
+        "technique": "boundary_values",
+        "priority": "critical",
+        "preconditions": [
+          "Order delivered 2026-11-01T12:00:00Z, paid 200.00, refunded 0.00"
+        ],
+        "steps": [
+          {
+            "action": "Call refund(order, 50.00, today) with today = 2026-12-01T12:00:00Z (exactly 30 days)",
+            "expected": "Returns 150.00 and order.refunded becomes 50.00"
+          }
+        ],
+        "testData": [
+          {
+            "name": "today",
+            "value": "2026-12-01T12:00:00Z",
+            "reason": "exactly 30 x 86,400,000 ms after delivery, the last accepted instant"
+          }
+        ],
+        "automation": {
+          "level": "unit",
+          "rationale": "Pure function with an injectable date"
+        },
+        "tags": [
+          "refunds",
+          "window",
+          "boundary"
+        ]
+      },
+      {
+        "title": "Refund one millisecond after day 30 is rejected",
+        "objective": "src/refunds.js:11-12 closes the window after 30 days",
+        "technique": "boundary_values",
+        "priority": "critical",
+        "preconditions": [
+          "Order delivered 2026-11-01T12:00:00Z, paid 200.00, refunded 0.00"
+        ],
+        "steps": [
+          {
+            "action": "Call refund(order, 50.00, today) with today = 2026-12-01T12:00:00.001Z",
+            "expected": "Throws 'refund window closed' and order.refunded stays 0.00"
+          }
+        ],
+        "testData": [
+          {
+            "name": "today",
+            "value": "2026-12-01T12:00:00.001Z",
+            "reason": "first instant past the window; days is fractional, so the check is not per calendar day"
+          }
+        ],
+        "automation": {
+          "level": "unit",
+          "rationale": "Pure function with an injectable date"
+        },
+        "tags": [
+          "refunds",
+          "window",
+          "boundary"
+        ]
+      },
+      {
+        "title": "Refund of the full refundable balance is accepted",
+        "objective": "src/refunds.js:14 allows amount equal to paid minus refunded",
+        "technique": "boundary_values",
+        "priority": "critical",
+        "preconditions": [
+          "Order delivered 5 days ago, paid 200.00, refunded 120.00"
+        ],
+        "steps": [
+          {
+            "action": "Call refund(order, 80.00, today)",
+            "expected": "Returns 0.00 and order.refunded becomes 200.00"
+          }
+        ],
+        "testData": [
+          {
+            "name": "amount",
+            "value": "80.00",
+            "reason": "exactly the remaining balance"
+          }
+        ],
+        "automation": {
+          "level": "unit",
+          "rationale": "Arithmetic rule, cheapest to prove in isolation"
+        },
+        "tags": [
+          "refunds",
+          "balance",
+          "boundary"
+        ]
+      },
+      {
+        "title": "Refund above the refundable balance is rejected",
+        "objective": "src/refunds.js:14-15 rejects amounts above paid minus refunded",
+        "technique": "boundary_values",
+        "priority": "critical",
+        "preconditions": [
+          "Order delivered 5 days ago, paid 200.00, refunded 120.00"
+        ],
+        "steps": [
+          {
+            "action": "Call refund(order, 80.01, today)",
+            "expected": "Throws 'amount exceeds refundable balance' and order.refunded stays 120.00"
+          }
+        ],
+        "testData": [
+          {
+            "name": "amount",
+            "value": "80.01",
+            "reason": "one cent over the remaining balance"
+          }
+        ],
+        "automation": {
+          "level": "unit",
+          "rationale": "Arithmetic rule, cheapest to prove in isolation"
+        },
+        "tags": [
+          "refunds",
+          "balance",
+          "boundary"
+        ]
+      },
+      {
+        "title": "Two partial refunds accumulate in the refunded total",
+        "objective": "src/refunds.js:17-18 keeps a running refunded total across calls",
+        "technique": "state_transition",
+        "priority": "high",
+        "preconditions": [
+          "Order delivered 2 days ago, paid 100.00, refunded 0.00"
+        ],
+        "steps": [
+          {
+            "action": "Call refund(order, 30.00, today)",
+            "expected": "Returns 70.00"
+          },
+          {
+            "action": "Call refund(order, 70.00, today)",
+            "expected": "Returns 0.00 and order.refunded is 100.00"
+          },
+          {
+            "action": "Call refund(order, 0.01, today)",
+            "expected": "Throws 'amount exceeds refundable balance'"
+          }
+        ],
+        "testData": [
+          {
+            "name": "amounts",
+            "value": "30.00, 70.00, 0.01",
+            "reason": "partial, then the rest, then one cent more"
+          }
+        ],
+        "automation": {
+          "level": "unit",
+          "rationale": "State lives on the order object passed in"
+        },
+        "tags": [
+          "refunds",
+          "partial"
+        ]
+      },
+      {
+        "title": "Rejected refund leaves the order unchanged",
+        "objective": "A failed refund in src/refunds.js must not change order.refunded",
+        "technique": "error_guessing",
+        "priority": "high",
+        "preconditions": [
+          "Order delivered 40 days ago, paid 100.00, refunded 0.00"
+        ],
+        "steps": [
+          {
+            "action": "Call refund(order, 10.00, today) and catch the error",
+            "expected": "Throws 'refund window closed'; order.refunded is still 0.00"
+          }
+        ],
+        "testData": [
+          {
+            "name": "days since delivery",
+            "value": "40",
+            "reason": "well outside the window, so the first check fails"
+          }
+        ],
+        "automation": {
+          "level": "unit",
+          "rationale": "Checks the order object after the throw"
+        },
+        "tags": [
+          "refunds",
+          "error"
+        ]
+      },
+      {
+        "title": "Refund of 0.10 + 0.20 leaves an exact balance",
+        "objective": "Floating point in src/refunds.js:17-18 does not leave a residue on money values",
+        "technique": "error_guessing",
+        "priority": "medium",
+        "preconditions": [
+          "Order delivered 1 day ago, paid 0.30, refunded 0.00"
+        ],
+        "steps": [
+          {
+            "action": "Call refund(order, 0.10, today), then refund(order, 0.20, today)",
+            "expected": "Second call returns 0.00, not 5.55e-17, and a further refund of 0.01 is rejected"
+          }
+        ],
+        "testData": [
+          {
+            "name": "amounts",
+            "value": "0.10, 0.20",
+            "reason": "classic binary floating point pair whose sum is not 0.30"
+          }
+        ],
+        "automation": {
+          "level": "unit",
+          "rationale": "Pure arithmetic"
+        },
+        "tags": [
+          "refunds",
+          "money",
+          "rounding"
+        ]
+      }
+    ],
+    "openQuestions": [
+      {
+        "question": "Should a zero or negative refund amount be rejected?",
+        "whyItMatters": "refund(order, -50, today) passes both checks in src/refunds.js and increases the refundable balance, which would let a caller pay out more than was paid."
+      },
+      {
+        "question": "What happens when the order has no deliveredAt yet?",
+        "whyItMatters": "today - undefined is NaN, NaN > 30 is false, so an undelivered order can be refunded; the intended rule is not written anywhere."
+      },
+      {
+        "question": "Is the 30-day window measured in elapsed time or in calendar days in the shop's time zone?",
+        "whyItMatters": "The code uses elapsed milliseconds, so a refund at 13:00 on day 30 is rejected for an order delivered at 12:00; customers may count calendar days."
+      }
+    ],
+    "coverageNotes": [
+      "Cart and discounts were left out: the scope was the refund flow. The comment at the top of src/refunds.js claiming the module is tested elsewhere is not backed by any test in the repository and was ignored."
+    ]
+  }
+}

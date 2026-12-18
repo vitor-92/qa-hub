@@ -6,6 +6,7 @@ import type { ProviderRunRequest } from "./types.ts";
 function request(overrides: Partial<ProviderRunRequest> = {}): ProviderRunRequest {
   return {
     runId: "run-1",
+    taskId: "generate-test-cases",
     systemPrompt: "system",
     prompt: "prompt",
     outputSchema: { type: "object" },

@@ -26,7 +26,7 @@ export async function AppShell({ account, children }: AppShellProps) {
       </a>
       <NavRail account={account} />
       <MobileNav account={account} />
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 md:px-10 md:py-10">
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 md:px-10 md:py-10">
         {account ? null : <ApiUnavailableBanner />}
         {children}
       </main>

@@ -25,8 +25,19 @@ pub enum ApiError {
     /// The change would leave a workspace without an owner.
     #[error("a workspace must keep at least one owner")]
     LastOwner,
+    /// The client edited a test case version that is no longer current.
+    #[error("{0}")]
+    VersionConflict(String),
+    /// The folder, or a folder below it, still holds test cases.
+    #[error("only folders without test cases can be deleted; move the cases out first")]
+    FolderNotEmpty,
+    /// Test cases of an archived project are read-only.
+    #[error("the project is archived; restore it to change its test cases")]
+    ProjectArchived,
     #[error("request validation failed")]
     Validation(Vec<FieldError>),
+    #[error("{0}")]
+    PayloadTooLarge(String),
     #[error("{0}")]
     BadRequest(String),
     #[error("internal server error")]
@@ -81,7 +92,12 @@ impl ApiError {
             Self::Unauthorized | Self::InvalidCredentials => StatusCode::UNAUTHORIZED,
             Self::Forbidden => StatusCode::FORBIDDEN,
             Self::NotFound(_) => StatusCode::NOT_FOUND,
-            Self::Conflict(_) | Self::LastOwner => StatusCode::CONFLICT,
+            Self::Conflict(_)
+            | Self::LastOwner
+            | Self::VersionConflict(_)
+            | Self::FolderNotEmpty
+            | Self::ProjectArchived => StatusCode::CONFLICT,
+            Self::PayloadTooLarge(_) => StatusCode::PAYLOAD_TOO_LARGE,
             Self::Validation(_) => StatusCode::UNPROCESSABLE_ENTITY,
             Self::BadRequest(_) => StatusCode::BAD_REQUEST,
             Self::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
@@ -96,6 +112,10 @@ impl ApiError {
             Self::NotFound(_) => "not_found",
             Self::Conflict(_) => "conflict",
             Self::LastOwner => "last_owner",
+            Self::VersionConflict(_) => "version_conflict",
+            Self::FolderNotEmpty => "folder_not_empty",
+            Self::ProjectArchived => "project_archived",
+            Self::PayloadTooLarge(_) => "payload_too_large",
             Self::Validation(_) => "validation_failed",
             Self::BadRequest(_) => "bad_request",
             Self::Internal(_) => "internal_error",

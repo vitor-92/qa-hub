@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update test_cases\n        set title = $2, objective = $3, preconditions = $4, priority = $5, status = $6,\n            type = $7, automation = $8, labels = $9, estimated_minutes = $10, owner_id = $11,\n            version = $12, updated_by = $13, updated_at = coalesce($14, now())\n        where id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        {
+          "Custom": {
+            "name": "test_case_priority",
+            "kind": {
+              "Enum": [
+                "critical",
+                "high",
+                "medium",
+                "low"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "test_case_status",
+            "kind": {
+              "Enum": [
+                "draft",
+                "ready",
+                "deprecated"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "test_case_type",
+            "kind": {
+              "Enum": [
+                "functional",
+                "smoke",
+                "regression",
+                "integration",
+                "e2e",
+                "performance",
+                "security",
+                "usability",
+                "accessibility"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "test_automation",
+            "kind": {
+              "Enum": [
+                "manual",
+                "automated",
+                "to_automate"
+              ]
+            }
+          }
+        },
+        "TextArray",
+        "Int4",
+        "Uuid",
+        "Int4",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "86ca878c8ae5268b2c5d4febdd8e6c44f9db65d81134ba98528151e08dac2e30"
+}

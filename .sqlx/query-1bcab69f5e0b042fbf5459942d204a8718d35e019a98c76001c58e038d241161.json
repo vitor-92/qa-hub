@@ -1,0 +1,75 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select case_id, kind as \"kind: LinkKind\", ref as reference, title\n        from test_case_links where case_id = any($1) order by case_id, position\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "case_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_case_links",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind: LinkKind",
+        "type_info": {
+          "Custom": {
+            "name": "test_link_kind",
+            "kind": {
+              "Enum": [
+                "jira_issue",
+                "url",
+                "confluence_page"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_case_links",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_case_links",
+            "name": "ref"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_case_links",
+            "name": "title"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1bcab69f5e0b042fbf5459942d204a8718d35e019a98c76001c58e038d241161"
+}

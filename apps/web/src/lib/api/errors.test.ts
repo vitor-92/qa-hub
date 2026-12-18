@@ -10,6 +10,19 @@ describe("toApiError", () => {
     expect(error.status).toBe(401);
     expect(error.code).toBe("invalid_credentials");
     expect(error.message).toBe("Wrong email or password.");
+    expect(error.fields).toEqual([]);
+  });
+
+  it("keeps the well-formed field errors of a validation failure", () => {
+    const error = toApiError(422, {
+      error: {
+        code: "validation_failed",
+        message: "The request has invalid fields.",
+        fields: [{ field: "title", message: "is required" }, { field: 3 }, "steps"],
+      },
+    });
+
+    expect(error.fields).toEqual([{ field: "title", message: "is required" }]);
   });
 
   it.each([

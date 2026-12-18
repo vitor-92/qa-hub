@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        with recursive subtree as (\n            select id from test_folders where project_id = $1 and id = $2\n            union all\n            select f.id from test_folders f join subtree s on f.parent_id = s.id\n        )\n        select id as \"id!\" from subtree\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "598f5f7efe54ced1cbd94a0178e707e9c7fef91d26038371470ce7ad8d36c572"
+}

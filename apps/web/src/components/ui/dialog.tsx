@@ -2,12 +2,16 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { cn } from "@/lib/cn";
+
 interface DialogProps {
   open: boolean;
   /** Called when the dialog closes itself: Escape, a backdrop click or a form with method="dialog". */
   onClose: () => void;
   title: string;
   description?: string;
+  /** `wide` for dialogs that hold a table. */
+  size?: "default" | "wide";
   children: ReactNode;
 }
 
@@ -16,7 +20,7 @@ interface DialogProps {
  * Escape key, returning focus to the trigger and making the page behind it
  * inert. `open` drives `showModal()` and `close()`.
  */
-export function Dialog({ open, onClose, title, description, children }: DialogProps) {
+export function Dialog({ open, onClose, title, description, size = "default", children }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -45,7 +49,10 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
           onClose();
         }
       }}
-      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-fg"
+      className={cn(
+        "m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-line bg-surface p-0 text-fg",
+        size === "wide" ? "w-[min(48rem,calc(100vw-2rem))]" : "w-[min(30rem,calc(100vw-2rem))]",
+      )}
     >
       <div className="p-5 sm:p-6">
         <h2 id={titleId} className="text-base font-semibold text-fg">

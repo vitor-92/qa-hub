@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                select coalesce(max(position) + 1, 0) as \"position!\" from test_folders\n                where project_id = $1 and parent_id is not distinct from $2 and id <> $3\n                ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "position!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "3b296f5600392c936fe7341caeafa2cfeef0753375e357ee7702aa539641f5cc"
+}

@@ -1,0 +1,256 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select c.id, c.key, c.title, c.folder_id,\n               c.priority as \"priority: Priority\", c.status as \"status: Status\",\n               c.type as \"case_type: CaseType\", c.automation as \"automation: Automation\",\n               c.labels, c.owner_id, o.name as \"owner_name?\",\n               (select count(*) from test_case_steps s where s.case_id = c.id) as \"step_count!\",\n               c.version, c.updated_at, c.archived_at\n        from test_cases c\n        left join users o on o.id = c.owner_id\n        where c.project_id = $1\n          and (c.archived_at is not null) = $2\n          and ($3::uuid[] is null or c.folder_id = any($3))\n          and (not $4 or c.folder_id is null)\n          and (cardinality($5::text[]) = 0 or c.status::text = any($5))\n          and (cardinality($6::text[]) = 0 or c.priority::text = any($6))\n          and (cardinality($7::text[]) = 0 or c.type::text = any($7))\n          and (cardinality($8::text[]) = 0 or c.automation::text = any($8))\n          and (cardinality($9::text[]) = 0 or c.labels && $9)\n          and ($10::uuid is null or c.owner_id = $10)\n          and ($11::text is null or c.key ilike $11 or c.title ilike $11)\n        order by\n            case when $12::text = 'key' and $13 then c.number end asc,\n            case when $12 = 'key' and not $13 then c.number end desc,\n            case when $12 = 'title' and $13 then lower(c.title) end asc,\n            case when $12 = 'title' and not $13 then lower(c.title) end desc,\n            case when $12 = 'priority' and $13 then c.priority end asc,\n            case when $12 = 'priority' and not $13 then c.priority end desc,\n            case when $12 = 'status' and $13 then c.status end asc,\n            case when $12 = 'status' and not $13 then c.status end desc,\n            case when $12 = 'created_at' and $13 then c.created_at end asc,\n            case when $12 = 'created_at' and not $13 then c.created_at end desc,\n            case when $12 = 'updated_at' and $13 then c.updated_at end asc,\n            case when $12 = 'updated_at' and not $13 then c.updated_at end desc,\n            c.number\n        limit $14 offset $15\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "folder_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "folder_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "priority: Priority",
+        "type_info": {
+          "Custom": {
+            "name": "test_case_priority",
+            "kind": {
+              "Enum": [
+                "critical",
+                "high",
+                "medium",
+                "low"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "priority"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status: Status",
+        "type_info": {
+          "Custom": {
+            "name": "test_case_status",
+            "kind": {
+              "Enum": [
+                "draft",
+                "ready",
+                "deprecated"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "case_type: CaseType",
+        "type_info": {
+          "Custom": {
+            "name": "test_case_type",
+            "kind": {
+              "Enum": [
+                "functional",
+                "smoke",
+                "regression",
+                "integration",
+                "e2e",
+                "performance",
+                "security",
+                "usability",
+                "accessibility"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "automation: Automation",
+        "type_info": {
+          "Custom": {
+            "name": "test_automation",
+            "kind": {
+              "Enum": [
+                "manual",
+                "automated",
+                "to_automate"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "automation"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "labels",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "labels"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "owner_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "owner_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "owner_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "step_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "archived_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "UuidArray",
+        "Bool",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "f3cbbece78675cb5a77679e90b512fb49c1104197934078775144624c0d34bbe"
+}

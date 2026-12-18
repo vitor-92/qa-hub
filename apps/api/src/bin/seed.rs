@@ -8,8 +8,10 @@ use std::env;
 
 use anyhow::{Context, Result, bail};
 use qa_hub_api::{
+    config::Config,
     db,
     seed::{self, DEMO_EMAIL, DEMO_PASSWORD, guard},
+    storage,
 };
 
 #[tokio::main]
@@ -32,7 +34,12 @@ async fn main() -> Result<()> {
 
     let pool = db::connect(&database_url).await?;
     db::migrate(&pool).await?;
-    let report = seed::run(&pool).await?;
+    // Evidence goes to the same store the API reads, so seeded screenshots
+    // open in the app. Uses the API's configuration (STORAGE_BACKEND...).
+    let config = Config::from_env().context("reading the API configuration")?;
+    let storage = storage::from_config(&config.storage)?;
+    println!("Evidence storage: {}", storage.backend());
+    let report = seed::run(&pool, storage.as_ref()).await?;
 
     println!("Seed complete:");
     for section in report {

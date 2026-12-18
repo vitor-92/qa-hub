@@ -7,9 +7,16 @@ mod common;
 
 use axum::http::StatusCode;
 use common::TestApp;
-use qa_hub_api::seed::{self, DEMO_EMAIL, DEMO_PASSWORD, SectionReport, WORKSPACE_SLUG};
+use qa_hub_api::{
+    seed::{self, DEMO_EMAIL, DEMO_PASSWORD, SectionReport, WORKSPACE_SLUG},
+    storage::MemoryStorage,
+};
 use serde_json::json;
 use sqlx::PgPool;
+
+async fn run(db: &PgPool) -> Vec<SectionReport> {
+    seed::run(db, &MemoryStorage::default()).await.unwrap()
+}
 
 async fn count(db: &PgPool, sql: &'static str) -> i64 {
     sqlx::query_scalar(sql).fetch_one(db).await.unwrap()
@@ -17,8 +24,8 @@ async fn count(db: &PgPool, sql: &'static str) -> i64 {
 
 #[sqlx::test]
 async fn seeding_twice_creates_everything_once(db: PgPool) {
-    let first = seed::run(&db).await.unwrap();
-    let second = seed::run(&db).await.unwrap();
+    let first = run(&db).await;
+    let second = run(&db).await;
 
     assert!(first.iter().all(|section| section.unchanged == 0));
     assert_eq!(
@@ -48,8 +55,15 @@ async fn seeding_twice_creates_everything_once(db: PgPool) {
                 updated: 0,
                 unchanged: first[3].created
             },
+            SectionReport {
+                section: "test cycles",
+                created: 0,
+                updated: 0,
+                unchanged: 3
+            },
         ]
     );
+    assert_eq!(first[4].created, 3);
     assert!(first[3].created >= 30, "{:?}", first[3]);
     assert_eq!(
         count(&db, "select count(*) from test_cases").await,
@@ -66,7 +80,7 @@ async fn seeding_twice_creates_everything_once(db: PgPool) {
 
 #[sqlx::test]
 async fn the_demo_user_signs_in_and_owns_the_demo_workspace(db: PgPool) {
-    seed::run(&db).await.unwrap();
+    run(&db).await;
     let app = TestApp::new(db);
 
     let login = app
@@ -128,7 +142,7 @@ async fn the_demo_user_signs_in_and_owns_the_demo_workspace(db: PgPool) {
 
 #[sqlx::test]
 async fn seeding_repairs_a_changed_password_and_role(db: PgPool) {
-    seed::run(&db).await.unwrap();
+    run(&db).await;
     sqlx::query("update users set password_hash = 'x' where email = 'viewer@qahub.dev'")
         .execute(&db)
         .await
@@ -138,7 +152,7 @@ async fn seeding_repairs_a_changed_password_and_role(db: PgPool) {
         .await
         .unwrap();
 
-    let report = seed::run(&db).await.unwrap();
+    let report = run(&db).await;
 
     assert_eq!(report[0].updated, 1, "password reset");
     assert_eq!(report[1].updated, 1, "role restored");
@@ -155,7 +169,7 @@ async fn seeding_repairs_a_changed_password_and_role(db: PgPool) {
 
 #[sqlx::test]
 async fn the_demo_library_has_folders_history_and_links(db: PgPool) {
-    seed::run(&db).await.unwrap();
+    run(&db).await;
 
     let chk_cases = count(
         &db,
@@ -206,14 +220,104 @@ async fn the_demo_library_has_folders_history_and_links(db: PgPool) {
 
 #[sqlx::test]
 async fn a_project_that_already_has_cases_is_left_alone(db: PgPool) {
-    seed::run(&db).await.unwrap();
+    run(&db).await;
     sqlx::query("delete from test_cases where key = 'CHK-T1'")
         .execute(&db)
         .await
         .unwrap();
     let before = count(&db, "select count(*) from test_cases").await;
 
-    seed::run(&db).await.unwrap();
+    run(&db).await;
 
     assert_eq!(count(&db, "select count(*) from test_cases").await, before);
+}
+
+#[sqlx::test]
+async fn the_demo_cycles_have_results_history_and_evidence(db: PgPool) {
+    let storage = MemoryStorage::default();
+    seed::run(&db, &storage).await.unwrap();
+
+    let cycles: Vec<(String, String, String)> =
+        sqlx::query_as("select key, name, status::text from test_cycles order by number")
+            .fetch_all(&db)
+            .await
+            .unwrap();
+    assert_eq!(
+        cycles,
+        [
+            (
+                "CHK-C1".into(),
+                "Sprint 41 regression".into(),
+                "done".into()
+            ),
+            (
+                "CHK-C2".into(),
+                "Sprint 42 regression".into(),
+                "done".into()
+            ),
+            (
+                "CHK-C3".into(),
+                "Release 2.3 smoke".into(),
+                "in_progress".into()
+            ),
+        ]
+    );
+    // Finished regressions have no open executions; the smoke test does.
+    assert_eq!(
+        count(
+            &db,
+            "select count(*) from test_executions e join test_cycles c on c.id = e.cycle_id \
+             where c.status = 'done' and e.status in ('not_run', 'in_progress')"
+        )
+        .await,
+        0
+    );
+    assert!(
+        count(
+            &db,
+            "select count(*) from test_executions e join test_cycles c on c.id = e.cycle_id \
+             where c.status = 'in_progress' and e.status = 'not_run'"
+        )
+        .await
+            > 0
+    );
+    assert!(
+        count(
+            &db,
+            "select count(*) from test_executions where status = 'failed'"
+        )
+        .await
+            >= 3
+    );
+    assert!(count(&db, "select count(*) from test_execution_defects").await >= 4);
+    assert!(
+        count(
+            &db,
+            "select count(*) from test_execution_runs where attempt > 1"
+        )
+        .await
+            >= 4
+    );
+    assert!(count(&db, "select count(*) from test_step_results").await > 100);
+    // The execution row mirrors its latest attempt.
+    assert_eq!(
+        count(
+            &db,
+            "select count(*) from test_executions e join test_execution_runs r \
+             on r.execution_id = e.id and r.attempt = e.attempts where r.status <> e.status"
+        )
+        .await,
+        0
+    );
+    // Evidence rows point at stored objects, and results are in the past.
+    assert_eq!(count(&db, "select count(*) from evidence_files").await, 2);
+    assert_eq!(storage.len(), 2);
+    assert_eq!(
+        count(
+            &db,
+            "select count(*) from test_execution_runs where executed_at > now() or started_at > now()"
+        )
+        .await,
+        0
+    );
 }

@@ -3,12 +3,13 @@
 //! The seed runs as one transaction made of sections, in order. Every section
 //! is idempotent: it looks rows up by a natural key (email, slug, project key)
 //! and only creates or corrects what is missing, so the seed can run any
-//! number of times. To seed a new module (test cases, cycles…), add a file
+//! number of times. To seed a new module (cycles, executions…), add a file
 //! with an `async fn seed(conn, ctx)` and call it from [`run`] after the
 //! sections it depends on.
 
 pub mod guard;
 mod projects;
+mod test_cases;
 mod users;
 mod workspace;
 
@@ -91,6 +92,9 @@ pub async fn run(pool: &PgPool) -> Result<Vec<SectionReport>> {
     projects::seed(&mut tx, &mut ctx)
         .await
         .context("seeding projects")?;
+    test_cases::seed(&mut tx, &mut ctx)
+        .await
+        .context("seeding test cases")?;
 
     tx.commit().await?;
     Ok(ctx.report)

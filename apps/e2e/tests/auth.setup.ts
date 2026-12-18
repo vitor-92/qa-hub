@@ -33,6 +33,12 @@ setup("create the owner and viewer accounts", async ({ playwright }) => {
     priority: "high",
     steps: [{ action: "Open the case", expected_result: "Every field is read-only" }],
   });
+  const sharedCycle = await ownerApi.createCycle(shared.id, sharedProject.id, "Viewer can follow a cycle");
+  await ownerApi.addToCycle(shared.id, sharedProject.id, sharedCycle.key, [sharedCase.id]);
+  const [sharedExecution] = await ownerApi.executions(shared.id, sharedProject.id, sharedCycle.key);
+  if (!sharedExecution) {
+    throw new Error("The shared cycle has no execution.");
+  }
 
   await ownerRequest.storageState({ path: STORAGE_STATE.owner });
 
@@ -56,6 +62,7 @@ setup("create the owner and viewer accounts", async ({ playwright }) => {
     sharedWorkspace: { id: shared.id, name: shared.name },
     sharedProject: { id: sharedProject.id, key: sharedProject.key },
     sharedCase: { key: sharedCase.key, title: sharedCase.title },
+    sharedCycle: { key: sharedCycle.key, executionId: sharedExecution.id },
   };
   writeFileSync(RUN_FILE, JSON.stringify(run, null, 2));
 

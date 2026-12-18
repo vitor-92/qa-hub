@@ -1,0 +1,32 @@
+[package]
+name = "qa-hub-repo-analyzer"
+version = "0.1.0"
+description = "Fast, deterministic static inventory of a repository's tests"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "qa_hub_repo_analyzer"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qa-analyze"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+ignore = "0.4.34"
+quick-xml = "0.42.0"
+rayon = "1.12.0"
+regex = "1.13.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+tempfile = "3.27.0"

@@ -1872,6 +1872,7 @@ dependencies = [
  "hex",
  "http-body-util",
  "object_store",
+ "qa-hub-datagen",
  "rand",
  "serde",
  "serde_json",
@@ -1915,6 +1916,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
+ "utoipa",
 ]
 
 [[package]]

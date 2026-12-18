@@ -19,6 +19,7 @@ pub const MAX_AGE: u8 = 120;
 /// `Options::default()` gives unmasked values with random choices.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = GenerateOptions))]
 pub struct Options {
     /// Apply the official mask (`529.982.247-25`) to documents, CEPs and
     /// phones. Validation accepts both forms either way.
@@ -45,6 +46,7 @@ pub struct Options {
     /// "Today" for ages, card expiry, certificate years and opening dates.
     /// Defaults to the system date (UTC); set it for fully reproducible
     /// output.
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>, format = Date))]
     pub reference_date: Option<Date>,
 }
 

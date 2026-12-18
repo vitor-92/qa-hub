@@ -23,14 +23,14 @@ import type {
   WorkspaceDetail,
 } from "./types";
 
-function serverBaseUrl(): string {
+export function serverBaseUrl(): string {
   // 127.0.0.1, not localhost: on Windows localhost tries IPv6 first and every
   // connection pays a fallback delay.
   return process.env.API_URL ?? "http://127.0.0.1:4000";
 }
 
 /** The API authenticates server-to-server calls with the same cookie the browser holds. */
-function sessionHeaders(sessionToken: string): Record<string, string> {
+export function sessionHeaders(sessionToken: string): Record<string, string> {
   return { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(sessionToken)}` };
 }
 

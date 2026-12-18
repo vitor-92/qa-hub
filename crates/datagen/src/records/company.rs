@@ -12,6 +12,7 @@ use crate::{Date, Uf};
 
 /// A generated company.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = GeneratedCompany))]
 pub struct Company {
     /// Razão social, the registered name.
     pub corporate_name: String,
@@ -22,6 +23,7 @@ pub struct Company {
     /// Inscrição Estadual, present when the state is SP, RJ or MG.
     pub state_registration: Option<String>,
     /// Date the company was opened.
+    #[cfg_attr(feature = "openapi", schema(value_type = String, format = Date))]
     pub opening_date: Date,
     /// E-mail under the reserved `example.com` domain.
     pub email: String,

@@ -15,6 +15,11 @@ workspace = true
 rand = "0.10.5"
 serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.21"
+utoipa = { version = "6.0.0", optional = true }
+
+[features]
+# OpenAPI schemas for the public types, for HTTP layers built with utoipa.
+openapi = ["dep:utoipa"]
 
 [dev-dependencies]
 proptest = "1.12.0"

@@ -230,6 +230,394 @@
         ]
       }
     },
+    "/v1/test-data/export": {
+      "post": {
+        "tags": [
+          "test-data"
+        ],
+        "summary": "Generate a batch and download it as a CSV, JSON or SQL file. Takes the\nsame body as generate; records become one column per field, with the\naddress flattened into `address_*` columns.",
+        "operationId": "export",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "`csv` (default), `json` or `sql`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "File format of `POST /v1/test-data/export`.",
+              "enum": [
+                "csv",
+                "json",
+                "sql"
+              ]
+            }
+          },
+          {
+            "name": "table",
+            "in": "query",
+            "description": "Table of the SQL `INSERT` statements: letters, digits and\nunderscores, optionally `schema.table`. Defaults to the kind's name.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "customers"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The file, sent as an attachment named after the kind, count and seed",
+            "headers": {
+              "content-disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "`attachment; filename=\"test-data-cpf-10-seed-42.csv\"`"
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GeneratedItem"
+                  }
+                }
+              },
+              "application/sql": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body or unknown format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body over 512 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid generation request or table name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/test-data/generate": {
+      "post": {
+        "tags": [
+          "test-data"
+        ],
+        "summary": "Generate a batch of test data. The same seed, options and reference date\nalways give the same items.",
+        "operationId": "generate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The generated batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body over 512 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown kind, count out of range or invalid options",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/test-data/kinds": {
+      "get": {
+        "tags": [
+          "test-data"
+        ],
+        "summary": "List the generators with the options each one reads.",
+        "operationId": "kinds",
+        "responses": {
+          "200": {
+            "description": "Generators in display order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestDataCatalog"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/test-data/validate": {
+      "post": {
+        "tags": [
+          "test-data"
+        ],
+        "summary": "Validate one value as a given kind, or detect its kind.",
+        "operationId": "validate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The result, valid or not",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body over 512 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown or non-validatable kind, or value too long",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/test-data/validate-batch": {
+      "post": {
+        "tags": [
+          "test-data"
+        ],
+        "summary": "Validate up to 1000 values at once, one result per value.",
+        "operationId": "validate_batch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "One result per value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidateBatchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body over 512 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown kind, no values, too many values or a value too long",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/v1/workspaces": {
       "get": {
         "tags": [
@@ -6197,6 +6585,19 @@
           "to_automate"
         ]
       },
+      "Bank": {
+        "type": "string",
+        "description": "Supported banks.",
+        "enum": [
+          "banco_do_brasil",
+          "itau",
+          "bradesco",
+          "caixa",
+          "santander",
+          "inter",
+          "nubank"
+        ]
+      },
       "BugReport": {
         "type": "object",
         "description": "A bug report for one execution.",
@@ -6462,6 +6863,18 @@
           }
         }
       },
+      "CardBrand": {
+        "type": "string",
+        "description": "Card brands with a known prefix table.",
+        "enum": [
+          "visa",
+          "mastercard",
+          "amex",
+          "elo",
+          "hipercard",
+          "diners"
+        ]
+      },
       "CaseContent": {
         "type": "object",
         "description": "Everything a version of a test case holds.\n\nSnapshots written by older code are read back with this type too, so a\nfield added later must have a `#[serde(default)]`.",
@@ -6596,6 +7009,15 @@
           "security",
           "usability",
           "accessibility"
+        ]
+      },
+      "CertificateType": {
+        "type": "string",
+        "description": "Which certificate a matrícula belongs to.",
+        "enum": [
+          "birth",
+          "marriage",
+          "death"
         ]
       },
       "ChangeKind": {
@@ -7060,6 +7482,28 @@
           }
         }
       },
+      "DataKind": {
+        "type": "string",
+        "description": "Everything the crate generates. Serialized in snake_case\n(`\"titulo_eleitor\"`), which is also what [`FromStr`] accepts.\n\nThe declaration order feeds the batch seed, so add new kinds at the end\nto keep existing seeds reproducible.",
+        "enum": [
+          "cpf",
+          "cnpj",
+          "rg",
+          "cnh",
+          "titulo_eleitor",
+          "pis",
+          "renavam",
+          "certidao",
+          "inscricao_estadual",
+          "plate",
+          "credit_card",
+          "bank_account",
+          "cep",
+          "address",
+          "person",
+          "company"
+        ]
+      },
       "DayCounts": {
         "type": "object",
         "description": "Results recorded on one day (UTC).",
@@ -7081,6 +7525,189 @@
             "format": "int64"
           }
         }
+      },
+      "DocumentDetails": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "CPF: the 9th digit is the fiscal region where it was issued.",
+            "required": [
+              "fiscal_region",
+              "states"
+            ],
+            "properties": {
+              "fiscal_region": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Fiscal region, 0 to 9.",
+                "minimum": 0
+              },
+              "states": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Uf"
+                },
+                "description": "States in that region."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "CNPJ root, branch and format.",
+            "required": [
+              "alphanumeric",
+              "root",
+              "branch"
+            ],
+            "properties": {
+              "alphanumeric": {
+                "type": "boolean",
+                "description": "Whether the first 12 positions contain letters (the 2026 format)."
+              },
+              "branch": {
+                "type": "string",
+                "description": "Positions 9 to 12; `0001` is the head office."
+              },
+              "root": {
+                "type": "string",
+                "description": "First 8 positions, shared by every branch of the company."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Título de Eleitor state code.",
+            "required": [
+              "uf_code"
+            ],
+            "properties": {
+              "uf": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Uf",
+                    "description": "The state, or `None` for code 28 (voters abroad, \"ZZ\")."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "uf_code": {
+                "type": "integer",
+                "format": "int32",
+                "description": "The two-digit code, 01 to 28.",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Fields of a civil registry matrícula.",
+            "required": [
+              "registry_office",
+              "year",
+              "book_type"
+            ],
+            "properties": {
+              "book_type": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Book type digit (1 birth, 2 marriage, 4 death, ...).",
+                "minimum": 0
+              },
+              "certificate": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CertificateType",
+                    "description": "The certificate the book type maps to, when it is one of the three common ones."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "registry_office": {
+                "type": "string",
+                "description": "The registry office's national code (CNS)."
+              },
+              "year": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Year of registration.",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Plate format.",
+            "required": [
+              "format"
+            ],
+            "properties": {
+              "format": {
+                "$ref": "#/components/schemas/PlateFormat",
+                "description": "Old (LLL-NNNN) or Mercosul (LLLNLNN)."
+              },
+              "mercosul_equivalent": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "For an old plate, the Mercosul plate it converts to."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Card brand, when the prefix belongs to one of the supported brands.",
+            "properties": {
+              "brand": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CardBrand",
+                    "description": "Detected brand."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Bank account.",
+            "required": [
+              "bank",
+              "check_digits_verified"
+            ],
+            "properties": {
+              "bank": {
+                "$ref": "#/components/schemas/Bank",
+                "description": "The bank."
+              },
+              "check_digits_verified": {
+                "type": "boolean",
+                "description": "Whether the bank's real check-digit rule was applied. `false`\nmeans only the structure was checked."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The state a CEP or an Inscrição Estadual belongs to.",
+            "required": [
+              "uf"
+            ],
+            "properties": {
+              "uf": {
+                "$ref": "#/components/schemas/Uf",
+                "description": "The state."
+              }
+            }
+          }
+        ],
+        "description": "Information read out of a valid document."
       },
       "EnvironmentEntry": {
         "type": "object",
@@ -7373,6 +8000,469 @@
           }
         }
       },
+      "GenerateOptions": {
+        "type": "object",
+        "description": "Options for [`generate`](crate::generate). Every field is optional;\n`Options::default()` gives unmasked values with random choices.",
+        "properties": {
+          "alphanumeric_cnpj": {
+            "type": "boolean",
+            "description": "Generate CNPJs in the alphanumeric format (from July 2026).",
+            "default": false
+          },
+          "bank": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Bank",
+                "description": "Bank for [`Kind::BankAccount`]."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "card_brand": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CardBrand",
+                "description": "Brand for [`Kind::CreditCard`]."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "certificate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CertificateType",
+                "description": "Certificate type for [`Kind::Certidao`]."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "masked": {
+            "type": "boolean",
+            "description": "Apply the official mask (`529.982.247-25`) to documents, CEPs and\nphones. Validation accepts both forms either way.",
+            "default": false
+          },
+          "max_age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Maximum age for [`Kind::Person`]; default [`DEFAULT_MAX_AGE`].",
+            "default": null,
+            "minimum": 0
+          },
+          "min_age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Minimum age for [`Kind::Person`]; default [`DEFAULT_MIN_AGE`].",
+            "default": null,
+            "minimum": 0
+          },
+          "plate_format": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlateFormat",
+                "description": "Plate format for [`Kind::Plate`]."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "reference_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "\"Today\" for ages, card expiry, certificate years and opening dates.\nDefaults to the system date (UTC); set it for fully reproducible\noutput.",
+            "default": null
+          },
+          "sex": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Sex",
+                "description": "Sex for [`Kind::Person`]."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "uf": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uf",
+                "description": "State for CPF fiscal region, Título de Eleitor, CEP, address,\nphones, Inscrição Estadual, person and company."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "additionalProperties": false
+      },
+      "GenerateRequest": {
+        "type": "object",
+        "required": [
+          "kind",
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many items, from 1 to 10000.",
+            "example": 10,
+            "maximum": 10000,
+            "minimum": 1
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DataKind"
+          },
+          "options": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GenerateOptions",
+                "description": "Options for the kind; see `GET /v1/test-data/kinds` for which apply."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seed": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Reproduces an earlier batch. Omit it for a random one; the response\ncarries the seed used either way.",
+            "example": 42,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          }
+        }
+      },
+      "GenerateResponse": {
+        "type": "object",
+        "required": [
+          "kind",
+          "seed",
+          "reference_date",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneratedItem"
+            },
+            "description": "Strings for documents, objects for records."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DataKind"
+          },
+          "reference_date": {
+            "type": "string",
+            "format": "date",
+            "description": "\"Today\" for ages, expiry dates and years. Send it back in `options`\nto reproduce the batch on another day.",
+            "example": "2026-07-01"
+          },
+          "seed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seed that reproduces this batch, given the same options and\n`reference_date`.",
+            "example": 42,
+            "minimum": 0
+          }
+        }
+      },
+      "GeneratedAddress": {
+        "type": "object",
+        "description": "A generated address.",
+        "required": [
+          "street",
+          "number",
+          "neighborhood",
+          "city",
+          "uf",
+          "cep"
+        ],
+        "properties": {
+          "cep": {
+            "type": "string",
+            "description": "A CEP in the state's Correios range (not necessarily the city's)."
+          },
+          "city": {
+            "type": "string",
+            "description": "A real municipality of the state."
+          },
+          "complement": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Apartment, block or similar."
+          },
+          "neighborhood": {
+            "type": "string",
+            "description": "Neighbourhood, generic."
+          },
+          "number": {
+            "type": "string",
+            "description": "House number."
+          },
+          "street": {
+            "type": "string",
+            "description": "Street name, generic such as \"Rua das Flores\"."
+          },
+          "uf": {
+            "$ref": "#/components/schemas/Uf",
+            "description": "The state."
+          }
+        }
+      },
+      "GeneratedBankAccount": {
+        "type": "object",
+        "description": "A generated bank account.",
+        "required": [
+          "bank",
+          "bank_code",
+          "bank_name",
+          "agency",
+          "account",
+          "account_check_digit",
+          "formatted",
+          "check_digits_verified"
+        ],
+        "properties": {
+          "account": {
+            "type": "string",
+            "description": "Account number without its check digit."
+          },
+          "account_check_digit": {
+            "type": "string",
+            "description": "Account check digit."
+          },
+          "agency": {
+            "type": "string",
+            "description": "Agency number, 4 digits."
+          },
+          "agency_check_digit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Agency check digit, for banks that print one."
+          },
+          "bank": {
+            "$ref": "#/components/schemas/Bank",
+            "description": "The bank."
+          },
+          "bank_code": {
+            "type": "string",
+            "description": "COMPE code."
+          },
+          "bank_name": {
+            "type": "string",
+            "description": "Bank name."
+          },
+          "check_digits_verified": {
+            "type": "boolean",
+            "description": "Whether the check digits follow the bank's real rule."
+          },
+          "formatted": {
+            "type": "string",
+            "description": "`\"BBB AAAA[-D] CCCCCCCC-D\"`, the form [`validate`] reads."
+          }
+        }
+      },
+      "GeneratedCompany": {
+        "type": "object",
+        "description": "A generated company.",
+        "required": [
+          "corporate_name",
+          "trade_name",
+          "cnpj",
+          "opening_date",
+          "email",
+          "phone",
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/GeneratedAddress",
+            "description": "Head office address."
+          },
+          "cnpj": {
+            "type": "string",
+            "description": "CNPJ of the head office."
+          },
+          "corporate_name": {
+            "type": "string",
+            "description": "Razão social, the registered name."
+          },
+          "email": {
+            "type": "string",
+            "description": "E-mail under the reserved `example.com` domain."
+          },
+          "opening_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the company was opened."
+          },
+          "phone": {
+            "type": "string",
+            "description": "Landline with an area code of the company's state."
+          },
+          "state_registration": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Inscrição Estadual, present when the state is SP, RJ or MG."
+          },
+          "trade_name": {
+            "type": "string",
+            "description": "Nome fantasia, the trade name."
+          }
+        }
+      },
+      "GeneratedCreditCard": {
+        "type": "object",
+        "description": "A generated credit card.",
+        "required": [
+          "brand",
+          "number",
+          "holder",
+          "expiry",
+          "cvv"
+        ],
+        "properties": {
+          "brand": {
+            "$ref": "#/components/schemas/CardBrand",
+            "description": "Brand."
+          },
+          "cvv": {
+            "type": "string",
+            "description": "Security code."
+          },
+          "expiry": {
+            "type": "string",
+            "description": "Expiry as `MM/YY`."
+          },
+          "holder": {
+            "type": "string",
+            "description": "Holder name as printed, upper case without accents."
+          },
+          "number": {
+            "type": "string",
+            "description": "Card number, grouped with spaces when masked."
+          }
+        }
+      },
+      "GeneratedItem": {
+        "oneOf": [
+          {
+            "type": "string",
+            "description": "A document such as a CPF."
+          },
+          {
+            "$ref": "#/components/schemas/GeneratedCreditCard",
+            "description": "A credit card."
+          },
+          {
+            "$ref": "#/components/schemas/GeneratedBankAccount",
+            "description": "A bank account."
+          },
+          {
+            "$ref": "#/components/schemas/GeneratedAddress",
+            "description": "An address."
+          },
+          {
+            "$ref": "#/components/schemas/GeneratedPerson",
+            "description": "A person."
+          },
+          {
+            "$ref": "#/components/schemas/GeneratedCompany",
+            "description": "A company."
+          }
+        ],
+        "description": "One generated item. Serializes without a tag: documents become plain\nJSON strings, records become objects."
+      },
+      "GeneratedPerson": {
+        "type": "object",
+        "description": "A generated person.",
+        "required": [
+          "name",
+          "sex",
+          "birth_date",
+          "age",
+          "cpf",
+          "rg",
+          "email",
+          "mobile_phone",
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/GeneratedAddress",
+            "description": "Home address."
+          },
+          "age": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Age on the reference date.",
+            "minimum": 0
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Birth date."
+          },
+          "cpf": {
+            "type": "string",
+            "description": "CPF whose fiscal region matches the address state."
+          },
+          "email": {
+            "type": "string",
+            "description": "E-mail on a reserved domain (RFC 2606), derived from the name."
+          },
+          "mobile_phone": {
+            "type": "string",
+            "description": "Mobile phone with an area code of the address state."
+          },
+          "name": {
+            "type": "string",
+            "description": "Full name: a given name and two surnames."
+          },
+          "rg": {
+            "type": "string",
+            "description": "RG under the São Paulo rule."
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex",
+            "description": "Sex, matching the given name."
+          }
+        }
+      },
       "GroupCounts": {
         "type": "object",
         "description": "Counts of one group (an assignee, a priority) with its pass rate.",
@@ -7536,6 +8626,135 @@
             "type": "string"
           }
         }
+      },
+      "InvalidCode": {
+        "type": "string",
+        "description": "Why a value is not valid. `code` is stable; clients translate it.",
+        "enum": [
+          "empty",
+          "invalid_character",
+          "wrong_length",
+          "repeated_sequence",
+          "bad_check_digit",
+          "invalid_format",
+          "unknown_code",
+          "unrecognized"
+        ]
+      },
+      "InvalidValue": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "character": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`invalid_character`: the character, as typed."
+          },
+          "code": {
+            "$ref": "#/components/schemas/InvalidCode"
+          },
+          "expected_length": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`wrong_length`: accepted lengths, e.g. `11` or `13, 16 or 19`."
+          },
+          "found_length": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "`wrong_length`: significant characters found.",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "English explanation, for logs and API users.",
+            "example": "the check digit does not match"
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "`invalid_character`: zero-based position in the trimmed input.",
+            "minimum": 0
+          },
+          "unknown_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`unknown_code`: the code found in the input."
+          }
+        }
+      },
+      "KindCategory": {
+        "type": "string",
+        "description": "Group the generator is listed under.",
+        "enum": [
+          "personal_documents",
+          "company",
+          "vehicles",
+          "finance",
+          "address",
+          "records"
+        ]
+      },
+      "KindInfo": {
+        "type": "object",
+        "description": "One generator.",
+        "required": [
+          "kind",
+          "category",
+          "output",
+          "is_validatable",
+          "options",
+          "columns"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/KindCategory"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Column names of the CSV and SQL exports, in order."
+          },
+          "is_validatable": {
+            "type": "boolean",
+            "description": "Whether `POST /v1/test-data/validate` has a rule for this kind."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DataKind"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionSpec"
+            },
+            "description": "Options this kind reads; any other option is ignored."
+          },
+          "output": {
+            "$ref": "#/components/schemas/KindOutput"
+          }
+        }
+      },
+      "KindOutput": {
+        "type": "string",
+        "description": "Whether an item is a single string or an object.",
+        "enum": [
+          "text",
+          "record"
+        ]
       },
       "LatestCycle": {
         "type": "object",
@@ -7705,6 +8924,97 @@
           }
         }
       },
+      "OptionChoice": {
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "English display name, e.g. `São Paulo`. Clients may translate by `value`.",
+            "example": "São Paulo"
+          },
+          "value": {
+            "type": "string",
+            "description": "What to send, e.g. `SP` or `mercosul`.",
+            "example": "SP"
+          }
+        }
+      },
+      "OptionControl": {
+        "type": "string",
+        "description": "How a client should render an option.",
+        "enum": [
+          "toggle",
+          "select",
+          "number"
+        ]
+      },
+      "OptionName": {
+        "type": "string",
+        "description": "Name of a generation option, as used in the `options` object.",
+        "enum": [
+          "masked",
+          "uf",
+          "alphanumeric_cnpj",
+          "certificate",
+          "plate_format",
+          "card_brand",
+          "bank",
+          "sex",
+          "min_age",
+          "max_age"
+        ]
+      },
+      "OptionSpec": {
+        "type": "object",
+        "required": [
+          "name",
+          "control"
+        ],
+        "properties": {
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionChoice"
+            },
+            "description": "Allowed values of a `select`."
+          },
+          "control": {
+            "$ref": "#/components/schemas/OptionControl"
+          },
+          "default": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Value used when the option is not sent.",
+            "minimum": 0
+          },
+          "max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "name": {
+            "$ref": "#/components/schemas/OptionName"
+          }
+        }
+      },
       "Permission": {
         "type": "string",
         "description": "What a request is trying to do. Handlers ask for a permission, never for a\nrole, so the role matrix lives in exactly one place: [`Role::allows`].\n\nSerialized in `snake_case` so clients can show or hide actions from the\npermission list returned with a workspace, without knowing the matrix.",
@@ -7763,6 +9073,14 @@
             "format": "int32"
           }
         }
+      },
+      "PlateFormat": {
+        "type": "string",
+        "description": "Plate layout.",
+        "enum": [
+          "old",
+          "mercosul"
+        ]
       },
       "Priority": {
         "type": "string",
@@ -7989,6 +9307,14 @@
             "description": "The whole list, replacing the current one. Same kinds and rules as\ntest case links: `jira_issue` (`PAY-123`), `url` or `confluence_page`."
           }
         }
+      },
+      "Sex": {
+        "type": "string",
+        "description": "Sex as recorded on Brazilian documents.",
+        "enum": [
+          "female",
+          "male"
+        ]
       },
       "Source": {
         "type": "string",
@@ -8538,6 +9864,35 @@
           }
         }
       },
+      "TestDataCatalog": {
+        "type": "object",
+        "description": "The generators, in display order, with their options.",
+        "required": [
+          "max_batch",
+          "max_validate_batch",
+          "kinds"
+        ],
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KindInfo"
+            }
+          },
+          "max_batch": {
+            "type": "integer",
+            "description": "Largest `count` accepted by generate and export.",
+            "example": 10000,
+            "minimum": 0
+          },
+          "max_validate_batch": {
+            "type": "integer",
+            "description": "Most values accepted by validate-batch.",
+            "example": 1000,
+            "minimum": 0
+          }
+        }
+      },
       "TestExecution": {
         "allOf": [
           {
@@ -8871,6 +10226,39 @@
           }
         }
       },
+      "Uf": {
+        "type": "string",
+        "description": "A Brazilian state or the Federal District, serialized as its two-letter\ncode (`\"SP\"`).",
+        "enum": [
+          "AC",
+          "AL",
+          "AP",
+          "AM",
+          "BA",
+          "CE",
+          "DF",
+          "ES",
+          "GO",
+          "MA",
+          "MT",
+          "MS",
+          "MG",
+          "PA",
+          "PB",
+          "PR",
+          "PE",
+          "PI",
+          "RJ",
+          "RN",
+          "RS",
+          "RO",
+          "RR",
+          "SC",
+          "SP",
+          "SE",
+          "TO"
+        ]
+      },
       "UpdateCycleRequest": {
         "type": "object",
         "description": "Changes to a cycle. Omitted fields keep their value; `null` clears the\noptional ones.",
@@ -9146,6 +10534,159 @@
           }
         }
       },
+      "ValidateBatchRequest": {
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "properties": {
+          "kind": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DataKind",
+                "description": "The kind every value should be. Omit it to detect each value's kind."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One value per line of the user's input, at most 1000.",
+            "example": [
+              "529.982.247-25",
+              "111.111.111-11"
+            ]
+          }
+        }
+      },
+      "ValidateBatchResponse": {
+        "type": "object",
+        "required": [
+          "results",
+          "valid_count",
+          "invalid_count"
+        ],
+        "properties": {
+          "invalid_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationResult"
+            },
+            "description": "One result per value, in the order sent."
+          },
+          "valid_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ValidateRequest": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "kind": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DataKind",
+                "description": "The kind to validate as. Omit it to detect the kind."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "type": "string",
+            "description": "Masked or unmasked, e.g. `529.982.247-25` or `52998224725`.",
+            "example": "529.982.247-25",
+            "maxLength": 256
+          }
+        }
+      },
+      "ValidationResult": {
+        "type": "object",
+        "description": "The outcome of validating one value. An invalid value is a normal\nresult, not an error response.",
+        "required": [
+          "input",
+          "valid",
+          "also_valid_as"
+        ],
+        "properties": {
+          "also_valid_as": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataKind"
+            },
+            "description": "Detection only: other kinds the value is also valid as. An unmasked\n11-digit number can be both a CPF and a CNH."
+          },
+          "details": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DocumentDetails",
+                "description": "Facts the document encodes, such as a CPF's fiscal region."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvalidValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "formatted": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The value with its official mask.",
+            "example": "529.982.247-25"
+          },
+          "input": {
+            "type": "string",
+            "description": "The value as sent."
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DataKind",
+                "description": "The kind it was validated as: the requested one, or the best guess\nwhen detecting. For a value detection rejects, the kind whose shape\nit has (a CPF with a wrong check digit); `null` when nothing fits."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Canonical unmasked value.",
+            "example": "52998224725"
+          }
+        }
+      },
       "Workspace": {
         "type": "object",
         "required": [
@@ -9260,6 +10801,10 @@
     {
       "name": "reports",
       "description": "Cycle reports and exports, trends, requirement coverage and flaky tests"
+    },
+    {
+      "name": "test-data",
+      "description": "Generate and validate Brazilian test data: documents, cards, bank accounts, addresses, people and companies"
     }
   ]
 }

@@ -153,6 +153,298 @@
       "emptyBody": "Execuções, casos de teste gerados e análises de repositório aparecem aqui conforme seu time trabalha."
     }
   },
+  "testData": {
+    "title": "Massa de dados",
+    "description": "Gere e valide dados de teste brasileiros: documentos, cartões, contas bancárias, endereços, pessoas e empresas.",
+    "unavailable": "Os geradores não podem ser carregados enquanto a API estiver fora do ar.",
+    "tabs": {
+      "label": "Ferramentas de massa de dados",
+      "generate": "Gerar",
+      "validate": "Validar"
+    },
+    "categories": {
+      "personal_documents": "Documentos pessoais",
+      "company": "Empresa",
+      "vehicles": "Veículos",
+      "finance": "Financeiro",
+      "address": "Endereço",
+      "records": "Pessoas e empresas"
+    },
+    "kinds": {
+      "cpf": {
+        "name": "CPF",
+        "hint": "Cadastro de Pessoas Físicas"
+      },
+      "rg": {
+        "name": "RG",
+        "hint": "Registro Geral, regra de São Paulo"
+      },
+      "cnh": {
+        "name": "CNH",
+        "hint": "Número da Carteira Nacional de Habilitação"
+      },
+      "titulo_eleitor": {
+        "name": "Título de Eleitor",
+        "hint": "Inscrição eleitoral"
+      },
+      "pis": {
+        "name": "PIS/PASEP",
+        "hint": "Número de Identificação Social (NIS)"
+      },
+      "certidao": {
+        "name": "Certidão",
+        "hint": "Matrícula de certidão de nascimento, casamento ou óbito"
+      },
+      "cnpj": {
+        "name": "CNPJ",
+        "hint": "Cadastro Nacional da Pessoa Jurídica, numérico ou alfanumérico"
+      },
+      "inscricao_estadual": {
+        "name": "Inscrição Estadual",
+        "hint": "Cadastro de contribuinte estadual (SP, RJ, MG)"
+      },
+      "plate": {
+        "name": "Placa de veículo",
+        "hint": "Padrão antigo ou Mercosul"
+      },
+      "renavam": {
+        "name": "RENAVAM",
+        "hint": "Registro Nacional de Veículos Automotores"
+      },
+      "credit_card": {
+        "name": "Cartão de crédito",
+        "hint": "Número, titular, validade e CVV"
+      },
+      "bank_account": {
+        "name": "Conta bancária",
+        "hint": "Banco, agência e conta com dígitos verificadores"
+      },
+      "cep": {
+        "name": "CEP",
+        "hint": "Código de Endereçamento Postal"
+      },
+      "address": {
+        "name": "Endereço",
+        "hint": "Logradouro, número, cidade, estado e CEP"
+      },
+      "person": {
+        "name": "Pessoa",
+        "hint": "Nome, nascimento, documentos, contatos e endereço"
+      },
+      "company": {
+        "name": "Empresa",
+        "hint": "Razão social, CNPJ, inscrição estadual, contatos e endereço"
+      }
+    },
+    "list": {
+      "label": "Geradores",
+      "search": "Buscar geradores",
+      "searchPlaceholder": "CPF, cartão, endereço…",
+      "noMatch": "Nenhum gerador corresponde a “{query}”."
+    },
+    "options": {
+      "title": "Opções",
+      "none": "Este gerador não tem opções.",
+      "any": "Qualquer",
+      "masked": "Com pontuação (máscara)",
+      "uf": "Estado",
+      "alphanumeric_cnpj": "CNPJ alfanumérico (a partir de julho de 2026)",
+      "certificate": "Tipo de certidão",
+      "plate_format": "Padrão da placa",
+      "card_brand": "Bandeira",
+      "bank": "Banco",
+      "sex": "Sexo",
+      "min_age": "Idade mínima",
+      "max_age": "Idade máxima"
+    },
+    "choices": {
+      "certificate": {
+        "birth": "Nascimento",
+        "marriage": "Casamento",
+        "death": "Óbito"
+      },
+      "plate_format": {
+        "old": "Antigo (ABC-1234)",
+        "mercosul": "Mercosul (ABC1D23)"
+      },
+      "sex": {
+        "female": "Feminino",
+        "male": "Masculino"
+      }
+    },
+    "generate": {
+      "count": "Quantidade",
+      "countHint": "De 1 a {max}.",
+      "seed": "Semente",
+      "seedHint": "Opcional. A mesma semente com as mesmas opções gera o mesmo lote.",
+      "submit": "Gerar",
+      "submitting": "Gerando…",
+      "shortcut": "Pressione Enter em qualquer campo para gerar.",
+      "validation": {
+        "countRange": "Informe um número de 1 a {max}.",
+        "seedInvalid": "Use apenas dígitos, até 9007199254740991.",
+        "ageRange": "Informe uma idade de 0 a 120.",
+        "ageOrder": "A idade mínima não pode ser maior que a máxima."
+      }
+    },
+    "results": {
+      "title": "Resultado",
+      "count": "{count, plural, one {# item} other {# itens}}",
+      "empty": "Escolha as opções e clique em Gerar.",
+      "truncated": "Mostrando os primeiros {shown} de {total}. Copie tudo ou exporte para ter todos os itens.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyLabel": "Copiar {value}",
+      "copyAll": "Copiar tudo",
+      "seed": "Semente",
+      "copySeed": "Copiar semente",
+      "useSeed": "Reusar semente",
+      "reproduce": "Reproduza este lote: gere de novo com esta semente e as mesmas opções.",
+      "views": {
+        "label": "Visualização do resultado",
+        "cards": "Cartões",
+        "table": "Tabela",
+        "json": "JSON"
+      },
+      "tableLabel": "{kind} gerados",
+      "copyRecord": "Copiar JSON",
+      "copyRecordLabel": "Copiar {title} como JSON",
+      "copyField": "Copiar {field}: {value}",
+      "noValue": "—"
+    },
+    "export": {
+      "title": "Exportar este lote",
+      "csv": "CSV",
+      "json": "JSON",
+      "sql": "SQL",
+      "download": "Baixar {format}",
+      "table": "Tabela SQL",
+      "tableHint": "Usada no arquivo SQL. Também aceita esquema.tabela.",
+      "tableInvalid": "Use letras, dígitos e sublinhado, como clientes ou qa.clientes."
+    },
+    "announce": {
+      "copied": "{value} copiado.",
+      "copiedAll": "{count, plural, one {# item copiado} other {# itens copiados}}.",
+      "copiedSeed": "Semente {seed} copiada.",
+      "copyFailed": "Não foi possível copiar. Selecione o texto e copie manualmente.",
+      "generated": "{count, plural, one {# item gerado} other {# itens gerados}}.",
+      "downloaded": "{file} baixado."
+    },
+    "columns": {
+      "brand": "Bandeira",
+      "number": "Número",
+      "holder": "Titular",
+      "expiry": "Validade",
+      "cvv": "CVV",
+      "bank": "Banco",
+      "bank_code": "Código do banco",
+      "bank_name": "Nome do banco",
+      "agency": "Agência",
+      "agency_check_digit": "Dígito da agência",
+      "account": "Conta",
+      "account_check_digit": "Dígito da conta",
+      "formatted": "Formatada",
+      "check_digits_verified": "Regra real de dígito",
+      "street": "Logradouro",
+      "complement": "Complemento",
+      "neighborhood": "Bairro",
+      "city": "Cidade",
+      "uf": "Estado",
+      "cep": "CEP",
+      "name": "Nome",
+      "sex": "Sexo",
+      "birth_date": "Data de nascimento",
+      "age": "Idade",
+      "cpf": "CPF",
+      "rg": "RG",
+      "email": "E-mail",
+      "mobile_phone": "Celular",
+      "address_street": "Logradouro",
+      "address_number": "Número",
+      "address_complement": "Complemento",
+      "address_neighborhood": "Bairro",
+      "address_city": "Cidade",
+      "address_uf": "Estado",
+      "address_cep": "CEP",
+      "corporate_name": "Razão social",
+      "trade_name": "Nome fantasia",
+      "cnpj": "CNPJ",
+      "state_registration": "Inscrição Estadual",
+      "opening_date": "Data de abertura",
+      "phone": "Telefone"
+    },
+    "validate": {
+      "modes": {
+        "label": "O que validar",
+        "single": "Um valor",
+        "batch": "Vários valores"
+      },
+      "kind": "Documento",
+      "autoDetect": "Detectar automaticamente",
+      "value": "Valor",
+      "valueHint": "Com ou sem pontuação.",
+      "lines": "Valores, um por linha",
+      "linesHint": "Até {max} linhas. Linhas em branco são ignoradas.",
+      "submit": "Validar",
+      "submitting": "Validando…",
+      "emptyInput": "Informe um valor para validar.",
+      "emptyLines": "Cole pelo menos um valor.",
+      "tooManyLines": "Cole no máximo {max} linhas; há {count}.",
+      "valid": "Válido",
+      "invalid": "Inválido",
+      "validAs": "{kind} válido",
+      "invalidAs": "{kind} inválido",
+      "unrecognized": "Não reconhecido",
+      "alsoValidAs": "Também é válido como {kinds}.",
+      "unmasked": "Sem pontuação",
+      "masked": "Com pontuação",
+      "copyValue": "Copiar {value}",
+      "summary": "{valid} válidos, {invalid} inválidos",
+      "table": {
+        "label": "Resultado da validação",
+        "line": "Linha",
+        "value": "Valor",
+        "result": "Resultado",
+        "kind": "Documento",
+        "detail": "Detalhe"
+      },
+      "details": {
+        "fiscal_region": "Região fiscal",
+        "states": "Estados",
+        "alphanumeric": "Alfanumérico",
+        "root": "Raiz",
+        "branch": "Filial",
+        "uf_code": "Código do estado",
+        "uf": "Estado",
+        "registry_office": "Cartório (CNS)",
+        "year": "Ano",
+        "book_type": "Tipo de livro",
+        "certificate": "Certidão",
+        "format": "Padrão",
+        "mercosul_equivalent": "Equivalente Mercosul",
+        "brand": "Bandeira",
+        "bank": "Banco",
+        "check_digits_verified": "Regra real de dígito"
+      },
+      "yes": "Sim",
+      "no": "Não",
+      "errors": {
+        "empty": "O valor está vazio.",
+        "invalid_character": "Caractere inválido “{character}” na posição {position}.",
+        "wrong_length": "Esperava {expected} caracteres, encontrou {found}.",
+        "repeated_sequence": "Todos os dígitos são iguais, uma sequência que nunca é emitida.",
+        "bad_check_digit": "O dígito verificador não confere.",
+        "invalid_format": "Os caracteres não estão no formato esperado.",
+        "unknown_code": "Código desconhecido: {code}.",
+        "unrecognized": "Não corresponde a nenhum documento suportado."
+      }
+    },
+    "errors": {
+      "network": "Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.",
+      "rejected": "A API recusou esta solicitação. Confira as opções e tente de novo.",
+      "unknown": "Algo deu errado do nosso lado. Tente de novo em instantes."
+    }
+  },
   "modules": {
     "statusBadge": "Em desenvolvimento",
     "plannedTitle": "Planejado para este módulo",
@@ -190,18 +482,6 @@
         "Execução passo a passo, com um status para cada caso",
         "Imagens de evidência anexadas à execução",
         "Relatórios com a taxa de aprovação e as falhas do ciclo"
-      ]
-    },
-    "testData": {
-      "title": "Massa de dados",
-      "description": "Gere dados de teste válidos, como CPF, CNPJ, cartão de crédito e endereços.",
-      "emptyTitle": "Nenhum gerador disponível ainda",
-      "emptyBody": "Este módulo vai gerar valores válidos, prontos para colar em formulários e chamadas de API, um por vez ou em lote.",
-      "capabilities": [
-        "Documentos brasileiros: CPF e CNPJ, com ou sem pontuação",
-        "Números de cartão de crédito que passam na validação de Luhn",
-        "Endereços com CEP, cidade e estado coerentes",
-        "Geração em lote para cenários de carga e importação"
       ]
     },
     "docs": {

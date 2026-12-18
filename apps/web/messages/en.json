@@ -153,6 +153,298 @@
       "emptyBody": "Executions, generated test cases and repository analyses will show up here as your team works."
     }
   },
+  "testData": {
+    "title": "Test Data",
+    "description": "Generate and validate Brazilian test data: documents, cards, bank accounts, addresses, people and companies.",
+    "unavailable": "The generators can't be loaded while the API can't be reached.",
+    "tabs": {
+      "label": "Test data tools",
+      "generate": "Generate",
+      "validate": "Validate"
+    },
+    "categories": {
+      "personal_documents": "Personal documents",
+      "company": "Company",
+      "vehicles": "Vehicles",
+      "finance": "Finance",
+      "address": "Address",
+      "records": "People and companies"
+    },
+    "kinds": {
+      "cpf": {
+        "name": "CPF",
+        "hint": "Individual taxpayer number"
+      },
+      "rg": {
+        "name": "RG",
+        "hint": "Identity card, São Paulo rule"
+      },
+      "cnh": {
+        "name": "CNH",
+        "hint": "Driver's license number"
+      },
+      "titulo_eleitor": {
+        "name": "Título de Eleitor",
+        "hint": "Voter registration"
+      },
+      "pis": {
+        "name": "PIS/PASEP",
+        "hint": "Social security number (NIS)"
+      },
+      "certidao": {
+        "name": "Certidão",
+        "hint": "Birth, marriage or death certificate number"
+      },
+      "cnpj": {
+        "name": "CNPJ",
+        "hint": "Company taxpayer number, numeric or alphanumeric"
+      },
+      "inscricao_estadual": {
+        "name": "Inscrição Estadual",
+        "hint": "State tax registration (SP, RJ, MG)"
+      },
+      "plate": {
+        "name": "Vehicle plate",
+        "hint": "Old or Mercosul format"
+      },
+      "renavam": {
+        "name": "RENAVAM",
+        "hint": "Vehicle registry code"
+      },
+      "credit_card": {
+        "name": "Credit card",
+        "hint": "Number, holder, expiry and CVV"
+      },
+      "bank_account": {
+        "name": "Bank account",
+        "hint": "Bank, agency and account with check digits"
+      },
+      "cep": {
+        "name": "CEP",
+        "hint": "Postal code"
+      },
+      "address": {
+        "name": "Address",
+        "hint": "Street, number, city, state and CEP"
+      },
+      "person": {
+        "name": "Person",
+        "hint": "Name, birth date, documents, contacts and address"
+      },
+      "company": {
+        "name": "Company",
+        "hint": "Names, CNPJ, state registration, contacts and address"
+      }
+    },
+    "list": {
+      "label": "Generators",
+      "search": "Search generators",
+      "searchPlaceholder": "CPF, card, address…",
+      "noMatch": "No generator matches “{query}”."
+    },
+    "options": {
+      "title": "Options",
+      "none": "This generator has no options.",
+      "any": "Any",
+      "masked": "Punctuation (mask)",
+      "uf": "State",
+      "alphanumeric_cnpj": "Alphanumeric CNPJ (from July 2026)",
+      "certificate": "Certificate type",
+      "plate_format": "Plate format",
+      "card_brand": "Card brand",
+      "bank": "Bank",
+      "sex": "Sex",
+      "min_age": "Minimum age",
+      "max_age": "Maximum age"
+    },
+    "choices": {
+      "certificate": {
+        "birth": "Birth",
+        "marriage": "Marriage",
+        "death": "Death"
+      },
+      "plate_format": {
+        "old": "Old (ABC-1234)",
+        "mercosul": "Mercosul (ABC1D23)"
+      },
+      "sex": {
+        "female": "Female",
+        "male": "Male"
+      }
+    },
+    "generate": {
+      "count": "How many",
+      "countHint": "From 1 to {max}.",
+      "seed": "Seed",
+      "seedHint": "Optional. The same seed and options give the same batch.",
+      "submit": "Generate",
+      "submitting": "Generating…",
+      "shortcut": "Press Enter in any field to generate.",
+      "validation": {
+        "countRange": "Enter a number from 1 to {max}.",
+        "seedInvalid": "Use digits only, up to 9007199254740991.",
+        "ageRange": "Enter an age from 0 to 120.",
+        "ageOrder": "The minimum age can't be greater than the maximum age."
+      }
+    },
+    "results": {
+      "title": "Results",
+      "count": "{count, plural, one {# item} other {# items}}",
+      "empty": "Pick the options and press Generate.",
+      "truncated": "Showing the first {shown} of {total}. Copy all or export to get every item.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyLabel": "Copy {value}",
+      "copyAll": "Copy all",
+      "seed": "Seed",
+      "copySeed": "Copy seed",
+      "useSeed": "Reuse seed",
+      "reproduce": "Reproduce this batch: generate again with this seed and the same options.",
+      "views": {
+        "label": "Results view",
+        "cards": "Cards",
+        "table": "Table",
+        "json": "JSON"
+      },
+      "tableLabel": "Generated {kind}",
+      "copyRecord": "Copy JSON",
+      "copyRecordLabel": "Copy {title} as JSON",
+      "copyField": "Copy {field}: {value}",
+      "noValue": "—"
+    },
+    "export": {
+      "title": "Export this batch",
+      "csv": "CSV",
+      "json": "JSON",
+      "sql": "SQL",
+      "download": "Download {format}",
+      "table": "SQL table",
+      "tableHint": "Used by the SQL file. schema.table works too.",
+      "tableInvalid": "Use letters, digits and underscores, like customers or qa.customers."
+    },
+    "announce": {
+      "copied": "Copied {value}.",
+      "copiedAll": "Copied {count, plural, one {# item} other {# items}}.",
+      "copiedSeed": "Copied seed {seed}.",
+      "copyFailed": "Couldn't copy. Select the text and copy it by hand.",
+      "generated": "Generated {count, plural, one {# item} other {# items}}.",
+      "downloaded": "Downloaded {file}."
+    },
+    "columns": {
+      "brand": "Brand",
+      "number": "Number",
+      "holder": "Holder",
+      "expiry": "Expiry",
+      "cvv": "CVV",
+      "bank": "Bank",
+      "bank_code": "Bank code",
+      "bank_name": "Bank name",
+      "agency": "Agency",
+      "agency_check_digit": "Agency check digit",
+      "account": "Account",
+      "account_check_digit": "Account check digit",
+      "formatted": "Formatted",
+      "check_digits_verified": "Real check-digit rule",
+      "street": "Street",
+      "complement": "Complement",
+      "neighborhood": "Neighborhood",
+      "city": "City",
+      "uf": "State",
+      "cep": "CEP",
+      "name": "Name",
+      "sex": "Sex",
+      "birth_date": "Birth date",
+      "age": "Age",
+      "cpf": "CPF",
+      "rg": "RG",
+      "email": "Email",
+      "mobile_phone": "Mobile phone",
+      "address_street": "Street",
+      "address_number": "Number",
+      "address_complement": "Complement",
+      "address_neighborhood": "Neighborhood",
+      "address_city": "City",
+      "address_uf": "State",
+      "address_cep": "CEP",
+      "corporate_name": "Corporate name",
+      "trade_name": "Trade name",
+      "cnpj": "CNPJ",
+      "state_registration": "Inscrição Estadual",
+      "opening_date": "Opening date",
+      "phone": "Phone"
+    },
+    "validate": {
+      "modes": {
+        "label": "What to validate",
+        "single": "One value",
+        "batch": "Many values"
+      },
+      "kind": "Document",
+      "autoDetect": "Detect automatically",
+      "value": "Value",
+      "valueHint": "With or without punctuation.",
+      "lines": "Values, one per line",
+      "linesHint": "Up to {max} lines. Blank lines are skipped.",
+      "submit": "Validate",
+      "submitting": "Validating…",
+      "emptyInput": "Enter a value to validate.",
+      "emptyLines": "Paste at least one value.",
+      "tooManyLines": "Paste at most {max} lines; there are {count}.",
+      "valid": "Valid",
+      "invalid": "Invalid",
+      "validAs": "Valid {kind}",
+      "invalidAs": "Invalid {kind}",
+      "unrecognized": "Not recognized",
+      "alsoValidAs": "Also valid as {kinds}.",
+      "unmasked": "Without punctuation",
+      "masked": "With punctuation",
+      "copyValue": "Copy {value}",
+      "summary": "{valid} valid, {invalid} invalid",
+      "table": {
+        "label": "Validation results",
+        "line": "Line",
+        "value": "Value",
+        "result": "Result",
+        "kind": "Document",
+        "detail": "Detail"
+      },
+      "details": {
+        "fiscal_region": "Fiscal region",
+        "states": "States",
+        "alphanumeric": "Alphanumeric",
+        "root": "Root",
+        "branch": "Branch",
+        "uf_code": "State code",
+        "uf": "State",
+        "registry_office": "Registry office (CNS)",
+        "year": "Year",
+        "book_type": "Book type",
+        "certificate": "Certificate",
+        "format": "Format",
+        "mercosul_equivalent": "Mercosul equivalent",
+        "brand": "Brand",
+        "bank": "Bank",
+        "check_digits_verified": "Real check-digit rule"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "errors": {
+        "empty": "The value is empty.",
+        "invalid_character": "Invalid character “{character}” at position {position}.",
+        "wrong_length": "Expected {expected} characters, found {found}.",
+        "repeated_sequence": "All digits are the same, a sequence that is never issued.",
+        "bad_check_digit": "The check digit doesn't match.",
+        "invalid_format": "The characters are not in the expected format.",
+        "unknown_code": "Unknown code {code}.",
+        "unrecognized": "Doesn't match any supported document."
+      }
+    },
+    "errors": {
+      "network": "Can't reach the server. Check your connection and try again.",
+      "rejected": "The API refused this request. Check the options and try again.",
+      "unknown": "Something went wrong on our side. Try again in a moment."
+    }
+  },
   "modules": {
     "statusBadge": "In development",
     "plannedTitle": "Planned for this module",
@@ -190,18 +482,6 @@
         "Step-by-step execution with a status for each case",
         "Evidence images attached to an execution",
         "Reports with the pass rate and the failures of a cycle"
-      ]
-    },
-    "testData": {
-      "title": "Test Data",
-      "description": "Generate valid test data such as CPF, CNPJ, credit cards and addresses.",
-      "emptyTitle": "No generators available yet",
-      "emptyBody": "Test Data will generate valid values that are ready to paste into forms and API calls, one at a time or in bulk.",
-      "capabilities": [
-        "Brazilian documents: CPF and CNPJ, with or without punctuation",
-        "Credit card numbers that pass the Luhn check",
-        "Addresses with a matching postal code, city and state",
-        "Bulk generation for load and import scenarios"
       ]
     },
     "docs": {

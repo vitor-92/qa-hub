@@ -5,6 +5,7 @@ mod dto;
 mod health;
 mod projects;
 mod test_cases;
+mod test_data;
 mod validation;
 mod workspaces;
 
@@ -89,6 +90,7 @@ fn api_router() -> OpenApiRouter<AppState> {
         ))
         .routes(routes!(projects::list, projects::create))
         .routes(routes!(projects::update))
+        .merge(test_data::router())
         .routes(routes!(
             test_cases::folders::list,
             test_cases::folders::create

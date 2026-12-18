@@ -10,6 +10,7 @@ use crate::{Uf, digits::render};
 
 /// A generated address.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = GeneratedAddress))]
 pub struct Address {
     /// Street name, generic such as "Rua das Flores".
     pub street: String,

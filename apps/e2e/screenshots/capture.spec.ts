@@ -75,6 +75,21 @@ test.describe("signed in as the demo user", () => {
     await capture(page, "projects");
   });
 
+  test("test-data", async ({ page }) => {
+    await page.goto("/test-data");
+    await page.getByRole("navigation", { name: "Generators" }).getByRole("button", { name: "Person", exact: true }).click();
+    await page.getByLabel("State").selectOption("SP");
+    await page.getByLabel("How many").fill("4");
+    await page.getByLabel("Seed", { exact: true }).fill("2026");
+    await page.getByRole("button", { name: "Generate", exact: true }).click();
+    await expect(page.getByRole("region", { name: /^Results/ }).getByRole("article")).toHaveCount(4);
+    // Start the shot at the tabs, so the options and the first people both fit.
+    await page.getByRole("tablist").evaluate((tabs) => {
+      tabs.scrollIntoView({ block: "start" });
+    });
+    await capture(page, "test-data");
+  });
+
   test("test case library", async ({ page }) => {
     await page.goto("/tests/cases");
     await expect(page.getByRole("table", { name: "Test cases" })).toBeVisible();

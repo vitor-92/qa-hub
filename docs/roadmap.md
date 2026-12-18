@@ -13,6 +13,11 @@ product around it.
 - Test case library: folders, cases with steps and links, immutable version
   history with comparison and restore, optimistic concurrency, filters and
   bulk edits, CSV import and export, demo library in the seed.
+- Test cycles and executions: cycles scoped by selection, folder or filter
+  with pinned case versions, an execution player with keyboard shortcuts,
+  evidence on S3, disk or memory, defect links, re-runs with history, bug
+  reports in Markdown; reports for a cycle, the project trend, requirement
+  coverage and flaky cases; real dashboard stats; demo cycles in the seed.
 - AI in the product: agent runs through the API (permissions, run history in
   Postgres, live progress over server-sent events); AI Studio (test cases
   from a requirement, reviewed and saved to the library; test documents);
@@ -32,12 +37,9 @@ Modeled on what teams use Zephyr Scale for:
 
 - test case library, the rest: components, attachments, custom fields,
   traceability reports from links to requirements;
-- test cycles and plans: scope by folder or query, assign testers,
-  environments and builds;
-- execution: step-by-step results, evidence images and files (MinIO), defects
-  linked to executions, re-runs and history;
-- reports: execution progress, pass rate over time, coverage by requirement,
-  defect density, flaky case detection;
+- test plans grouping cycles, and cycles cloned from an earlier one;
+- reports: defect density, time per case, PDF export;
+- a sweeper for orphaned evidence objects;
 - import from Zephyr exports (CSV import is done).
 
 ## Then: test data

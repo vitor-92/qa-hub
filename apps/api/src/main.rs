@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use qa_hub_api::{agents, config::Config, db, http, state::AppState, telemetry};
+use qa_hub_api::{agents, config::Config, db, http, state::AppState, storage, telemetry};
 use tokio::{net::TcpListener, signal};
 
 #[tokio::main]
@@ -13,8 +13,11 @@ async fn main() -> Result<()> {
     let pool = db::connect(&config.database_url).await?;
     db::migrate(&pool).await?;
 
+    let storage = storage::from_config(&config.storage)?;
+    tracing::info!(backend = storage.backend(), "evidence storage ready");
+
     let bind_addr = config.bind_addr;
-    let state = AppState::new(pool, config);
+    let state = AppState::new(pool, config, storage);
     if state.agents.client.is_none() {
         tracing::warn!("AGENTS_TOKEN is not set: AI features answer 503 agents_unavailable");
     }

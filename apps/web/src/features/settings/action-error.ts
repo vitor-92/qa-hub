@@ -24,6 +24,8 @@ const CODE_KEYS: Partial<Record<string, ActionErrorKey>> = {
   folder_not_empty: "folderNotEmpty",
   project_archived: "projectArchived",
   payload_too_large: "fileTooLarge",
+  unsupported_media_type: "unsupportedFile",
+  execution_has_results: "executionHasResults",
 };
 
 /**

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select count(*) as \"count!\"\n        from test_cycles cy\n        join projects p on p.id = cy.project_id\n        where p.workspace_id = $1 and p.archived_at is null\n          and cy.archived_at is null and cy.status <> 'done'\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "4f318380dbb66463ebec7f58d6ddd7d6813f56c779879fec6b5dbeacc859a9b6"
+}

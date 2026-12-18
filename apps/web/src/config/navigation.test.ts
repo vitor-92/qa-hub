@@ -45,6 +45,7 @@ describe("navItems", () => {
       "repoQuality",
       "testCases",
       "testCycles",
+      "reports",
       "testData",
       "docs",
     ]);

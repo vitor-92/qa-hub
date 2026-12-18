@@ -17,6 +17,9 @@ const DEMO = {
   projectKey: "CHK",
   /** A seeded case with a revision, so its history has something to compare. */
   caseTitle: "Pix QR code expires after 30 minutes",
+  /** The seeded cycle still in progress, with a failure that has a screenshot. */
+  cycleName: "Release 2.3 smoke",
+  failedCaseKey: "CHK-T23",
 };
 
 async function capture(page: Page, name: string): Promise<void> {
@@ -24,6 +27,8 @@ async function capture(page: Page, name: string): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
+  // The dev server's floating Next.js indicator is not part of the app.
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await page.screenshot({ path: path.join(OUTPUT_DIR, `${name}.png`), animations: "disabled" });
 }
 
@@ -85,6 +90,21 @@ test.describe("signed in as the demo user", () => {
     await capture(page, "projects");
   });
 
+  test("test-data", async ({ page }) => {
+    await page.goto("/test-data");
+    await page.getByRole("navigation", { name: "Generators" }).getByRole("button", { name: "Person", exact: true }).click();
+    await page.getByLabel("State").selectOption("SP");
+    await page.getByLabel("How many").fill("4");
+    await page.getByLabel("Seed", { exact: true }).fill("2026");
+    await page.getByRole("button", { name: "Generate", exact: true }).click();
+    await expect(page.getByRole("region", { name: /^Results/ }).getByRole("article")).toHaveCount(4);
+    // Start the shot at the tabs, so the options and the first people both fit.
+    await page.getByRole("tablist").evaluate((tabs) => {
+      tabs.scrollIntoView({ block: "start" });
+    });
+    await capture(page, "test-data");
+  });
+
   test("test case library", async ({ page }) => {
     await page.goto("/tests/cases");
     await expect(page.getByRole("table", { name: "Test cases" })).toBeVisible();
@@ -105,6 +125,60 @@ test.describe("signed in as the demo user", () => {
     await page.getByRole("tab", { name: /^History/ }).click();
     await expect(page.getByText(/^Changes from v\d+ to v\d+\.$/)).toBeVisible();
     await capture(page, "test-case-history");
+  });
+
+  async function demoCycleKey(): Promise<string> {
+    const cycle = (await api.cycles(workspaceId, projectId)).find((candidate) => candidate.name === DEMO.cycleName);
+    if (!cycle) {
+      throw new Error(`The demo cycle "${DEMO.cycleName}" is missing. Run \`pnpm db:seed\` first.`);
+    }
+    return cycle.key;
+  }
+
+  test("test cycles", async ({ page }) => {
+    await page.goto("/tests/cycles");
+    await expect(page.getByRole("table", { name: "Test cycles of the project" })).toBeVisible();
+    await capture(page, "test-cycles");
+  });
+
+  test("test cycle", async ({ page }) => {
+    const key = await demoCycleKey();
+    await page.goto(`/tests/cycles/${key}`);
+    await expect(page.getByRole("table", { name: `Executions of ${key}` })).toBeVisible();
+    await capture(page, "test-cycle");
+  });
+
+  test("execution player", async ({ page }) => {
+    const key = await demoCycleKey();
+    const execution = (await api.executions(workspaceId, projectId, key)).find(
+      (candidate) => candidate.case_key === DEMO.failedCaseKey,
+    );
+    if (!execution) {
+      throw new Error(`${DEMO.failedCaseKey} is missing from ${key}. Run \`pnpm db:seed\` first.`);
+    }
+    // Tall enough for the steps, the evidence and the defects in one shot. A
+    // full-page shot would cut the rail, which is as tall as the viewport.
+    await page.setViewportSize({ width: 1440, height: 1480 });
+    await page.goto(`/tests/cycles/${key}/executions/${execution.id}`);
+    const thumbnail = page.getByRole("button", { name: /^View pix-countdown-frozen/ });
+    await expect(thumbnail).toBeVisible();
+    await expect(thumbnail.locator("img")).toHaveJSProperty("complete", true);
+    await capture(page, "execution-player");
+  });
+
+  test("reports", async ({ page }) => {
+    const key = await demoCycleKey();
+    await page.goto(`/tests/reports?tab=cycle&cycle=${key}`);
+    await expect(page.getByRole("img", { name: new RegExp(`^Results per day in ${key}`) })).toBeVisible();
+    await capture(page, "report-cycle");
+
+    await page.goto("/tests/reports?tab=trend");
+    await expect(page.getByRole("img", { name: /^Pass rate per test cycle/ })).toBeVisible();
+    await capture(page, "report-trend");
+
+    await page.goto("/tests/reports?tab=flaky");
+    await expect(page.getByRole("table", { name: "Flaky cases, most unstable first" })).toBeVisible();
+    await capture(page, "report-flaky");
   });
 
   // The agents service runs in replay mode (see web-servers.ts): recorded

@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select status as \"status: ExecutionStatus\", count(*) as \"count!\"\n        from test_executions where cycle_id = $1\n        group by status\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: ExecutionStatus",
+        "type_info": {
+          "Custom": {
+            "name": "test_execution_status",
+            "kind": {
+              "Enum": [
+                "not_run",
+                "in_progress",
+                "passed",
+                "failed",
+                "blocked",
+                "skipped"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "b6c299bbb90b20c0379955adf41e0c33eda4d152c02975a58de47ee63d039336"
+}

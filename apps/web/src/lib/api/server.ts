@@ -7,6 +7,14 @@ import type {
   AgentProvider,
   AgentRun,
   AgentRunPage,
+  CoverageReport,
+  CycleReport,
+  Dashboard,
+  FlakyReport,
+  TestCycle,
+  TestExecution,
+  TestExecutionSummary,
+  TrendReport,
   Me,
   Member,
   Project,
@@ -18,14 +26,14 @@ import type {
   WorkspaceDetail,
 } from "./types";
 
-function serverBaseUrl(): string {
+export function serverBaseUrl(): string {
   // 127.0.0.1, not localhost: on Windows localhost tries IPv6 first and every
   // connection pays a fallback delay.
   return process.env.API_URL ?? "http://127.0.0.1:4000";
 }
 
 /** The API authenticates server-to-server calls with the same cookie the browser holds. */
-function sessionHeaders(sessionToken: string): Record<string, string> {
+export function sessionHeaders(sessionToken: string): Record<string, string> {
   return { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(sessionToken)}` };
 }
 
@@ -115,6 +123,85 @@ export function fetchVersions(
     `${projectPath(workspaceId, projectId)}/cases/${encodeURIComponent(caseRef)}/versions`,
     { headers: sessionHeaders(sessionToken) },
   );
+}
+
+/** GET helper for the project-scoped endpoints below. */
+function getProject<T>(sessionToken: string, workspaceId: string, projectId: string, rest: string): Promise<T> {
+  return request<T>(serverBaseUrl(), `${projectPath(workspaceId, projectId)}${rest}`, {
+    headers: sessionHeaders(sessionToken),
+  });
+}
+
+/** Cycles of a project, newest first. `query` is a query string without the `?`. */
+export function fetchCycles(
+  sessionToken: string,
+  workspaceId: string,
+  projectId: string,
+  query = "",
+): Promise<TestCycle[]> {
+  return getProject(sessionToken, workspaceId, projectId, `/cycles${query ? `?${query}` : ""}`);
+}
+
+/** A cycle by id or key, such as `CHK-C3`. */
+export function fetchCycle(
+  sessionToken: string,
+  workspaceId: string,
+  projectId: string,
+  cycleRef: string,
+): Promise<TestCycle> {
+  return getProject(sessionToken, workspaceId, projectId, `/cycles/${encodeURIComponent(cycleRef)}`);
+}
+
+export function fetchExecutions(
+  sessionToken: string,
+  workspaceId: string,
+  projectId: string,
+  cycleRef: string,
+  query = "",
+): Promise<TestExecutionSummary[]> {
+  return getProject(
+    sessionToken,
+    workspaceId,
+    projectId,
+    `/cycles/${encodeURIComponent(cycleRef)}/executions${query ? `?${query}` : ""}`,
+  );
+}
+
+export function fetchExecution(
+  sessionToken: string,
+  workspaceId: string,
+  projectId: string,
+  executionId: string,
+): Promise<TestExecution> {
+  return getProject(sessionToken, workspaceId, projectId, `/executions/${encodeURIComponent(executionId)}`);
+}
+
+export function fetchCycleReport(
+  sessionToken: string,
+  workspaceId: string,
+  projectId: string,
+  cycleRef: string,
+): Promise<CycleReport> {
+  return getProject(sessionToken, workspaceId, projectId, `/cycles/${encodeURIComponent(cycleRef)}/report`);
+}
+
+export function fetchTrend(sessionToken: string, workspaceId: string, projectId: string, days: number): Promise<TrendReport> {
+  return getProject(sessionToken, workspaceId, projectId, `/reports/trend?days=${days}`);
+}
+
+export function fetchCoverage(sessionToken: string, workspaceId: string, projectId: string): Promise<CoverageReport> {
+  return getProject(sessionToken, workspaceId, projectId, "/reports/coverage");
+}
+
+export function fetchFlaky(sessionToken: string, workspaceId: string, projectId: string): Promise<FlakyReport> {
+  return getProject(sessionToken, workspaceId, projectId, "/reports/flaky");
+}
+
+/** The dashboard numbers and recent activity of a workspace. */
+export function fetchDashboard(sessionToken: string, workspaceId: string): Promise<Dashboard> {
+  return request<Dashboard>(serverBaseUrl(), `${workspacePath(workspaceId)}/dashboard`, {
+    headers: sessionHeaders(sessionToken),
+  });
 }
 
 /** A page of the workspace's agent runs. `query` is the list's query string without the `?`. */

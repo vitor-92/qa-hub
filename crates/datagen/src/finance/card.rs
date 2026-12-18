@@ -11,6 +11,7 @@ use crate::{Date, Details, Kind, Normalized, ValidationError};
 /// Card brands with a known prefix table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum CardBrand {
     /// Visa.
     Visa,
@@ -157,6 +158,7 @@ impl CardBrand {
 
 /// A generated credit card.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = GeneratedCreditCard))]
 pub struct CreditCard {
     /// Brand.
     pub brand: CardBrand,

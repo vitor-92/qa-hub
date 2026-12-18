@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update test_cycles\n        set name = $2, description = $3, status = $4, environment = $5, build = $6,\n            planned_start = $7, planned_end = $8, owner_id = $9, updated_by = $10,\n            updated_at = now()\n        where id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        {
+          "Custom": {
+            "name": "test_cycle_status",
+            "kind": {
+              "Enum": [
+                "planned",
+                "in_progress",
+                "done"
+              ]
+            }
+          }
+        },
+        "Text",
+        "Text",
+        "Date",
+        "Date",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6142ba38792c767ae59b838a313ba5f11c5ab8dca37fa6e17835264587ddcddf"
+}

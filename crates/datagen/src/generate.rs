@@ -19,6 +19,7 @@ pub const MAX_BATCH: usize = 10_000;
 /// JSON strings, records become objects.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(untagged)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = GeneratedItem))]
 pub enum Value {
     /// A document such as a CPF.
     Text(String),

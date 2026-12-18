@@ -28,6 +28,19 @@ export interface TestCase {
   version: number;
 }
 
+export interface TestCycle {
+  id: string;
+  key: string;
+  name: string;
+}
+
+export interface TestExecutionSummary {
+  id: string;
+  case_key: string;
+  case_title: string;
+  status: string;
+}
+
 /** The fields of a new test case; everything but the title has a default in the API. */
 export interface NewTestCase {
   title: string;
@@ -112,5 +125,50 @@ export class QaHubApi {
     });
     expect(response.status(), await response.text()).toBe(201);
     return (await response.json()) as TestCase;
+  }
+
+  async createCycle(workspaceId: string, projectId: string, name: string): Promise<TestCycle> {
+    const response = await this.request.post(`/api/v1/workspaces/${workspaceId}/projects/${projectId}/cycles`, {
+      data: { name },
+    });
+    expect(response.status(), await response.text()).toBe(201);
+    return (await response.json()) as TestCycle;
+  }
+
+  async cycles(workspaceId: string, projectId: string): Promise<TestCycle[]> {
+    const response = await this.request.get(`/api/v1/workspaces/${workspaceId}/projects/${projectId}/cycles`);
+    expect(response.status()).toBe(200);
+    return (await response.json()) as TestCycle[];
+  }
+
+  /** Adds cases to a cycle by id; each is pinned at its current version. */
+  async addToCycle(workspaceId: string, projectId: string, cycleKey: string, caseIds: string[]): Promise<void> {
+    const response = await this.request.post(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/cycles/${cycleKey}/executions`,
+      { data: { case_ids: caseIds } },
+    );
+    expect(response.status(), await response.text()).toBe(200);
+  }
+
+  async executions(workspaceId: string, projectId: string, cycleKey: string): Promise<TestExecutionSummary[]> {
+    const response = await this.request.get(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/cycles/${cycleKey}/executions`,
+    );
+    expect(response.status()).toBe(200);
+    return (await response.json()) as TestExecutionSummary[];
+  }
+
+  /** Records the overall result of an execution, as a tester would in the player. */
+  async recordResult(
+    workspaceId: string,
+    projectId: string,
+    executionId: string,
+    status: "passed" | "failed" | "blocked" | "skipped",
+  ): Promise<void> {
+    const response = await this.request.patch(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/executions/${executionId}/result`,
+      { data: { status } },
+    );
+    expect(response.status(), await response.text()).toBe(200);
   }
 }

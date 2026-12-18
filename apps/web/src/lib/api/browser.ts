@@ -6,6 +6,21 @@ import type {
   SaveGeneratedCasesRequest,
   SaveGeneratedCasesResult,
   StartAgentRunRequest,
+  AddCasesInput,
+  AddCasesResult,
+  BulkExecutionsInput,
+  BulkExecutionsResult,
+  BugReportResponse,
+  CreateCycleInput,
+  Evidence,
+  Link,
+  RecordResultInput,
+  ReportExportFormat,
+  StepStatus,
+  TestCasePage,
+  TestCycle,
+  TestExecution,
+  UpdateCycleInput,
   AddMemberInput,
   AuthResponse,
   BulkUpdateInput,
@@ -100,6 +115,10 @@ export function testLibraryApi(workspaceId: string, projectId: string) {
       return request<TestFolder>(BROWSER_BASE_URL, `${base}/folders`, { method: "POST", body: input });
     },
 
+    listFolders(): Promise<TestFolder[]> {
+      return request<TestFolder[]>(BROWSER_BASE_URL, `${base}/folders`);
+    },
+
     renameFolder(folderId: string, name: string): Promise<TestFolder> {
       return request<TestFolder>(BROWSER_BASE_URL, `${base}/folders/${encodeURIComponent(folderId)}`, {
         method: "PATCH",
@@ -114,12 +133,13 @@ export function testLibraryApi(workspaceId: string, projectId: string) {
       });
     },
 
-    listFolders(): Promise<TestFolder[]> {
-      return request<TestFolder[]>(BROWSER_BASE_URL, `${base}/folders`);
-    },
-
     deleteFolder(folderId: string): Promise<void> {
       return request<void>(BROWSER_BASE_URL, `${base}/folders/${encodeURIComponent(folderId)}`, { method: "DELETE" });
+    },
+
+    /** A page of cases. `query` is the list's query string, without the `?`. */
+    cases(query: string): Promise<TestCasePage> {
+      return request<TestCasePage>(BROWSER_BASE_URL, `${base}/cases${query ? `?${query}` : ""}`);
     },
 
     createCase(input: CreateTestCaseInput): Promise<TestCase> {
@@ -176,6 +196,130 @@ export function testLibraryApi(workspaceId: string, projectId: string) {
 }
 
 export type TestLibraryApi = ReturnType<typeof testLibraryApi>;
+
+/** Test cycles of one project and their executions. */
+export function testCyclesApi(workspaceId: string, projectId: string) {
+  const base = projectPath(workspaceId, projectId);
+  const cyclePath = (cycleRef: string) => `${base}/cycles/${encodeURIComponent(cycleRef)}`;
+  const executionPath = (executionId: string) => `${base}/executions/${encodeURIComponent(executionId)}`;
+
+  return {
+    createCycle(input: CreateCycleInput): Promise<TestCycle> {
+      return request<TestCycle>(BROWSER_BASE_URL, `${base}/cycles`, { method: "POST", body: input });
+    },
+
+    updateCycle(cycleRef: string, input: UpdateCycleInput): Promise<TestCycle> {
+      return request<TestCycle>(BROWSER_BASE_URL, cyclePath(cycleRef), { method: "PATCH", body: input });
+    },
+
+    archiveCycle(cycleRef: string): Promise<TestCycle> {
+      return request<TestCycle>(BROWSER_BASE_URL, `${cyclePath(cycleRef)}/archive`, { method: "POST" });
+    },
+
+    restoreCycle(cycleRef: string): Promise<TestCycle> {
+      return request<TestCycle>(BROWSER_BASE_URL, `${cyclePath(cycleRef)}/restore`, { method: "POST" });
+    },
+
+    addCases(cycleRef: string, input: AddCasesInput): Promise<AddCasesResult> {
+      return request<AddCasesResult>(BROWSER_BASE_URL, `${cyclePath(cycleRef)}/executions`, {
+        method: "POST",
+        body: input,
+      });
+    },
+
+    bulk(cycleRef: string, input: BulkExecutionsInput): Promise<BulkExecutionsResult> {
+      return request<BulkExecutionsResult>(BROWSER_BASE_URL, `${cyclePath(cycleRef)}/executions/bulk`, {
+        method: "POST",
+        body: input,
+      });
+    },
+
+    /** Address of the cycle report in `format`, for a plain link. */
+    exportUrl(cycleRef: string, format: ReportExportFormat): string {
+      return `${BROWSER_BASE_URL}${cyclePath(cycleRef)}/report/export?format=${format}`;
+    },
+
+    execution(executionId: string): Promise<TestExecution> {
+      return request<TestExecution>(BROWSER_BASE_URL, executionPath(executionId));
+    },
+
+    assign(executionId: string, assigneeId: string | null): Promise<TestExecution> {
+      return request<TestExecution>(BROWSER_BASE_URL, executionPath(executionId), {
+        method: "PATCH",
+        body: { assignee_id: assigneeId },
+      });
+    },
+
+    /** Removes the case from the cycle; `force` also when it has results. */
+    removeExecution(executionId: string, force: boolean): Promise<void> {
+      return request<void>(BROWSER_BASE_URL, `${executionPath(executionId)}${force ? "?force=true" : ""}`, {
+        method: "DELETE",
+      });
+    },
+
+    refresh(executionId: string): Promise<TestExecution> {
+      return request<TestExecution>(BROWSER_BASE_URL, `${executionPath(executionId)}/refresh`, { method: "POST" });
+    },
+
+    rerun(executionId: string): Promise<TestExecution> {
+      return request<TestExecution>(BROWSER_BASE_URL, `${executionPath(executionId)}/runs`, { method: "POST" });
+    },
+
+    recordStep(
+      executionId: string,
+      position: number,
+      status: StepStatus,
+      actualResult?: string,
+    ): Promise<TestExecution> {
+      return request<TestExecution>(BROWSER_BASE_URL, `${executionPath(executionId)}/steps/${position}`, {
+        method: "PUT",
+        body: { status, actual_result: actualResult },
+      });
+    },
+
+    recordResult(executionId: string, input: RecordResultInput): Promise<TestExecution> {
+      return request<TestExecution>(BROWSER_BASE_URL, `${executionPath(executionId)}/result`, {
+        method: "PATCH",
+        body: input,
+      });
+    },
+
+    setDefects(executionId: string, defects: Link[]): Promise<TestExecution> {
+      return request<TestExecution>(BROWSER_BASE_URL, `${executionPath(executionId)}/defects`, {
+        method: "PUT",
+        body: { defects },
+      });
+    },
+
+    bugReport(executionId: string): Promise<BugReportResponse> {
+      return request<BugReportResponse>(BROWSER_BASE_URL, `${executionPath(executionId)}/bug-report`);
+    },
+
+    /** Uploads a screenshot or log, attached to a step when `step` is given. */
+    uploadEvidence(executionId: string, file: Blob, filename: string, step: number | null): Promise<Evidence> {
+      const form = new FormData();
+      if (step !== null) {
+        form.append("step", String(step));
+      }
+      form.append("file", file, filename);
+      return request<Evidence>(BROWSER_BASE_URL, `${executionPath(executionId)}/evidence`, {
+        method: "POST",
+        formData: form,
+      });
+    },
+
+    deleteEvidence(evidence: Pick<Evidence, "url">): Promise<void> {
+      return request<void>(BROWSER_BASE_URL, evidence.url, { method: "DELETE" });
+    },
+  };
+}
+
+export type TestCyclesApi = ReturnType<typeof testCyclesApi>;
+
+/** Where the browser loads an evidence file: through the same-origin API prefix. */
+export function evidenceHref(evidence: Pick<Evidence, "url">): string {
+  return `${BROWSER_BASE_URL}${evidence.url}`;
+}
 
 /** AI agent runs of one workspace. Runs execute on the agents service; the browser only ever talks to the API. */
 export function agentRunsApi(workspaceId: string) {

@@ -1,0 +1,57 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select (r.executed_at at time zone 'UTC')::date as \"day!\",\n               r.status as \"status: ExecutionStatus\", count(*) as \"count!\"\n        from test_execution_runs r\n        join test_executions e on e.id = r.execution_id\n        join test_cycles cy on cy.id = e.cycle_id\n        where e.project_id = $1 and r.executed_at >= $2 and cy.archived_at is null\n        group by 1, 2\n        order by 1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "status: ExecutionStatus",
+        "type_info": {
+          "Custom": {
+            "name": "test_execution_status",
+            "kind": {
+              "Enum": [
+                "not_run",
+                "in_progress",
+                "passed",
+                "failed",
+                "blocked",
+                "skipped"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_execution_runs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "29238baacd4957dd780d1d315547b39ddb720c70b5e2b0dc07b236d03e01cdb4"
+}

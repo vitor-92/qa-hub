@@ -6,6 +6,7 @@ const MODULES = [
   { link: "Repo Quality", path: "/repo-quality", heading: "Repo Quality" },
   { link: "Test Cases", path: "/tests/cases", heading: "Test Cases" },
   { link: "Test Cycles", path: "/tests/cycles", heading: "Test Cycles" },
+  { link: "Reports", path: "/tests/reports", heading: "Reports" },
   { link: "Test Data", path: "/test-data", heading: "Test Data" },
   { link: "Docs", path: "/docs", heading: "Docs" },
   { link: "Integrations", path: "/integrations", heading: "Integrations" },

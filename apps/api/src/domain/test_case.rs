@@ -436,7 +436,9 @@ pub fn is_jira_issue_key(value: &str) -> bool {
         && number.chars().all(|c| c.is_ascii_digit())
 }
 
-fn check_link_ref(kind: LinkKind, reference: &str) -> Result<(), String> {
+/// Checks a link's reference against its kind. Also used for the defect
+/// links of executions.
+pub fn check_link_ref(kind: LinkKind, reference: &str) -> Result<(), String> {
     if reference.is_empty() {
         return Err("is required".into());
     }

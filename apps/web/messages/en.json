@@ -30,6 +30,10 @@
         "label": "Cycles",
         "title": "Test Cycles"
       },
+      "reports": {
+        "label": "Reports",
+        "title": "Reports"
+      },
       "testData": {
         "label": "Data",
         "title": "Test Data"
@@ -126,9 +130,10 @@
       "members": "Members",
       "testCases": "Test cases",
       "activeCycles": "Active cycles",
-      "passRate": "Pass rate",
-      "repositories": "Repositories analyzed",
-      "noData": "No data yet"
+      "passRate": "Pass rate, latest cycle",
+      "noData": "No data yet",
+      "flakyCases": "Flaky cases",
+      "latestCycle": "{key} · {name}"
     },
     "workflow": {
       "title": "From repository to report",
@@ -150,7 +155,313 @@
     "activity": {
       "title": "Recent activity",
       "emptyTitle": "Nothing has happened yet",
-      "emptyBody": "Executions, generated test cases and repository analyses will show up here as your team works."
+      "emptyBody": "Cycles, results, evidence and new test cases show up here as your team works.",
+      "actions": {
+        "test_cycle_created": "{actor} created cycle {cycle} {name}",
+        "test_cycle_status_changed": "{actor} changed the status of {cycle}",
+        "test_cycle_archived": "{actor} archived cycle {cycle}",
+        "test_cycle_cases_added": "{actor} added {count} cases to {cycle}",
+        "test_execution_result_recorded": "{actor} marked {case} as {status} in {cycle}",
+        "test_execution_rerun": "{actor} ran {case} again in {cycle}",
+        "test_execution_defects_changed": "{actor} linked defects to {case} in {cycle}",
+        "evidence_uploaded": "{actor} attached {filename} to {case}",
+        "test_case_created": "{actor} created test case {case}",
+        "test_cases_imported": "{actor} imported {count} test cases",
+        "project_created": "{actor} created project {name}",
+        "other": "{actor}: {action}"
+      }
+    }
+  },
+  "testData": {
+    "title": "Test Data",
+    "description": "Generate and validate Brazilian test data: documents, cards, bank accounts, addresses, people and companies.",
+    "unavailable": "The generators can't be loaded while the API can't be reached.",
+    "tabs": {
+      "label": "Test data tools",
+      "generate": "Generate",
+      "validate": "Validate"
+    },
+    "categories": {
+      "personal_documents": "Personal documents",
+      "company": "Company",
+      "vehicles": "Vehicles",
+      "finance": "Finance",
+      "address": "Address",
+      "records": "People and companies"
+    },
+    "kinds": {
+      "cpf": {
+        "name": "CPF",
+        "hint": "Individual taxpayer number"
+      },
+      "rg": {
+        "name": "RG",
+        "hint": "Identity card, São Paulo rule"
+      },
+      "cnh": {
+        "name": "CNH",
+        "hint": "Driver's license number"
+      },
+      "titulo_eleitor": {
+        "name": "Título de Eleitor",
+        "hint": "Voter registration"
+      },
+      "pis": {
+        "name": "PIS/PASEP",
+        "hint": "Social security number (NIS)"
+      },
+      "certidao": {
+        "name": "Certidão",
+        "hint": "Birth, marriage or death certificate number"
+      },
+      "cnpj": {
+        "name": "CNPJ",
+        "hint": "Company taxpayer number, numeric or alphanumeric"
+      },
+      "inscricao_estadual": {
+        "name": "Inscrição Estadual",
+        "hint": "State tax registration (SP, RJ, MG)"
+      },
+      "plate": {
+        "name": "Vehicle plate",
+        "hint": "Old or Mercosul format"
+      },
+      "renavam": {
+        "name": "RENAVAM",
+        "hint": "Vehicle registry code"
+      },
+      "credit_card": {
+        "name": "Credit card",
+        "hint": "Number, holder, expiry and CVV"
+      },
+      "bank_account": {
+        "name": "Bank account",
+        "hint": "Bank, agency and account with check digits"
+      },
+      "cep": {
+        "name": "CEP",
+        "hint": "Postal code"
+      },
+      "address": {
+        "name": "Address",
+        "hint": "Street, number, city, state and CEP"
+      },
+      "person": {
+        "name": "Person",
+        "hint": "Name, birth date, documents, contacts and address"
+      },
+      "company": {
+        "name": "Company",
+        "hint": "Names, CNPJ, state registration, contacts and address"
+      }
+    },
+    "list": {
+      "label": "Generators",
+      "search": "Search generators",
+      "searchPlaceholder": "CPF, card, address…",
+      "noMatch": "No generator matches “{query}”."
+    },
+    "options": {
+      "title": "Options",
+      "none": "This generator has no options.",
+      "any": "Any",
+      "masked": "Punctuation (mask)",
+      "uf": "State",
+      "alphanumeric_cnpj": "Alphanumeric CNPJ (from July 2026)",
+      "certificate": "Certificate type",
+      "plate_format": "Plate format",
+      "card_brand": "Card brand",
+      "bank": "Bank",
+      "sex": "Sex",
+      "min_age": "Minimum age",
+      "max_age": "Maximum age"
+    },
+    "choices": {
+      "certificate": {
+        "birth": "Birth",
+        "marriage": "Marriage",
+        "death": "Death"
+      },
+      "plate_format": {
+        "old": "Old (ABC-1234)",
+        "mercosul": "Mercosul (ABC1D23)"
+      },
+      "sex": {
+        "female": "Female",
+        "male": "Male"
+      }
+    },
+    "generate": {
+      "count": "How many",
+      "countHint": "From 1 to {max}.",
+      "seed": "Seed",
+      "seedHint": "Optional. The same seed and options give the same batch.",
+      "submit": "Generate",
+      "submitting": "Generating…",
+      "shortcut": "Press Enter in any field to generate.",
+      "validation": {
+        "countRange": "Enter a number from 1 to {max}.",
+        "seedInvalid": "Use digits only, up to 9007199254740991.",
+        "ageRange": "Enter an age from 0 to 120.",
+        "ageOrder": "The minimum age can't be greater than the maximum age."
+      }
+    },
+    "results": {
+      "title": "Results",
+      "count": "{count, plural, one {# item} other {# items}}",
+      "empty": "Pick the options and press Generate.",
+      "truncated": "Showing the first {shown} of {total}. Copy all or export to get every item.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyLabel": "Copy {value}",
+      "copyAll": "Copy all",
+      "seed": "Seed",
+      "copySeed": "Copy seed",
+      "useSeed": "Reuse seed",
+      "reproduce": "Reproduce this batch: generate again with this seed and the same options.",
+      "views": {
+        "label": "Results view",
+        "cards": "Cards",
+        "table": "Table",
+        "json": "JSON"
+      },
+      "tableLabel": "Generated {kind}",
+      "copyRecord": "Copy JSON",
+      "copyRecordLabel": "Copy {title} as JSON",
+      "copyField": "Copy {field}: {value}",
+      "noValue": "—"
+    },
+    "export": {
+      "title": "Export this batch",
+      "csv": "CSV",
+      "json": "JSON",
+      "sql": "SQL",
+      "download": "Download {format}",
+      "table": "SQL table",
+      "tableHint": "Used by the SQL file. schema.table works too.",
+      "tableInvalid": "Use letters, digits and underscores, like customers or qa.customers."
+    },
+    "announce": {
+      "copied": "Copied {value}.",
+      "copiedAll": "Copied {count, plural, one {# item} other {# items}}.",
+      "copiedSeed": "Copied seed {seed}.",
+      "copyFailed": "Couldn't copy. Select the text and copy it by hand.",
+      "generated": "Generated {count, plural, one {# item} other {# items}}.",
+      "downloaded": "Downloaded {file}."
+    },
+    "columns": {
+      "brand": "Brand",
+      "number": "Number",
+      "holder": "Holder",
+      "expiry": "Expiry",
+      "cvv": "CVV",
+      "bank": "Bank",
+      "bank_code": "Bank code",
+      "bank_name": "Bank name",
+      "agency": "Agency",
+      "agency_check_digit": "Agency check digit",
+      "account": "Account",
+      "account_check_digit": "Account check digit",
+      "formatted": "Formatted",
+      "check_digits_verified": "Real check-digit rule",
+      "street": "Street",
+      "complement": "Complement",
+      "neighborhood": "Neighborhood",
+      "city": "City",
+      "uf": "State",
+      "cep": "CEP",
+      "name": "Name",
+      "sex": "Sex",
+      "birth_date": "Birth date",
+      "age": "Age",
+      "cpf": "CPF",
+      "rg": "RG",
+      "email": "Email",
+      "mobile_phone": "Mobile phone",
+      "address_street": "Street",
+      "address_number": "Number",
+      "address_complement": "Complement",
+      "address_neighborhood": "Neighborhood",
+      "address_city": "City",
+      "address_uf": "State",
+      "address_cep": "CEP",
+      "corporate_name": "Corporate name",
+      "trade_name": "Trade name",
+      "cnpj": "CNPJ",
+      "state_registration": "Inscrição Estadual",
+      "opening_date": "Opening date",
+      "phone": "Phone"
+    },
+    "validate": {
+      "modes": {
+        "label": "What to validate",
+        "single": "One value",
+        "batch": "Many values"
+      },
+      "kind": "Document",
+      "autoDetect": "Detect automatically",
+      "value": "Value",
+      "valueHint": "With or without punctuation.",
+      "lines": "Values, one per line",
+      "linesHint": "Up to {max} lines. Blank lines are skipped.",
+      "submit": "Validate",
+      "submitting": "Validating…",
+      "emptyInput": "Enter a value to validate.",
+      "emptyLines": "Paste at least one value.",
+      "tooManyLines": "Paste at most {max} lines; there are {count}.",
+      "valid": "Valid",
+      "invalid": "Invalid",
+      "validAs": "Valid {kind}",
+      "invalidAs": "Invalid {kind}",
+      "unrecognized": "Not recognized",
+      "alsoValidAs": "Also valid as {kinds}.",
+      "unmasked": "Without punctuation",
+      "masked": "With punctuation",
+      "copyValue": "Copy {value}",
+      "summary": "{valid} valid, {invalid} invalid",
+      "table": {
+        "label": "Validation results",
+        "line": "Line",
+        "value": "Value",
+        "result": "Result",
+        "kind": "Document",
+        "detail": "Detail"
+      },
+      "details": {
+        "fiscal_region": "Fiscal region",
+        "states": "States",
+        "alphanumeric": "Alphanumeric",
+        "root": "Root",
+        "branch": "Branch",
+        "uf_code": "State code",
+        "uf": "State",
+        "registry_office": "Registry office (CNS)",
+        "year": "Year",
+        "book_type": "Book type",
+        "certificate": "Certificate",
+        "format": "Format",
+        "mercosul_equivalent": "Mercosul equivalent",
+        "brand": "Brand",
+        "bank": "Bank",
+        "check_digits_verified": "Real check-digit rule"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "errors": {
+        "empty": "The value is empty.",
+        "invalid_character": "Invalid character “{character}” at position {position}.",
+        "wrong_length": "Expected {expected} characters, found {found}.",
+        "repeated_sequence": "All digits are the same, a sequence that is never issued.",
+        "bad_check_digit": "The check digit doesn't match.",
+        "invalid_format": "The characters are not in the expected format.",
+        "unknown_code": "Unknown code {code}.",
+        "unrecognized": "Doesn't match any supported document."
+      }
+    },
+    "errors": {
+      "network": "Can't reach the server. Check your connection and try again.",
+      "rejected": "The API refused this request. Check the options and try again.",
+      "unknown": "Something went wrong on our side. Try again in a moment."
     }
   },
   "modules": {
@@ -178,30 +489,6 @@
         "Coverage, read from the reports the repository already produces",
         "Reliability signals such as flaky, skipped and assertion-free tests",
         "A prioritized plan of the test cases still to be written"
-      ]
-    },
-    "testCycles": {
-      "title": "Test Cycles",
-      "description": "Plan test cycles, run executions and report the results with evidence.",
-      "emptyTitle": "No test cycles yet",
-      "emptyBody": "Test Cycles will group test cases into a run, track each execution as passed, failed or blocked and keep the evidence next to the result.",
-      "capabilities": [
-        "Cycles built from the cases and folders in the library",
-        "Step-by-step execution with a status for each case",
-        "Evidence images attached to an execution",
-        "Reports with the pass rate and the failures of a cycle"
-      ]
-    },
-    "testData": {
-      "title": "Test Data",
-      "description": "Generate valid test data such as CPF, CNPJ, credit cards and addresses.",
-      "emptyTitle": "No generators available yet",
-      "emptyBody": "Test Data will generate valid values that are ready to paste into forms and API calls, one at a time or in bulk.",
-      "capabilities": [
-        "Brazilian documents: CPF and CNPJ, with or without punctuation",
-        "Credit card numbers that pass the Luhn check",
-        "Addresses with a matching postal code, city and state",
-        "Bulk generation for load and import scenarios"
       ]
     },
     "docs": {
@@ -861,6 +1148,348 @@
       }
     }
   },
+  "testCycles": {
+    "title": "Test Cycles",
+    "description": "Plan a run of test cases, execute them step by step and keep the evidence next to each result.",
+    "enums": {
+      "executionStatus": {
+        "not_run": "Not run",
+        "in_progress": "In progress",
+        "passed": "Passed",
+        "failed": "Failed",
+        "blocked": "Blocked",
+        "skipped": "Skipped"
+      },
+      "cycleStatus": {
+        "planned": "Planned",
+        "in_progress": "In progress",
+        "done": "Done"
+      }
+    },
+    "statusBar": {
+      "label": "Results: {summary}",
+      "empty": "no executions"
+    },
+    "list": {
+      "caption": "Test cycles of the project",
+      "newCycle": "New cycle",
+      "showArchived": "Show archived cycles",
+      "hideArchived": "Show active cycles",
+      "archived": "Archived",
+      "emptyTitle": "No test cycles yet",
+      "emptyBody": "Create a cycle, add cases from the library by folder or filter, and run them step by step.",
+      "emptyBodyReadOnly": "When a lead plans a cycle, it shows up here with its progress and pass rate.",
+      "columns": {
+        "cycle": "Cycle",
+        "status": "Status",
+        "progress": "Progress",
+        "passRate": "Pass rate",
+        "dates": "Planned",
+        "owner": "Owner"
+      },
+      "progress": "{done} of {total} done",
+      "noResults": "No results",
+      "noDates": "Not scheduled",
+      "noOwner": "No owner"
+    },
+    "form": {
+      "createTitle": "New test cycle",
+      "editTitle": "Edit test cycle",
+      "description": "A cycle groups the cases to run for one build in one environment.",
+      "name": "Name",
+      "namePlaceholder": "Sprint 43 regression",
+      "descriptionLabel": "Description",
+      "environment": "Environment",
+      "environmentPlaceholder": "staging",
+      "build": "Build or version",
+      "buildPlaceholder": "2.4.0-rc.1",
+      "plannedStart": "Planned start",
+      "plannedEnd": "Planned end",
+      "owner": "Owner",
+      "ownerMe": "Me",
+      "noOwner": "No owner",
+      "status": "Status",
+      "cancel": "Cancel",
+      "create": "Create cycle",
+      "save": "Save changes"
+    },
+    "cycle": {
+      "back": "All cycles",
+      "description": "Test cycle in {project}.",
+      "summary": "Cycle summary",
+      "archived": "Archived",
+      "environment": "Env: {value}",
+      "build": "Build: {value}",
+      "stats": {
+        "executions": "Executions",
+        "progress": "Progress",
+        "done": "{done} of {total}",
+        "passRate": "Pass rate",
+        "plan": "Planned"
+      },
+      "noDates": "Not scheduled",
+      "owner": "Owner: {name}",
+      "noOwner": "nobody",
+      "actions": {
+        "start": "Start executing",
+        "continue": "Continue executing",
+        "report": "Report",
+        "exportCsv": "Export CSV",
+        "edit": "Edit cycle",
+        "archive": "Archive",
+        "restore": "Restore",
+        "addCases": "Add cases"
+      },
+      "saved": "Cycle saved.",
+      "archivedDone": "Cycle archived. Its results stay in the reports.",
+      "restored": "Cycle restored.",
+      "added": "{added, plural, =0 {No new cases added} one {Added # case} other {Added # cases}}{skipped, plural, =0 {.} other {; # were already in the cycle.}}",
+      "executions": "Executions",
+      "caption": "Executions of {key}",
+      "filters": {
+        "status": "Status",
+        "anyStatus": "Any status",
+        "assignee": "Assignee",
+        "anyone": "Anyone",
+        "unassigned": "Unassigned",
+        "search": "Search",
+        "searchPlaceholder": "Key or title"
+      },
+      "bulk": {
+        "label": "Change the selected executions",
+        "selected": "{count, plural, one {# execution selected} other {# executions selected}}",
+        "assignTo": "Assign to",
+        "assign": "Assign",
+        "setStatus": "Set status",
+        "apply": "Apply",
+        "choose": "Choose…",
+        "done": "{count, plural, one {# execution updated.} other {# executions updated.}}"
+      },
+      "table": {
+        "selectAll": "Select every execution shown",
+        "select": "Select {key}",
+        "case": "Case",
+        "priority": "Priority",
+        "assignee": "Assignee",
+        "status": "Status",
+        "executed": "Executed",
+        "defects": "Defects",
+        "version": "v{version}",
+        "newerVersion": "v{version} available",
+        "attempts": "{count} attempts",
+        "unassigned": "Unassigned"
+      },
+      "empty": {
+        "title": "No cases in this cycle yet",
+        "body": "Add cases from the library: pick them one by one, or a whole folder with its subfolders.",
+        "bodyReadOnly": "A lead adds the cases to run in this cycle.",
+        "filteredTitle": "No executions match",
+        "filteredBody": "Try another status, assignee or search.",
+        "clear": "Clear filters"
+      }
+    },
+    "addCases": {
+      "title": "Add cases to the cycle",
+      "description": "Each case is added at its current version. Cases already in the cycle are skipped.",
+      "folders": "Folders",
+      "allCases": "All cases",
+      "noFolder": "Not in a folder",
+      "search": "Search",
+      "searchPlaceholder": "Key or title",
+      "priority": "Priority",
+      "status": "Status",
+      "any": "Any",
+      "includeSubfolders": "Include subfolders",
+      "loading": "Loading…",
+      "noMatches": "No cases match.",
+      "alreadyIn": "In cycle",
+      "matching": "{count, plural, one {# case matches} other {# cases match}}{shown, plural, =0 {} other {, # shown}}",
+      "checkAll": "Check the {count} shown",
+      "cancel": "Cancel",
+      "addMatching": "Add all {count} matching",
+      "addChecked": "{count, plural, =0 {Add checked} one {Add # case} other {Add # cases}}"
+    },
+    "player": {
+      "navigation": "Executions of the cycle",
+      "backToCycle": "{key} · {name}",
+      "position": "{position} of {total}",
+      "previous": "Previous",
+      "next": "Next execution",
+      "version": "Case v{version}",
+      "environment": "Env: {value}",
+      "build": "Build: {value}",
+      "attempt": "Attempt {attempt}",
+      "assignee": "Assigned to {name}",
+      "unassigned": "nobody",
+      "newerVersion": "The case has a newer version (v{version}). This execution runs the version it was added with.",
+      "refresh": "Use the latest version",
+      "refreshed": "The execution now runs the latest version of the case.",
+      "readOnly": "You can follow this execution but your role can't record results.",
+      "archived": "This cycle is archived, so its results can't change.",
+      "preconditions": "Preconditions",
+      "steps": {
+        "title": "Steps",
+        "shortcuts": "Keys: P pass · F fail · B block · S skip · arrows move between steps",
+        "none": "This case has no steps. Record the overall result on the right.",
+        "label": "Step {position}, {status}",
+        "data": "Data",
+        "expected": "Expected",
+        "mark": "Result of step {position}",
+        "actual": "Actual result",
+        "actualPlaceholder": "What happened, if it differs from the expected result"
+      },
+      "evidence": {
+        "title": "Evidence",
+        "upload": "Upload evidence",
+        "uploadButton": "Upload files",
+        "hint": "Drop files here or on a step, or paste a screenshot (Ctrl+V) to attach it to the current step. Images, PDF, logs, JSON, video and zip, up to 20 MB.",
+        "uploading": "Uploading…",
+        "uploaded": "{name} attached.",
+        "image": "Image",
+        "attachToStep": "Attach a file to step {position}",
+        "none": "No evidence attached.",
+        "earlier": "From earlier attempts",
+        "listLabel": "Attached files",
+        "view": "View {name}",
+        "delete": "Delete {name}",
+        "openOriginal": "Open the original",
+        "close": "Close"
+      },
+      "result": {
+        "title": "Result",
+        "suggestion": "Steps suggest <strong>{status}</strong>.",
+        "noSuggestion": "Mark the steps to get a suggested result.",
+        "status": "Overall result",
+        "override": "Different from the suggestion: it will be recorded as an override.",
+        "comment": "Comment",
+        "save": "Save result",
+        "saveAndNext": "Save and go to next",
+        "saved": "Result saved: {status}.",
+        "rerun": "Run again",
+        "rerunStarted": "A new attempt started. The previous one stays in the history.",
+        "recorded": "Recorded by {name}, {when}"
+      },
+      "timer": {
+        "label": "Time spent",
+        "start": "Start",
+        "stop": "Stop",
+        "reset": "Reset the timer"
+      },
+      "defects": {
+        "heading": "Defects",
+        "title": "Title",
+        "none": "No defects linked.",
+        "kind": "Link type",
+        "jira": "Jira issue",
+        "url": "Web link",
+        "ref": "Issue key or address",
+        "titlePlaceholder": "Short description (optional)",
+        "add": "Link defect",
+        "remove": "Remove {ref}",
+        "saved": "Defects saved."
+      },
+      "bug": {
+        "title": "Bug report",
+        "copy": "Copy bug report (Markdown)",
+        "copied": "Bug report copied. Paste it in your tracker.",
+        "createJira": "Create Jira bug",
+        "connectJira": "Connect Jira in Integrations to file bugs from here.",
+        "integrations": "Go to Integrations"
+      },
+      "history": {
+        "title": "Attempts",
+        "overridden": "Override",
+        "by": "{name}, {when}",
+        "open": "In progress"
+      }
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "Results of test cycles, trends over time, requirement coverage and flaky cases.",
+    "tabsLabel": "Reports",
+    "tabs": {
+      "cycle": "Cycle report",
+      "trend": "Trend",
+      "coverage": "Coverage",
+      "flaky": "Flaky tests"
+    },
+    "charts": {
+      "showData": "Show data",
+      "day": "Day",
+      "total": "Total",
+      "cycle": "Cycle",
+      "passRate": "Pass rate",
+      "executed": "Executed",
+      "noResults": "No results"
+    },
+    "cycle": {
+      "pick": "Cycle",
+      "emptyTitle": "No cycles to report on",
+      "emptyBody": "Reports fill in as soon as a test cycle has results.",
+      "exportCsv": "CSV",
+      "exportMarkdown": "Markdown",
+      "printable": "Printable summary",
+      "executions": "Executions",
+      "passRate": "Pass rate",
+      "ofExecuted": "of {count} executed",
+      "progress": "Progress",
+      "failedBlocked": "Failed or blocked",
+      "breakdown": "Status breakdown",
+      "byAssignee": "By assignee",
+      "byPriority": "By priority",
+      "assignee": "Assignee",
+      "priority": "Priority",
+      "results": "Results",
+      "total": "Total",
+      "timeline": "Execution timeline",
+      "timelineHint": "Results recorded each day, latest attempt of each execution.",
+      "timelineTitle": "Results per day in {key}",
+      "timelineDesc": "Stacked columns over {days} days with {total} results; the data table below lists every day.",
+      "noResults": "No results recorded yet.",
+      "problems": "Failed and blocked",
+      "noProblems": "Nothing failed or blocked."
+    },
+    "trend": {
+      "passRate": "Pass rate per cycle",
+      "passRateHint": "Passed out of passed, failed and blocked, latest attempt of each execution.",
+      "passRateTitle": "Pass rate per test cycle",
+      "passRateDesc": "Columns for {count} cycles, oldest first, from 0 to 100 percent.",
+      "noCycles": "No cycles yet.",
+      "daily": "Executions per day, last {days} days",
+      "dailyHint": "Every attempt counts, re-runs included.",
+      "dailyTitle": "Executions per day over the last {days} days",
+      "dailyDesc": "Stacked columns of {total} results over {days} days, by status."
+    },
+    "coverage": {
+      "title": "Requirements",
+      "hint": "Jira issues and pages linked from test cases. A requirement fails when the latest result of any case covering it failed or was blocked, and passes when all of them passed.",
+      "none": "No test case links to a requirement yet. Add Jira or Confluence links to cases to see coverage.",
+      "requirement": "Requirement",
+      "statusLabel": "Status",
+      "cases": "Covering cases",
+      "neverRun": "Never run",
+      "status": {
+        "failing": "Failing",
+        "uncovered": "Not verified",
+        "passing": "Passing"
+      }
+    },
+    "flaky": {
+      "title": "{count, plural, =0 {No flaky cases} one {# flaky case} other {# flaky cases}}",
+      "hint": "Over the last {window} passed or failed attempts of each case, the flip rate is how often the result changed from one attempt to the next. A case with at least {min} attempts and a flip rate of {threshold} or more is flaky.",
+      "none": "No case flips between passed and failed often enough to be flaky.",
+      "caption": "Flaky cases, most unstable first",
+      "case": "Case",
+      "flipRate": "Flip rate",
+      "flips": "Flips",
+      "flipsOf": "{flips} in {attempts}",
+      "recent": "Recent results",
+      "recentLabel": "Recent results, oldest first",
+      "watchTitle": "Worth watching",
+      "watchHint": "Cases that changed result at least once but stay under the threshold."
+    }
+  },
   "settings": {
     "title": "Settings",
     "description": "Language, account, members and projects of your workspace.",
@@ -1008,7 +1637,9 @@
       "folderNotEmpty": "This folder still has cases or subfolders. Move them elsewhere first.",
       "projectArchived": "This project is archived, so its test cases can't change.",
       "fileTooLarge": "The file is too large. Split it and try again.",
-      "folderNameTaken": "Another folder at this level already has this name."
+      "folderNameTaken": "Another folder at this level already has this name.",
+      "unsupportedFile": "This kind of file can't be attached. Use an image, PDF, text or log, JSON, MP4, WebM or zip file.",
+      "executionHasResults": "This execution already has results. Confirm to remove it with its history and evidence."
     },
     "noWorkspace": "Create or join a workspace to manage its members and projects."
   },

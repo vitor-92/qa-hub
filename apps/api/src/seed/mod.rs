@@ -8,8 +8,10 @@
 //! sections it depends on.
 
 pub mod guard;
+mod png;
 mod projects;
 mod test_cases;
+mod test_cycles;
 mod users;
 mod workspace;
 
@@ -18,6 +20,8 @@ use std::{collections::HashMap, fmt};
 use anyhow::{Context, Result};
 use sqlx::PgPool;
 use uuid::Uuid;
+
+use crate::storage::Storage;
 
 /// Every seeded account uses this password. Development data only.
 pub const DEMO_PASSWORD: &str = "qahub-demo-2026";
@@ -79,7 +83,11 @@ impl fmt::Display for SectionReport {
 }
 
 /// Seeds every section in one transaction and returns what was done.
-pub async fn run(pool: &PgPool) -> Result<Vec<SectionReport>> {
+///
+/// Evidence files go to `storage` as they are created. If the transaction
+/// fails afterwards those objects stay behind unreferenced; harmless in a
+/// development store.
+pub async fn run(pool: &PgPool, storage: &dyn Storage) -> Result<Vec<SectionReport>> {
     let mut tx = pool.begin().await?;
     let mut ctx = SeedContext::default();
 
@@ -95,6 +103,9 @@ pub async fn run(pool: &PgPool) -> Result<Vec<SectionReport>> {
     test_cases::seed(&mut tx, &mut ctx)
         .await
         .context("seeding test cases")?;
+    test_cycles::seed(&mut tx, &mut ctx, storage)
+        .await
+        .context("seeding test cycles")?;
 
     tx.commit().await?;
     Ok(ctx.report)

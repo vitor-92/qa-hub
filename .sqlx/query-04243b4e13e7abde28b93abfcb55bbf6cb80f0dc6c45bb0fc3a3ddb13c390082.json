@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from test_step_results where run_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "04243b4e13e7abde28b93abfcb55bbf6cb80f0dc6c45bb0fc3a3ddb13c390082"
+}

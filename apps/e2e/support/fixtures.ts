@@ -6,6 +6,8 @@ import { AiStudioPage } from "./pages/ai-studio-page";
 import { AppShell } from "./pages/app-shell";
 import { CaseLibraryPage } from "./pages/case-library-page";
 import { CasePage } from "./pages/case-page";
+import { CyclePage } from "./pages/cycle-page";
+import { ExecutionPlayer } from "./pages/execution-player";
 import { LoginPage } from "./pages/login-page";
 import { MembersPage } from "./pages/members-page";
 import { ProjectsPage } from "./pages/projects-page";
@@ -35,6 +37,8 @@ interface Fixtures {
   projectsPage: ProjectsPage;
   libraryPage: CaseLibraryPage;
   casePage: CasePage;
+  cyclePage: CyclePage;
+  player: ExecutionPlayer;
   aiStudioPage: AiStudioPage;
   repoQualityPage: RepoQualityPage;
 }
@@ -90,6 +94,12 @@ export const test = base.extend<Fixtures>({
   },
   casePage: async ({ page }, use) => {
     await use(new CasePage(page));
+  },
+  cyclePage: async ({ page }, use) => {
+    await use(new CyclePage(page));
+  },
+  player: async ({ page }, use) => {
+    await use(new ExecutionPlayer(page));
   },
   aiStudioPage: async ({ page }, use) => {
     await use(new AiStudioPage(page));

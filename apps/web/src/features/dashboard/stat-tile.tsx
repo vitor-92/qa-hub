@@ -4,9 +4,11 @@ interface StatTileProps {
   value: string | null;
   /** Shown in place of a value that does not exist yet. */
   emptyLabel: string;
+  /** What the value refers to, such as the cycle a pass rate comes from. */
+  hint?: string;
 }
 
-export function StatTile({ label, value, emptyLabel }: StatTileProps) {
+export function StatTile({ label, value, emptyLabel, hint }: StatTileProps) {
   return (
     <div className="rounded-xl border border-line bg-surface p-5">
       <dt className="text-sm text-fg-muted">{label}</dt>
@@ -19,7 +21,10 @@ export function StatTile({ label, value, emptyLabel }: StatTileProps) {
             <span className="mt-1 block text-xs text-fg-subtle">{emptyLabel}</span>
           </>
         ) : (
-          <span className="block font-mono text-3xl font-semibold tabular-nums text-fg">{value}</span>
+          <>
+            <span className="block font-mono text-3xl font-semibold tabular-nums text-fg">{value}</span>
+            {hint ? <span className="mt-1 block truncate text-xs text-fg-subtle">{hint}</span> : null}
+          </>
         )}
       </dd>
     </div>

@@ -5,12 +5,12 @@
 | Component | Responsibility | Talks to |
 |---|---|---|
 | `apps/web` (Next.js) | UI, server-side rendering, i18n. Holds no business rules. | API, through a same-origin `/api` rewrite |
-| `apps/api` (Rust) | Identity, sessions, workspaces, RBAC, audit log, the test case library, agent runs, and soon test execution and integrations. The only component that writes the database. | Postgres, agents service, Jira/Confluence/GitHub |
+| `apps/api` (Rust) | Identity, sessions, workspaces, RBAC, audit log, the test case library, test cycles, executions, evidence and reports, agent runs, and soon integrations. The only component that writes the database and the evidence store. | Postgres, evidence storage, agents service, Jira/Confluence/GitHub |
 | `apps/agents` (TypeScript) | Runs AI tasks with a chosen provider; validates input and output. Stateless apart from in-flight runs. | Claude Code, Codex CLI, Ollama |
 | `plugins/qa-hub` | QA skills and subagents shared by every provider and installable in Claude Code. | loaded by the agents service |
 | Postgres | System of record. | |
 | Redis | Job queue for integration syncs (next phase). Agent runs do not need it: see [Agent runs](#agent-runs). | |
-| MinIO | S3-compatible storage for execution evidence such as screenshots (next phase). | |
+| Evidence storage | Execution evidence such as screenshots: an S3-compatible bucket (MinIO locally), a folder on disk, or memory in tests. See [Evidence storage](#evidence-storage). | |
 
 ## Request path
 
@@ -29,8 +29,8 @@
 
 Roles are per workspace: owner, admin, lead, tester, viewer. Handlers never
 check roles; they ask for a permission (`Read`, `ExecuteTests`, `WriteTests`,
-`RunAgents`, `ManageProjects`, `ManageIntegrations`, `ManageMembers`,
-`ManageWorkspace`). The mapping is one exhaustive `match` in
+`ManageCycles`, `RunAgents`, `ManageProjects`, `ManageIntegrations`,
+`ManageMembers`, `ManageWorkspace`). The mapping is one exhaustive `match` in
 `apps/api/src/domain/role.rs`, with tests asserting the ladder property (each
 role can do everything the role below it can).
 
@@ -163,7 +163,7 @@ erDiagram
 - **Versions.** See [ADR 0007](adr/0007-test-case-versioning.md). The row in
   `test_cases` is the current state, kept for querying; each content change
   also writes a full snapshot to `test_case_versions`, which a trigger makes
-  immutable. Test executions will reference `(case_id, version)`, so a result
+  immutable. Test executions reference `(case_id, version)`, so a result
   always points at the exact steps that were run.
 - **Filters** run in SQL: folder subtree by recursive query, enums with
   `= any(...)`, labels with the array overlap operator on the GIN index, and
@@ -175,6 +175,161 @@ erDiagram
   there is no error. Cells starting with `=`, `+`, `-` or `@` are prefixed
   with `'` on export so spreadsheets do not run them as formulas. Uploads are
   capped at 2 MiB and must be sent as `text/csv`.
+
+## Test cycles and executions
+
+Cycles live under a project too: `/v1/workspaces/{w}/projects/{p}/cycles`,
+`/executions`, `/reports`, and the workspace `/dashboard`. Permissions:
+
+| Action | Permission | Roles |
+|---|---|---|
+| Read cycles, executions, evidence and reports | `Read` | everyone |
+| Record step results and overall results, re-run, upload or delete evidence, link defects | `ExecuteTests` | tester and up |
+| Create, edit, archive cycles; add, remove, refresh executions; assign | `ManageCycles` | lead and up |
+
+`ManageCycles` is separate from `WriteTests` because a tester edits cases in
+the library but does not plan the team's runs. An archived cycle is
+read-only (`409 conflict`).
+
+```mermaid
+erDiagram
+    projects ||--|| test_cycle_counters : "numbers cycles with"
+    projects ||--o{ test_cycles : "has"
+    test_cycles ||--o{ test_executions : "runs"
+    test_cases ||--o{ test_executions : "is run as"
+    test_case_versions ||--o{ test_executions : "pinned version"
+    test_executions ||--|{ test_execution_runs : "attempts"
+    test_execution_runs ||--o{ test_step_results : "per step"
+    test_executions ||--o{ test_execution_defects : "links"
+    test_executions ||--o{ evidence_files : "has"
+    test_execution_runs ||--o{ evidence_files : "attached during"
+    workspaces ||--o{ evidence_files : "owns"
+
+    test_cycles {
+        uuid id PK
+        uuid project_id FK
+        text key "CHK-C3"
+        text name
+        enum status "planned, in_progress, done"
+        text environment
+        text build
+        date planned_start
+        date planned_end
+        uuid owner_id FK
+        timestamptz archived_at
+    }
+    test_executions {
+        uuid id PK
+        uuid cycle_id FK "unique with case_id"
+        uuid case_id FK
+        int case_version FK "pinned"
+        int position
+        uuid assignee_id FK
+        enum status "mirrors the latest run"
+        int attempts
+        uuid executed_by FK
+        timestamptz executed_at
+    }
+    test_execution_runs {
+        uuid id PK
+        uuid execution_id FK
+        int attempt "unique per execution"
+        int case_version "version this attempt ran"
+        enum status "never not_run"
+        enum suggested_status "from the steps"
+        bool status_overridden
+        text comment
+        int duration_seconds
+        timestamptz executed_at
+    }
+    test_step_results {
+        uuid run_id PK
+        int position PK
+        enum status "not_run, passed, failed, blocked, skipped"
+        text actual_result
+    }
+    test_execution_defects {
+        uuid execution_id FK
+        int position
+        enum kind "jira_issue, url, confluence_page"
+        text ref "Jira key, uppercased"
+        text title
+    }
+    evidence_files {
+        uuid id PK
+        uuid workspace_id FK
+        uuid execution_id FK
+        uuid run_id FK
+        int step_position "null for the whole execution"
+        text object_key "random, unique"
+        text filename "sanitized"
+        text content_type "sniffed"
+        bigint size_bytes
+        text sha256
+    }
+```
+
+- **Keys.** `CHK-C3` comes from `test_cycle_counters`, allocated the same way
+  as case keys.
+- **Pinned versions.** Adding a case to a cycle records its current version,
+  and the player shows that snapshot, not the live case. "Use the latest
+  version" re-pins an execution; an attempt that already has a final result
+  keeps the version it ran, while an open attempt is re-pinned and its step
+  results are cleared, since they described other steps.
+- **Runs are the history.** Every attempt is a row in `test_execution_runs`;
+  the execution row mirrors the latest one for fast lists and filters. A
+  re-run is allowed once the latest attempt is final, and starts attempt
+  `n + 1`. The flaky detection reads these rows.
+- **Suggested result.** `domain::execution::suggest_status`: any failed step
+  makes the attempt failed, otherwise any blocked step makes it blocked,
+  all steps passed makes it passed, and otherwise there is no suggestion.
+  A result that differs from the suggestion is stored with
+  `status_overridden = true`.
+- **Cycle status** is set by people, with one automatic step: the first
+  recorded result moves a planned cycle to in progress.
+- **Pass rate** is passed ÷ (passed + failed + blocked), over the latest
+  attempt of each execution. Skipped executions count towards progress but
+  not towards the pass rate.
+- **Flaky cases.** `domain::reports::flaky_score` looks at the last 10 passed
+  or failed attempts of a case across cycles (blocked and skipped say
+  nothing about the test). The flip rate is the share of consecutive pairs
+  whose result changed. A case with at least 4 such attempts and a flip
+  rate of 0.4 or more is flaky. The function is pure and unit-tested.
+- **Coverage.** A requirement is a Jira issue or a page linked from cases.
+  It fails when the latest result of any covering case failed or was
+  blocked, passes when all of them passed, and is "not verified" otherwise.
+- **Audit.** Every change writes an audit entry in the same transaction. The
+  dashboard's recent activity reads the audit log, leaving out per-step
+  entries, which would drown everything else.
+- **Exports.** The cycle report exports as CSV (formula cells escaped, as for
+  the library), Markdown and a self-contained printable HTML page served
+  with a CSP that allows nothing but its inline styles.
+
+### Evidence storage
+
+See [ADR 0008](adr/0008-evidence-storage.md). The API owns a `Storage` trait
+(`put`, `get`, `delete`) with three backends chosen by `STORAGE_BACKEND`:
+
+| Backend | Use | Settings |
+|---|---|---|
+| `s3` | MinIO locally, AWS S3 or any S3-compatible store, through `object_store` | `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (default to the MinIO root user) |
+| `fs` (default) | one machine, no extra service | `STORAGE_FS_DIR`, default `./data/evidence`, git-ignored |
+| `memory` | integration tests | none |
+
+An upload is a multipart request capped at `EVIDENCE_MAX_BYTES` (20 MiB by
+default). The type comes from the file's first bytes, never from the
+client: PNG, JPEG, GIF, WebP, PDF, MP4, WebM, zip, JSON and UTF-8 text are
+accepted, anything else gets `415`. The object key is random and starts
+with `workspaces/{workspace_id}/evidence/`; the row stores the sanitized
+file name, size and SHA-256. The object is written before the row is
+inserted, and deleted after the deleting transaction commits, so a failure
+leaves at worst an orphaned object, never a row without its file.
+
+Downloads go through `GET .../evidence/{id}`, which checks `Read` on the
+workspace like any other route. Images are sent `inline` (thumbnails), the
+rest as `attachment`, always with `X-Content-Type-Options: nosniff`, a
+`Content-Security-Policy` of `default-src 'none'` plus `sandbox`, and
+`Cross-Origin-Resource-Policy: same-origin`.
 
 ## Agent runs
 

@@ -1,0 +1,250 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select e.id, e.cycle_id, e.case_id, c.key as case_key, c.title as case_title,\n               c.priority as \"case_priority: Priority\", c.folder_id as case_folder_id,\n               e.case_version, c.version as latest_case_version, e.position,\n               e.assignee_id, a.name as \"assignee_name?\",\n               e.status as \"status: ExecutionStatus\", e.attempts,\n               e.executed_by, x.name as \"executed_by_name?\", e.executed_at\n        from test_executions e\n        join test_cases c on c.id = e.case_id\n        left join users a on a.id = e.assignee_id\n        left join users x on x.id = e.executed_by\n        where e.cycle_id = $1\n          and (cardinality($2::text[]) = 0 or e.status::text = any($2))\n          and ($3::uuid is null or e.assignee_id = $3)\n          and (not $4 or e.assignee_id is null)\n          and ($5::text is null or c.key ilike $5 or c.title ilike $5)\n        order by e.position, c.number\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "cycle_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "cycle_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "case_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "case_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "case_title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "case_priority: Priority",
+        "type_info": {
+          "Custom": {
+            "name": "test_case_priority",
+            "kind": {
+              "Enum": [
+                "critical",
+                "high",
+                "medium",
+                "low"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "priority"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "case_folder_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "folder_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "case_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "case_version"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "latest_case_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_cases",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "assignee_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "assignee_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "assignee_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "status: ExecutionStatus",
+        "type_info": {
+          "Custom": {
+            "name": "test_execution_status",
+            "kind": {
+              "Enum": [
+                "not_run",
+                "in_progress",
+                "passed",
+                "failed",
+                "blocked",
+                "skipped"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "executed_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "executed_by"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "executed_by_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "executed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "test_executions",
+            "name": "executed_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "Uuid",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "889bb25e0ef8b04fb386f035fd92a4dfece501e067d25ac6236dab39d3e3c296"
+}

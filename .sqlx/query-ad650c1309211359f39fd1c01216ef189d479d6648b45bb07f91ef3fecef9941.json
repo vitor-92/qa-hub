@@ -1,0 +1,264 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select c.id, c.project_id, c.number, c.key, c.name, c.description,\n               c.status as \"status: CycleStatus\", c.environment, c.build,\n               c.planned_start, c.planned_end, c.owner_id, o.name as \"owner_name?\",\n               c.created_at, c.updated_at, c.archived_at,\n               count(e.id) filter (where e.status = 'not_run') as \"not_run!\",\n               count(e.id) filter (where e.status = 'in_progress') as \"in_progress!\",\n               count(e.id) filter (where e.status = 'passed') as \"passed!\",\n               count(e.id) filter (where e.status = 'failed') as \"failed!\",\n               count(e.id) filter (where e.status = 'blocked') as \"blocked!\",\n               count(e.id) filter (where e.status = 'skipped') as \"skipped!\"\n        from test_cycles c\n        left join users o on o.id = c.owner_id\n        left join test_executions e on e.cycle_id = c.id\n        where c.project_id = $1\n          and (c.archived_at is not null) = $2\n          and (cardinality($3::text[]) = 0 or c.status::text = any($3))\n          and ($4::text is null or c.key ilike $4 or c.name ilike $4)\n        group by c.id, o.name\n        order by c.created_at desc, c.number desc\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "status: CycleStatus",
+        "type_info": {
+          "Custom": {
+            "name": "test_cycle_status",
+            "kind": {
+              "Enum": [
+                "planned",
+                "in_progress",
+                "done"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "environment",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "environment"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "build",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "build"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "planned_start",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "planned_start"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "planned_end",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "planned_end"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "owner_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "owner_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "owner_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "test_cycles",
+            "name": "archived_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "not_run!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "in_progress!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "passed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 19,
+        "name": "failed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 20,
+        "name": "blocked!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
+        "name": "skipped!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "ad650c1309211359f39fd1c01216ef189d479d6648b45bb07f91ef3fecef9941"
+}

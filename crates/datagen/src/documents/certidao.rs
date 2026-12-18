@@ -21,6 +21,7 @@ pub const MASK: &str = "###### ## ## #### # ##### ### ####### ##";
 /// Which certificate a matrícula belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum CertificateType {
     /// Certidão de nascimento, book type 1.
     Birth,

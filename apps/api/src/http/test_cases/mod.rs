@@ -39,7 +39,7 @@ pub struct UserRef {
 }
 
 impl UserRef {
-    fn from_parts(id: Option<Uuid>, name: Option<String>) -> Option<Self> {
+    pub(crate) fn from_parts(id: Option<Uuid>, name: Option<String>) -> Option<Self> {
         Some(Self {
             id: id?,
             name: name?,

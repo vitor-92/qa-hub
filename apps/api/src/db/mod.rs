@@ -4,9 +4,13 @@
 
 pub mod agent_runs;
 pub mod audit;
+pub mod evidence;
 pub mod projects;
+pub mod reports;
 pub mod sessions;
 pub mod test_cases;
+pub mod test_cycles;
+pub mod test_executions;
 pub mod test_folders;
 pub mod users;
 pub mod workspaces;

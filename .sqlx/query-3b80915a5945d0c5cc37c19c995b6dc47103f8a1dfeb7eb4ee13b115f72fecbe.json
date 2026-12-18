@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update test_executions set assignee_id = $3, updated_at = now()\n        where cycle_id = $1 and id = any($2) and assignee_id is distinct from $3\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3b80915a5945d0c5cc37c19c995b6dc47103f8a1dfeb7eb4ee13b115f72fecbe"
+}

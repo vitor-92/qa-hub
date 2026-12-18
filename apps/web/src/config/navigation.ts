@@ -2,6 +2,7 @@ import type { Route } from "next";
 import type { Messages } from "next-intl";
 import {
   BookOpenText,
+  ChartColumn,
   CirclePlay,
   Database,
   LayoutDashboard,
@@ -33,6 +34,7 @@ export const navItems: readonly NavItem[] = [
   { id: "repoQuality", href: "/repo-quality", icon: ScanSearch, section: "primary" },
   { id: "testCases", href: "/tests/cases", icon: ListChecks, section: "primary" },
   { id: "testCycles", href: "/tests/cycles", icon: CirclePlay, section: "primary" },
+  { id: "reports", href: "/tests/reports", icon: ChartColumn, section: "primary" },
   { id: "testData", href: "/test-data", icon: Database, section: "primary" },
   { id: "docs", href: "/docs", icon: BookOpenText, section: "primary" },
   { id: "integrations", href: "/integrations", icon: Plug, section: "secondary" },

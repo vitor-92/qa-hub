@@ -34,7 +34,7 @@ const SELECTION_MAX: usize = 100;
 
 /// One generated case to save.
 #[derive(Debug, Deserialize, ToSchema)]
-pub struct CaseSelection {
+pub struct SelectedCase {
     /// Position of the case in the run's `output.testCases`, from 0.
     pub index: usize,
     /// Changes made while reviewing it.
@@ -47,7 +47,7 @@ pub struct SaveGeneratedCasesRequest {
     /// Folder of the project to file the cases in; omit for the root.
     #[serde(default)]
     pub folder_id: Option<Uuid>,
-    pub cases: Vec<CaseSelection>,
+    pub cases: Vec<SelectedCase>,
 }
 
 /// A library case created from a generated one.

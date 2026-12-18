@@ -133,17 +133,21 @@ export function JiraBugAction({
       {created ? (
         <div role="status" className="flex flex-col gap-1 rounded-lg border border-success bg-surface-raised px-3 py-2.5 text-sm">
           <span>
-            {t("created", { key: created.issue.key })}{" "}
-            <a
-              href={created.issue.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-1 font-mono font-semibold text-accent hover:underline"
-              aria-label={t("open", { key: created.issue.key })}
-            >
-              {created.issue.key}
-              <ExternalLink aria-hidden className="size-3" />
-            </a>
+            {t.rich("created", {
+              key: created.issue.key,
+              link: (chunks) => (
+                <a
+                  href={created.issue.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  title={t("open", { key: created.issue.key })}
+                  className="inline-flex items-center gap-1 font-mono font-semibold text-accent hover:underline"
+                >
+                  {chunks}
+                  <ExternalLink aria-hidden className="size-3" />
+                </a>
+              ),
+            })}
           </span>
           <span className="text-xs text-fg-muted">{t("attachments", { count: created.attachments_uploaded })}</span>
           {created.warnings.length > 0 ? (

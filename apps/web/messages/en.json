@@ -1597,7 +1597,7 @@
       "creating": "Creating…",
       "exists": "A Jira bug was already filed for this attempt; it is in the defects above.",
       "createAnyway": "Create another anyway",
-      "created": "Created {key} in Jira.",
+      "created": "Created <link>{key}</link> in Jira.",
       "open": "Open {key} in Jira",
       "attachments": "{count, plural, =0 {No evidence attached} one {# evidence file attached} other {# evidence files attached}}",
       "warnings": "Some parts didn't go through: {details}",
@@ -1674,7 +1674,7 @@
     "sync": {
       "notPublished": "Not published",
       "published": "Published v{version} · {when}",
-      "outdated": "Edited in Confluence since v{version}",
+      "outdated": "Changed since v{version} was published",
       "open": "Open in Confluence",
       "lastError": "Last publish failed: {error}",
       "publish": "Publish to Confluence",
@@ -1686,7 +1686,8 @@
       "notConfigured": "Pick a Confluence space for this document's project in Integrations to publish it.",
       "needsProject": "Attach the document to a project with a Confluence space to publish it.",
       "notConnected": "Connect Confluence in Integrations to publish documents.",
-      "integrationsLink": "Go to Integrations"
+      "integrationsLink": "Go to Integrations",
+      "publishAgain": "Publish again"
     },
     "editor": {
       "back": "All documents",

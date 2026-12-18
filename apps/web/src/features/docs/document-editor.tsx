@@ -201,7 +201,13 @@ export function DocumentEditor({
               onClick={() => void publish(false)}
             >
               <Send aria-hidden className="size-3.5" />
-              {busy ? t("sync.publishing") : published ? t("sync.republish") : t("sync.publish")}
+              {busy
+                ? t("sync.publishing")
+                : document.sync.state === "outdated"
+                  ? t("sync.republish")
+                  : published
+                    ? t("sync.publishAgain")
+                    : t("sync.publish")}
             </Button>
           ) : null}
         </div>

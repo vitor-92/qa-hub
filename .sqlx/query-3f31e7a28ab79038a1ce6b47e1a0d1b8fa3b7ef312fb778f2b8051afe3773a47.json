@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into workspace_members (workspace_id, user_id, role)\n        values ($1, $2, $3)\n        on conflict (workspace_id, user_id) do update set role = excluded.role\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "workspace_role",
+            "kind": {
+              "Enum": [
+                "owner",
+                "admin",
+                "lead",
+                "tester",
+                "viewer"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3f31e7a28ab79038a1ce6b47e1a0d1b8fa3b7ef312fb778f2b8051afe3773a47"
+}

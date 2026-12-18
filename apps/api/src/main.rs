@@ -1,0 +1,56 @@
+use anyhow::{Context, Result};
+use qa_hub_api::{config::Config, db, http, state::AppState, telemetry};
+use tokio::{net::TcpListener, signal};
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    // A missing .env is fine: in containers the variables come from the runtime.
+    let _ = dotenvy::dotenv();
+
+    let config = Config::from_env()?;
+    telemetry::init(config.log_format);
+
+    let pool = db::connect(&config.database_url).await?;
+    db::migrate(&pool).await?;
+
+    let bind_addr = config.bind_addr;
+    let app = http::router(AppState::new(pool, config));
+
+    let listener = TcpListener::bind(bind_addr)
+        .await
+        .with_context(|| format!("failed to bind {bind_addr}"))?;
+    tracing::info!(%bind_addr, "QA Hub API listening; docs at /docs");
+
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await
+        .context("server error")
+}
+
+/// Resolves on Ctrl+C or SIGTERM so in-flight requests can finish before the
+/// process exits, which is what container orchestrators expect.
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        if let Err(error) = signal::ctrl_c().await {
+            tracing::error!(%error, "failed to listen for Ctrl+C");
+        }
+    };
+
+    #[cfg(unix)]
+    let terminate = async {
+        match signal::unix::signal(signal::unix::SignalKind::terminate()) {
+            Ok(mut stream) => {
+                stream.recv().await;
+            }
+            Err(error) => tracing::error!(%error, "failed to listen for SIGTERM"),
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        () = ctrl_c => {},
+        () = terminate => {},
+    }
+    tracing::info!("shutdown signal received, draining connections");
+}

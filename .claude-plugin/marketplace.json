@@ -1,0 +1,17 @@
+{
+  "name": "qa-hub",
+  "owner": {
+    "name": "Vitor Silva",
+    "url": "https://github.com/vitor-92"
+  },
+  "metadata": {
+    "description": "QA engineering skills and subagents from the QA Hub project."
+  },
+  "plugins": [
+    {
+      "name": "qa-hub",
+      "source": "./plugins/qa-hub",
+      "description": "Test case design, repository test audits, test reliability review and test gap planning."
+    }
+  ]
+}

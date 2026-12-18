@@ -1,0 +1,248 @@
+{
+  "app": {
+    "name": "QA Hub",
+    "tagline": "Gestão de testes, massa de dados e criação de testes com IA em um só lugar."
+  },
+  "nav": {
+    "ariaLabel": "Navegação principal",
+    "skipToContent": "Pular para o conteúdo",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "menuTitle": "Menu",
+    "items": {
+      "dashboard": {
+        "label": "Painel",
+        "title": "Painel"
+      },
+      "aiStudio": {
+        "label": "AI Studio",
+        "title": "AI Studio"
+      },
+      "repoQuality": {
+        "label": "Qualidade",
+        "title": "Qualidade de repositórios"
+      },
+      "testCases": {
+        "label": "Casos",
+        "title": "Casos de teste"
+      },
+      "testCycles": {
+        "label": "Ciclos",
+        "title": "Ciclos de teste"
+      },
+      "testData": {
+        "label": "Massa",
+        "title": "Massa de dados"
+      },
+      "docs": {
+        "label": "Docs",
+        "title": "Docs"
+      },
+      "integrations": {
+        "label": "Integrações",
+        "title": "Integrações"
+      },
+      "settings": {
+        "label": "Config",
+        "title": "Configurações"
+      }
+    }
+  },
+  "account": {
+    "workspace": "Workspace",
+    "noWorkspace": "Sem workspace",
+    "signOut": "Sair",
+    "signingOut": "Saindo…"
+  },
+  "apiUnavailable": {
+    "title": "Não foi possível conectar à API do QA Hub",
+    "body": "Sua conta e seu workspace não puderam ser carregados agora. Tudo volta ao normal quando a API responder.",
+    "retry": "Tentar de novo"
+  },
+  "auth": {
+    "fields": {
+      "name": "Nome",
+      "email": "E-mail",
+      "password": "Senha",
+      "passwordHint": "Pelo menos 8 caracteres."
+    },
+    "login": {
+      "title": "Entrar no QA Hub",
+      "subtitle": "Use o e-mail e a senha da sua conta.",
+      "submit": "Entrar",
+      "submitting": "Entrando…",
+      "switchPrompt": "Ainda não usa o QA Hub?",
+      "switchAction": "Criar uma conta"
+    },
+    "register": {
+      "title": "Crie sua conta",
+      "subtitle": "Só precisa de nome, e-mail e senha.",
+      "submit": "Criar conta",
+      "submitting": "Criando conta…",
+      "switchPrompt": "Já tem uma conta?",
+      "switchAction": "Entrar"
+    },
+    "validation": {
+      "nameRequired": "Informe seu nome.",
+      "emailRequired": "Informe seu e-mail.",
+      "emailInvalid": "Informe um e-mail válido, como nome@empresa.com.",
+      "passwordRequired": "Informe sua senha.",
+      "passwordTooShort": "Use pelo menos 8 caracteres."
+    },
+    "errors": {
+      "invalidCredentials": "E-mail ou senha incorretos.",
+      "emailTaken": "Já existe uma conta com este e-mail. Entre com ela.",
+      "network": "Não foi possível conectar ao servidor. Verifique sua conexão e tente de novo.",
+      "unknown": "Algo deu errado do nosso lado. Tente de novo em instantes."
+    }
+  },
+  "dashboard": {
+    "title": "Painel",
+    "description": "Uma visão geral da qualidade nos seus projetos.",
+    "descriptionWithWorkspace": "Uma visão geral da qualidade em {workspace}.",
+    "stats": {
+      "testCases": "Casos de teste",
+      "activeCycles": "Ciclos ativos",
+      "passRate": "Taxa de aprovação",
+      "repositories": "Repositórios analisados",
+      "noData": "Ainda sem dados"
+    },
+    "workflow": {
+      "title": "Do repositório ao relatório",
+      "steps": {
+        "analyze": {
+          "title": "Analise um repositório",
+          "body": "Veja o que já é testado hoje e o que está faltando."
+        },
+        "generate": {
+          "title": "Gere casos de teste",
+          "body": "Transforme requisitos ou código em casos de teste com IA."
+        },
+        "execute": {
+          "title": "Execute um ciclo de testes",
+          "body": "Execute os casos e registre os resultados com evidências."
+        }
+      }
+    },
+    "activity": {
+      "title": "Atividade recente",
+      "emptyTitle": "Nada aconteceu ainda",
+      "emptyBody": "Execuções, casos de teste gerados e análises de repositório aparecem aqui conforme seu time trabalha."
+    }
+  },
+  "modules": {
+    "statusBadge": "Em desenvolvimento",
+    "plannedTitle": "Planejado para este módulo",
+    "aiStudio": {
+      "title": "AI Studio",
+      "description": "Gere casos de teste com IA a partir de requisitos ou de um repositório do GitHub.",
+      "emptyTitle": "Nenhuma geração ainda",
+      "emptyBody": "O AI Studio vai transformar um requisito, uma história de usuário ou um repositório do GitHub em casos de teste que você revisa antes de salvar na biblioteca.",
+      "capabilities": [
+        "Rascunho de casos de teste a partir de um requisito ou de uma história de usuário",
+        "Leitura de um repositório do GitHub com proposta dos testes que faltam",
+        "Escolha do provedor a cada execução: Claude, Codex ou um modelo local",
+        "Revisão e edição dos resultados antes de salvar em Casos de teste"
+      ]
+    },
+    "repoQuality": {
+      "title": "Qualidade de repositórios",
+      "description": "Leia os testes, a cobertura e a confiabilidade de um repositório e planeje os testes que faltam.",
+      "emptyTitle": "Nenhum repositório analisado ainda",
+      "emptyBody": "Este módulo vai ler um repositório, mapear os testes e a cobertura, medir a confiabilidade deles e transformar as lacunas em um plano de testes.",
+      "capabilities": [
+        "Inventário dos testes do repositório, por tipo",
+        "Cobertura lida dos relatórios que o repositório já gera",
+        "Sinais de confiabilidade, como testes instáveis, ignorados ou sem asserções",
+        "Plano priorizado dos casos de teste que ainda precisam ser escritos"
+      ]
+    },
+    "testCases": {
+      "title": "Casos de teste",
+      "description": "A biblioteca de casos de teste, com pastas, passos, prioridades e etiquetas.",
+      "emptyTitle": "Nenhum caso de teste ainda",
+      "emptyBody": "Aqui vai ficar a biblioteca usada por todos os ciclos de teste, organizada em pastas e escrita em passos com resultado esperado.",
+      "capabilities": [
+        "Pastas que organizam os casos por área do produto",
+        "Passos com resultado esperado e pré-condições",
+        "Prioridade e etiquetas em cada caso, para filtrar a biblioteca"
+      ]
+    },
+    "testCycles": {
+      "title": "Ciclos de teste",
+      "description": "Planeje ciclos de teste, execute os casos e reporte os resultados com evidências.",
+      "emptyTitle": "Nenhum ciclo de teste ainda",
+      "emptyBody": "Os ciclos vão agrupar casos de teste em uma rodada, registrar cada execução como aprovada, reprovada ou bloqueada e guardar as evidências junto do resultado.",
+      "capabilities": [
+        "Ciclos montados a partir dos casos e das pastas da biblioteca",
+        "Execução passo a passo, com um status para cada caso",
+        "Imagens de evidência anexadas à execução",
+        "Relatórios com a taxa de aprovação e as falhas do ciclo"
+      ]
+    },
+    "testData": {
+      "title": "Massa de dados",
+      "description": "Gere dados de teste válidos, como CPF, CNPJ, cartão de crédito e endereços.",
+      "emptyTitle": "Nenhum gerador disponível ainda",
+      "emptyBody": "Este módulo vai gerar valores válidos, prontos para colar em formulários e chamadas de API, um por vez ou em lote.",
+      "capabilities": [
+        "Documentos brasileiros: CPF e CNPJ, com ou sem pontuação",
+        "Números de cartão de crédito que passam na validação de Luhn",
+        "Endereços com CEP, cidade e estado coerentes",
+        "Geração em lote para cenários de carga e importação"
+      ]
+    },
+    "docs": {
+      "title": "Documentação",
+      "description": "Escreva a documentação de QA e mantenha tudo sincronizado com o Confluence.",
+      "emptyTitle": "Nenhum documento ainda",
+      "emptyBody": "Aqui você vai escrever planos de teste, estratégias e relatórios e publicar tudo em um espaço do Confluence.",
+      "capabilities": [
+        "Editor para planos de teste, estratégias e relatórios",
+        "Sincronização de cada documento com uma página do Confluence",
+        "Status de sincronização por documento, para saber o que está publicado"
+      ]
+    },
+    "integrations": {
+      "title": "Integrações",
+      "description": "Conecte o QA Hub ao Jira, ao Confluence e ao GitHub.",
+      "emptyTitle": "Nenhuma integração conectada",
+      "emptyBody": "As integrações vão ligar este workspace às ferramentas que seu time já usa.",
+      "capabilities": [
+        "Jira: crie issues e casos de teste a partir do QA Hub",
+        "Confluence: publique os documentos escritos em Documentação",
+        "GitHub: dê ao AI Studio e à Qualidade de repositórios acesso aos seus repositórios"
+      ]
+    }
+  },
+  "settings": {
+    "title": "Configurações",
+    "description": "Seu idioma, sua conta e seu workspace.",
+    "language": {
+      "title": "Idioma",
+      "description": "O idioma da interface. A escolha fica salva neste navegador.",
+      "label": "Idioma da interface",
+      "options": {
+        "en": "English",
+        "pt-BR": "Português (Brasil)"
+      }
+    },
+    "account": {
+      "title": "Conta",
+      "name": "Nome",
+      "email": "E-mail"
+    },
+    "workspace": {
+      "title": "Workspace",
+      "name": "Nome",
+      "role": "Seu papel",
+      "none": "Você ainda não faz parte de nenhum workspace."
+    },
+    "unavailable": "Indisponível enquanto a API não responde."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Esta página não existe ou foi movida.",
+    "back": "Voltar ao painel"
+  }
+}

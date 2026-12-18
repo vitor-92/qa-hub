@@ -1,0 +1,29 @@
+{
+  "name": "qa-hub",
+  "private": true,
+  "description": "A hub for QA engineers: test management, test data, AI-assisted test design and repository quality analysis.",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "infra:up": "docker compose up -d --wait postgres postgres-test redis minio",
+    "infra:down": "docker compose down",
+    "api:dev": "cargo run -p qa-hub-api",
+    "web:dev": "pnpm --filter @qa-hub/web dev",
+    "agents:dev": "pnpm --filter @qa-hub/agents dev",
+    "evals": "pnpm --filter @qa-hub/agents evals",
+    "api:test": "DATABASE_URL=postgres://qahub:qahub@127.0.0.1:5443/qahub_test cargo test --workspace",
+    "api:lint": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
+    "api:prepare": "cargo sqlx prepare --workspace -- --all-targets",
+    "api:client": "cargo run -q -p qa-hub-api --bin export-openapi > packages/api-client/openapi.json && pnpm --filter @qa-hub/api-client generate"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17"
+  }
+}

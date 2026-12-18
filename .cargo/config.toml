@@ -1,0 +1,5 @@
+[env]
+# Build against the committed query metadata in .sqlx/ instead of a live
+# database, so compiling never depends on Postgres being up. After changing a
+# query or a migration, refresh it with `pnpm api:prepare`.
+SQLX_OFFLINE = "true"

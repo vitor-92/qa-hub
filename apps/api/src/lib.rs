@@ -1,0 +1,19 @@
+//! QA Hub API.
+//!
+//! The crate is a library plus thin binaries so integration tests can build
+//! the exact router that production serves.
+//!
+//! Layers, from the outside in:
+//! - [`http`]: routing, request validation, DTOs and the OpenAPI document
+//! - [`auth`]: sessions, password hashing and the authenticated-user extractor
+//! - [`db`]: SQL, one module per aggregate
+//! - [`domain`]: pure rules (roles and permissions, slugs, project keys)
+
+pub mod auth;
+pub mod config;
+pub mod db;
+pub mod domain;
+pub mod error;
+pub mod http;
+pub mod state;
+pub mod telemetry;

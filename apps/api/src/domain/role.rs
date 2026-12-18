@@ -1,0 +1,173 @@
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
+
+/// A member's role inside one workspace, from most to least privileged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[serde(rename_all = "lowercase")]
+#[sqlx(type_name = "workspace_role", rename_all = "lowercase")]
+pub enum Role {
+    Owner,
+    Admin,
+    Lead,
+    Tester,
+    Viewer,
+}
+
+/// What a request is trying to do. Handlers ask for a permission, never for a
+/// role, so the role matrix lives in exactly one place: [`Role::allows`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Permission {
+    /// Read anything in the workspace.
+    Read,
+    /// Record results while running a test cycle.
+    ExecuteTests,
+    /// Create and edit test cases, cycles and documentation.
+    WriteTests,
+    /// Start AI agent runs, which spend the workspace's model budget.
+    RunAgents,
+    /// Create, edit and archive projects.
+    ManageProjects,
+    /// Connect or disconnect Jira, Confluence, GitHub and AI providers.
+    ManageIntegrations,
+    /// Add and remove members and change their roles.
+    ManageMembers,
+    /// Rename or delete the workspace and transfer ownership.
+    ManageWorkspace,
+}
+
+impl Role {
+    pub const ALL: [Self; 5] = [
+        Self::Owner,
+        Self::Admin,
+        Self::Lead,
+        Self::Tester,
+        Self::Viewer,
+    ];
+
+    /// The authorization matrix. Both matches are exhaustive on purpose: adding
+    /// a role or a permission fails to compile until it is given a rule here.
+    #[must_use]
+    pub const fn allows(self, permission: Permission) -> bool {
+        match self {
+            Self::Owner => true,
+            Self::Admin => !matches!(permission, Permission::ManageWorkspace),
+            Self::Lead => match permission {
+                Permission::Read
+                | Permission::ExecuteTests
+                | Permission::WriteTests
+                | Permission::RunAgents
+                | Permission::ManageProjects => true,
+                Permission::ManageIntegrations
+                | Permission::ManageMembers
+                | Permission::ManageWorkspace => false,
+            },
+            Self::Tester => match permission {
+                Permission::Read
+                | Permission::ExecuteTests
+                | Permission::WriteTests
+                | Permission::RunAgents => true,
+                Permission::ManageProjects
+                | Permission::ManageIntegrations
+                | Permission::ManageMembers
+                | Permission::ManageWorkspace => false,
+            },
+            Self::Viewer => matches!(permission, Permission::Read),
+        }
+    }
+
+    /// Whether a member with this role may give `target` to someone else.
+    /// Nobody can hand out a role above their own, and only owners make owners.
+    #[must_use]
+    pub const fn can_grant(self, target: Self) -> bool {
+        match self {
+            Self::Owner => true,
+            Self::Admin => !matches!(target, Self::Owner),
+            Self::Lead | Self::Tester | Self::Viewer => false,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ALL_PERMISSIONS: [Permission; 8] = [
+        Permission::Read,
+        Permission::ExecuteTests,
+        Permission::WriteTests,
+        Permission::RunAgents,
+        Permission::ManageProjects,
+        Permission::ManageIntegrations,
+        Permission::ManageMembers,
+        Permission::ManageWorkspace,
+    ];
+
+    #[test]
+    fn every_role_can_read() {
+        for role in Role::ALL {
+            assert!(
+                role.allows(Permission::Read),
+                "{role:?} must be able to read"
+            );
+        }
+    }
+
+    #[test]
+    fn owner_has_every_permission() {
+        for permission in ALL_PERMISSIONS {
+            assert!(Role::Owner.allows(permission));
+        }
+    }
+
+    #[test]
+    fn viewer_is_read_only() {
+        for permission in ALL_PERMISSIONS {
+            assert_eq!(
+                Role::Viewer.allows(permission),
+                permission == Permission::Read,
+                "unexpected rule for {permission:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn only_owner_manages_the_workspace() {
+        for role in Role::ALL {
+            assert_eq!(
+                role.allows(Permission::ManageWorkspace),
+                role == Role::Owner
+            );
+        }
+    }
+
+    /// Roles are ordered: each one can do everything the role below it can.
+    #[test]
+    fn privileges_never_grow_going_down_the_ladder() {
+        for pair in Role::ALL.windows(2) {
+            let (higher, lower) = (pair[0], pair[1]);
+            for permission in ALL_PERMISSIONS {
+                if lower.allows(permission) {
+                    assert!(
+                        higher.allows(permission),
+                        "{higher:?} lacks {permission:?} that {lower:?} has"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn tester_writes_tests_but_does_not_manage_projects() {
+        assert!(Role::Tester.allows(Permission::WriteTests));
+        assert!(Role::Tester.allows(Permission::ExecuteTests));
+        assert!(!Role::Tester.allows(Permission::ManageProjects));
+    }
+
+    #[test]
+    fn admin_cannot_create_owners() {
+        assert!(Role::Admin.can_grant(Role::Admin));
+        assert!(!Role::Admin.can_grant(Role::Owner));
+        assert!(Role::Owner.can_grant(Role::Owner));
+        assert!(!Role::Lead.can_grant(Role::Viewer));
+    }
+}

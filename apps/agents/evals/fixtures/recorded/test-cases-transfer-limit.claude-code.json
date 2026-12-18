@@ -1,0 +1,518 @@
+{
+  "summary": "This plan has 12 test cases for transfers between a customer's own accounts in BRL. It covers amount format, the 5,000.00 daily limit, the balance check, blocked accounts, ownership, the confirmation email and concurrent transfers. The biggest risks are the edges of the daily limit (including race conditions) and the balance check, because mistakes there move money that shouldn't move. Wherever the requirement doesn't define the error message or the order of checks, the case checks only the parts it does define (rejected, balances unchanged) and the gap is listed as an open question.",
+  "testCases": [
+    {
+      "title": "Amounts at the lower bound and with one or two decimal places are accepted and debited exactly",
+      "objective": "AC1: amount > 0.00 with at most two decimal places is valid",
+      "technique": "boundary_values",
+      "priority": "high",
+      "preconditions": [
+        "Customer C1 is logged in and owns unblocked accounts A (balance 2,000.00) and B (balance 0.00)",
+        "C1 has made no transfers today"
+      ],
+      "steps": [
+        {
+          "action": "Transfer 0.01 from A to B",
+          "expected": "Transfer succeeds; A = 1,999.99, B = 0.01"
+        },
+        {
+          "action": "Transfer 1,234.5 from A to B",
+          "expected": "Transfer succeeds; A = 765.49, B = 1,234.51"
+        },
+        {
+          "action": "Transfer 12.34 from A to B",
+          "expected": "Transfer succeeds; A = 753.15, B = 1,246.85"
+        }
+      ],
+      "testData": [
+        {
+          "name": "min amount",
+          "value": "0.01",
+          "reason": "Smallest valid value just above 0.00"
+        },
+        {
+          "name": "one decimal",
+          "value": "1,234.5",
+          "reason": "Fewer than two decimals is still valid"
+        },
+        {
+          "name": "two decimals",
+          "value": "12.34",
+          "reason": "Exactly two decimals, the upper edge for precision"
+        }
+      ],
+      "automation": {
+        "level": "api",
+        "rationale": "Pure arithmetic and validation; checking balances is easiest through the API"
+      },
+      "tags": [
+        "amount",
+        "validation",
+        "boundary"
+      ]
+    },
+    {
+      "title": "Zero, negative and three-decimal amounts are rejected without moving money",
+      "objective": "AC1: invalid amount partitions are rejected",
+      "technique": "equivalence_partitioning",
+      "priority": "high",
+      "preconditions": [
+        "C1 logged in, owns unblocked accounts A (balance 1,000.00) and B (balance 0.00)",
+        "No transfers today"
+      ],
+      "steps": [
+        {
+          "action": "Submit transfer A→B with amount 0.00",
+          "expected": "Transfer rejected; A = 1,000.00, B = 0.00; no confirmation email"
+        },
+        {
+          "action": "Submit transfer A→B with amount -10.00 via UI and directly via API",
+          "expected": "Both rejected; balances unchanged"
+        },
+        {
+          "action": "Submit transfer A→B with amount 10.001 via UI and directly via API",
+          "expected": "Both rejected (not rounded to 10.00 and executed); balances unchanged"
+        },
+        {
+          "action": "Submit transfer with empty amount and with 'abc'",
+          "expected": "Rejected; balances unchanged"
+        }
+      ],
+      "testData": [
+        {
+          "name": "zero",
+          "value": "0.00",
+          "reason": "Boundary: must be strictly greater than 0.00"
+        },
+        {
+          "name": "negative",
+          "value": "-10.00",
+          "reason": "Negative amount could reverse the direction of the money flow"
+        },
+        {
+          "name": "three decimals",
+          "value": "10.001",
+          "reason": "Just over the precision limit; catches silent rounding"
+        },
+        {
+          "name": "non-numeric",
+          "value": "'' and 'abc'",
+          "reason": "Error guessing for malformed input"
+        }
+      ],
+      "automation": {
+        "level": "api",
+        "rationale": "Server-side validation must hold even when the UI is bypassed"
+      },
+      "tags": [
+        "amount",
+        "validation",
+        "negative"
+      ]
+    },
+    {
+      "title": "Daily total of exactly 5,000.00 is allowed; any further 0.01 is rejected showing remaining 0.00",
+      "objective": "AC2: limit is inclusive of 5,000.00 and the remaining limit is shown on rejection",
+      "technique": "boundary_values",
+      "priority": "critical",
+      "preconditions": [
+        "C1 owns unblocked accounts A (balance 10,000.00) and B",
+        "C1 already completed a 4,000.00 transfer A→B today"
+      ],
+      "steps": [
+        {
+          "action": "Transfer 1,000.00 from A to B",
+          "expected": "Transfer succeeds; daily total = 5,000.00; A = 5,000.00"
+        },
+        {
+          "action": "Transfer 0.01 from A to B",
+          "expected": "Transfer rejected; screen shows remaining daily limit 0.00; A stays 5,000.00"
+        }
+      ],
+      "testData": [
+        {
+          "name": "prior total",
+          "value": "4,000.00",
+          "reason": "Puts the day close to the limit"
+        },
+        {
+          "name": "exact fill",
+          "value": "1,000.00",
+          "reason": "Total = 5,000.00, the allowed upper boundary"
+        },
+        {
+          "name": "over by one cent",
+          "value": "0.01",
+          "reason": "Smallest amount that exceeds the limit"
+        }
+      ],
+      "automation": {
+        "level": "api",
+        "rationale": "Boundary arithmetic is deterministic; check that remaining-limit text appears in one UI test"
+      },
+      "tags": [
+        "daily-limit",
+        "boundary"
+      ]
+    },
+    {
+      "title": "Transfer that would exceed the daily limit by 0.01 is rejected and shows remaining 1,000.00",
+      "objective": "AC2: rejection when prior total + amount > 5,000.00, showing the correct remaining limit",
+      "technique": "boundary_values",
+      "priority": "critical",
+      "preconditions": [
+        "C1 owns unblocked accounts A (balance 10,000.00) and B",
+        "C1 already completed 4,000.00 in transfers today (e.g., 2,500.00 + 1,500.00)"
+      ],
+      "steps": [
+        {
+          "action": "Transfer 1,000.01 from A to B in the web app",
+          "expected": "Transfer rejected; screen shows remaining daily limit of 1,000.00; A and B balances unchanged; no confirmation email"
+        },
+        {
+          "action": "Transfer 1,000.00 from A to B right afterwards",
+          "expected": "Transfer succeeds, which shows the rejected attempt did not use up any of the limit"
+        }
+      ],
+      "testData": [
+        {
+          "name": "prior transfers",
+          "value": "2,500.00 + 1,500.00",
+          "reason": "Multiple transfers check that the limit adds up the day's total, not just one transfer"
+        },
+        {
+          "name": "amount",
+          "value": "1,000.01",
+          "reason": "Exceeds the remaining limit by the smallest unit"
+        }
+      ],
+      "automation": {
+        "level": "ui",
+        "rationale": "The remaining-limit message is a UI requirement"
+      },
+      "tags": [
+        "daily-limit",
+        "ui-message"
+      ]
+    },
+    {
+      "title": "Transfers from the previous day do not count toward today's limit",
+      "objective": "AC2: limit is per day",
+      "technique": "state_transition",
+      "priority": "medium",
+      "preconditions": [
+        "C1 owns unblocked accounts A (balance 10,000.00) and B",
+        "C1 transferred 5,000.00 yesterday at 10:00 (BRT); no transfers today",
+        "Test clock or data seeding allows a previous-day transfer"
+      ],
+      "steps": [
+        {
+          "action": "Today at 11:00 BRT (more than 24h later), transfer 5,000.00 from A to B",
+          "expected": "Transfer succeeds; A = 5,000.00"
+        }
+      ],
+      "testData": [
+        {
+          "name": "timing",
+          "value": "yesterday 10:00, today 11:00 BRT",
+          "reason": "More than 24h apart, so it is valid whether 'day' means a calendar day or a rolling 24h window"
+        }
+      ],
+      "automation": {
+        "level": "integration",
+        "rationale": "Needs a controllable clock or seeded history"
+      },
+      "tags": [
+        "daily-limit",
+        "time"
+      ]
+    },
+    {
+      "title": "Two simultaneous transfers cannot together exceed the daily limit",
+      "objective": "AC2: limit enforced under concurrency",
+      "technique": "error_guessing",
+      "priority": "high",
+      "preconditions": [
+        "C1 owns unblocked accounts A (balance 10,000.00) and B",
+        "No transfers today"
+      ],
+      "steps": [
+        {
+          "action": "Send two API requests for 3,000.00 A→B at the same time (parallel)",
+          "expected": "Exactly one succeeds and the other is rejected for the daily limit; total transferred today = 3,000.00; A = 7,000.00"
+        }
+      ],
+      "testData": [
+        {
+          "name": "amount each",
+          "value": "3,000.00",
+          "reason": "Each passes alone; together (6,000.00) they exceed 5,000.00"
+        }
+      ],
+      "automation": {
+        "level": "api",
+        "rationale": "Concurrency is only reliably reproducible by script"
+      },
+      "tags": [
+        "daily-limit",
+        "concurrency"
+      ]
+    },
+    {
+      "title": "Transfer equal to balance succeeds; one cent more is rejected with 'Insufficient balance'",
+      "objective": "AC3: balance check boundary and exact message",
+      "technique": "boundary_values",
+      "priority": "critical",
+      "preconditions": [
+        "C1 owns unblocked accounts A (balance 100.00) and B (balance 0.00)",
+        "No transfers today"
+      ],
+      "steps": [
+        {
+          "action": "Transfer 100.01 from A to B",
+          "expected": "Rejected with message \"Insufficient balance\"; A = 100.00, B = 0.00; no confirmation email"
+        },
+        {
+          "action": "Transfer 100.00 from A to B",
+          "expected": "Succeeds; A = 0.00, B = 100.00"
+        },
+        {
+          "action": "Transfer 0.01 from A to B",
+          "expected": "Rejected with message \"Insufficient balance\"; A = 0.00"
+        }
+      ],
+      "testData": [
+        {
+          "name": "balance",
+          "value": "100.00",
+          "reason": "Well below the daily limit, so only the balance rule applies"
+        },
+        {
+          "name": "amounts",
+          "value": "100.01 / 100.00 / 0.01",
+          "reason": "Just above, exactly at, and on an empty balance"
+        }
+      ],
+      "automation": {
+        "level": "api",
+        "rationale": "Deterministic; check the message text in the response and once in the UI"
+      },
+      "tags": [
+        "balance",
+        "boundary"
+      ]
+    },
+    {
+      "title": "Two simultaneous transfers cannot overdraw the source account",
+      "objective": "AC3: balance check holds under concurrency",
+      "technique": "error_guessing",
+      "priority": "high",
+      "preconditions": [
+        "C1 owns unblocked accounts A (balance 1,000.00) and B",
+        "No transfers today"
+      ],
+      "steps": [
+        {
+          "action": "Send two parallel API requests for 700.00 A→B",
+          "expected": "Exactly one succeeds; the other is rejected with \"Insufficient balance\"; A = 300.00, never negative"
+        }
+      ],
+      "testData": [
+        {
+          "name": "amount each",
+          "value": "700.00",
+          "reason": "Each fits alone; together they exceed the balance while staying under the daily limit"
+        }
+      ],
+      "automation": {
+        "level": "api",
+        "rationale": "Needs parallel requests"
+      },
+      "tags": [
+        "balance",
+        "concurrency"
+      ]
+    },
+    {
+      "title": "Blocked account cannot send a transfer",
+      "objective": "AC4: blocked source is rejected",
+      "technique": "decision_table",
+      "priority": "critical",
+      "preconditions": [
+        "C1 owns account A (BLOCKED, balance 1,000.00) and unblocked account B (balance 0.00)",
+        "No transfers today"
+      ],
+      "steps": [
+        {
+          "action": "Try to transfer 100.00 from A to B in the UI",
+          "expected": "Transfer is rejected (or A cannot be chosen as the source); A = 1,000.00, B = 0.00; no confirmation email"
+        },
+        {
+          "action": "Send the same transfer directly via API",
+          "expected": "Rejected server-side; balances unchanged"
+        }
+      ],
+      "testData": [
+        {
+          "name": "amount",
+          "value": "100.00",
+          "reason": "Valid amount within balance and limit, so only the blocked rule can cause rejection"
+        }
+      ],
+      "automation": {
+        "level": "api",
+        "rationale": "Must be enforced on the server even when the UI hides the option"
+      },
+      "tags": [
+        "blocked-account",
+        "negative"
+      ]
+    },
+    {
+      "title": "Blocked account can receive a transfer",
+      "objective": "AC4: blocked destination is allowed",
+      "technique": "decision_table",
+      "priority": "high",
+      "preconditions": [
+        "C1 owns unblocked account A (balance 1,000.00) and account B (BLOCKED, balance 50.00)",
+        "No transfers today"
+      ],
+      "steps": [
+        {
+          "action": "Transfer 100.00 from A to B",
+          "expected": "Succeeds; A = 900.00, B = 150.00; B is still BLOCKED; confirmation email is sent"
+        }
+      ],
+      "testData": [
+        {
+          "name": "amount",
+          "value": "100.00",
+          "reason": "Valid in every other respect"
+        }
+      ],
+      "automation": {
+        "level": "api",
+        "rationale": "Simple state check"
+      },
+      "tags": [
+        "blocked-account"
+      ]
+    },
+    {
+      "title": "Customer cannot transfer from or to an account they do not own",
+      "objective": "Story scope: transfers only between the customer's own accounts",
+      "technique": "permissions",
+      "priority": "critical",
+      "preconditions": [
+        "C1 owns account A (balance 1,000.00); customer C2 owns account X (balance 1,000.00)",
+        "C1 is logged in"
+      ],
+      "steps": [
+        {
+          "action": "Using C1's session, send an API transfer of 100.00 from X (C2's) to A",
+          "expected": "Rejected; X = 1,000.00, A = 1,000.00"
+        },
+        {
+          "action": "Using C1's session, send an API transfer of 100.00 from A to X",
+          "expected": "Rejected; balances unchanged"
+        },
+        {
+          "action": "Open the transfer screen as C1",
+          "expected": "Only C1's accounts appear as source and destination options"
+        }
+      ],
+      "testData": [
+        {
+          "name": "foreign account",
+          "value": "X owned by C2",
+          "reason": "Checks that a tampered account ID can't be used to reach another customer's money"
+        }
+      ],
+      "automation": {
+        "level": "api",
+        "rationale": "Tampering with account IDs requires calling the API directly"
+      },
+      "tags": [
+        "security",
+        "authorization"
+      ]
+    },
+    {
+      "title": "Confirmation email sent once after a successful transfer and not after a rejected one",
+      "objective": "AC5: email on success",
+      "technique": "flow",
+      "priority": "high",
+      "preconditions": [
+        "C1 (registered email in a test inbox) owns unblocked accounts A (balance 1,000.00) and B",
+        "No transfers today; inbox empty"
+      ],
+      "steps": [
+        {
+          "action": "Transfer 250.00 from A to B",
+          "expected": "Exactly one confirmation email arrives in C1's inbox for this transfer"
+        },
+        {
+          "action": "Transfer 5,000.00 from A to B (insufficient balance)",
+          "expected": "Rejected; no new confirmation email arrives"
+        }
+      ],
+      "testData": [
+        {
+          "name": "success amount",
+          "value": "250.00",
+          "reason": "Valid transfer that should trigger the email"
+        },
+        {
+          "name": "failing amount",
+          "value": "5,000.00",
+          "reason": "Within the daily limit but above the remaining balance of 750.00"
+        }
+      ],
+      "automation": {
+        "level": "integration",
+        "rationale": "Needs a test mailbox (e.g., Mailhog) or a stub for the email service"
+      },
+      "tags": [
+        "email",
+        "notification"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "question": "What error messages should appear for invalid amounts (AC1) and for a blocked source account (AC4)?",
+      "whyItMatters": "Without them, testers can only check that the transfer is rejected, not that the customer sees the right message."
+    },
+    {
+      "question": "What counts as a 'day' for the limit: a calendar day in which timezone (BRT?), or a rolling 24-hour window?",
+      "whyItMatters": "Transfers near midnight could be allowed or blocked differently. Midnight boundary tests can't be written until this is decided."
+    },
+    {
+      "question": "If a transfer breaks both the daily limit and the balance rule, which rejection (and message) wins?",
+      "whyItMatters": "Without a defined order, a test could pass or fail depending on how the code happens to be built, and customers could see inconsistent messages."
+    },
+    {
+      "question": "Can the source and destination be the same account?",
+      "whyItMatters": "A transfer to the same account could use up the daily limit or send emails without moving any money."
+    },
+    {
+      "question": "If the confirmation email fails to send, is the transfer still complete, retried, or rolled back? What must the email contain (amount, accounts, date/time)?",
+      "whyItMatters": "The email content can't be checked, and a failure in the email service could cause wrong rollbacks or confirmations that never arrive."
+    },
+    {
+      "question": "Do transfers that are reversed or cancelled later still count toward the daily limit? Should the remaining limit also be shown before the customer submits?",
+      "whyItMatters": "This changes the expected remaining-limit value shown to the customer."
+    },
+    {
+      "question": "Is there a format rule for the remaining-limit display (e.g., 'R$ 1.000,00' in pt-BR locale)? And should the amount field accept a comma as the decimal separator?",
+      "whyItMatters": "Locale parsing could misread '1.000,01' as 1.00001 or 1000.01. That changes which input is valid under AC1 and could transfer the wrong amount."
+    }
+  ],
+  "coverageNotes": [
+    "Separate cases for a single transfer larger than 5,000.00 with nothing transferred earlier were left out, since it falls in the same group as the 1,000.01 case.",
+    "Accounts in other states (closed, frozen for receiving) aren't covered because the requirement only defines 'blocked'.",
+    "Login, session expiry and accessibility checks are outside this story and weren't covered.",
+    "Checking that rejected transfers send no email was folded into the balance, limit and blocked-account cases to keep the total number of cases low.",
+    "The midnight boundary of the daily limit is waiting on the open question about how a 'day' is defined."
+  ]
+}

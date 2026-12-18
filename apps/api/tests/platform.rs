@@ -1,0 +1,67 @@
+//! Health probes and the generated OpenAPI document.
+
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod common;
+
+use axum::http::StatusCode;
+use common::TestApp;
+use sqlx::PgPool;
+
+#[sqlx::test]
+async fn health_and_readiness_report_ok(db: PgPool) {
+    let app = TestApp::new(db);
+
+    let live = app.get("/health", None).await;
+    let ready = app.get("/ready", None).await;
+
+    assert_eq!(live.status, StatusCode::OK);
+    assert_eq!(live.body["status"], "ok");
+    assert_eq!(ready.status, StatusCode::OK);
+}
+
+#[sqlx::test]
+async fn unknown_routes_are_404(db: PgPool) {
+    let app = TestApp::new(db);
+    assert_eq!(
+        app.get("/v1/nope", None).await.status,
+        StatusCode::NOT_FOUND
+    );
+}
+
+/// Every operation is documented, and every operation except the public ones
+/// declares the session requirement. This catches a new route that was wired
+/// into the router but left out of the contract the web client is built from.
+#[test]
+fn openapi_documents_every_route_and_its_security() {
+    let doc = serde_json::to_value(qa_hub_api::http::openapi()).unwrap();
+    let paths = doc["paths"].as_object().unwrap();
+
+    let public = ["/health", "/ready", "/v1/auth/register", "/v1/auth/login"];
+    for expected in [
+        "/health",
+        "/ready",
+        "/v1/auth/register",
+        "/v1/auth/login",
+        "/v1/auth/logout",
+        "/v1/me",
+        "/v1/workspaces",
+        "/v1/workspaces/{workspace_id}/members",
+        "/v1/workspaces/{workspace_id}/projects",
+    ] {
+        assert!(paths.contains_key(expected), "missing path {expected}");
+    }
+
+    for (path, operations) in paths {
+        for (method, operation) in operations.as_object().unwrap() {
+            let secured = operation.get("security").is_some();
+            assert_eq!(
+                secured,
+                !public.contains(&path.as_str()),
+                "{method} {path} has the wrong security declaration"
+            );
+        }
+    }
+
+    assert!(doc["components"]["securitySchemes"]["session"].is_object());
+}

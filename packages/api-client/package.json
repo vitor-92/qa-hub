@@ -1,0 +1,21 @@
+{
+  "name": "@qa-hub/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript types for the QA Hub API, generated from the OpenAPI document the Rust API exports.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o src/schema.d.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^6.0.3"
+  }
+}

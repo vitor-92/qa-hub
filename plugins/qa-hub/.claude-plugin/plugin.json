@@ -1,0 +1,12 @@
+{
+  "name": "qa-hub",
+  "version": "0.1.0",
+  "description": "QA engineering skills and subagents: test case design, repository test audits, test reliability review and gap planning.",
+  "author": {
+    "name": "Vitor Silva",
+    "url": "https://github.com/vitor-92"
+  },
+  "repository": "https://github.com/vitor-92/qa-hub",
+  "license": "MIT",
+  "keywords": ["qa", "testing", "test-design", "test-audit"]
+}

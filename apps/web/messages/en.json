@@ -1,0 +1,248 @@
+{
+  "app": {
+    "name": "QA Hub",
+    "tagline": "Test management, test data and AI-assisted test design in one place."
+  },
+  "nav": {
+    "ariaLabel": "Main navigation",
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menuTitle": "Menu",
+    "items": {
+      "dashboard": {
+        "label": "Dashboard",
+        "title": "Dashboard"
+      },
+      "aiStudio": {
+        "label": "AI Studio",
+        "title": "AI Studio"
+      },
+      "repoQuality": {
+        "label": "Quality",
+        "title": "Repo Quality"
+      },
+      "testCases": {
+        "label": "Cases",
+        "title": "Test Cases"
+      },
+      "testCycles": {
+        "label": "Cycles",
+        "title": "Test Cycles"
+      },
+      "testData": {
+        "label": "Data",
+        "title": "Test Data"
+      },
+      "docs": {
+        "label": "Docs",
+        "title": "Docs"
+      },
+      "integrations": {
+        "label": "Integrations",
+        "title": "Integrations"
+      },
+      "settings": {
+        "label": "Settings",
+        "title": "Settings"
+      }
+    }
+  },
+  "account": {
+    "workspace": "Workspace",
+    "noWorkspace": "No workspace",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
+  },
+  "apiUnavailable": {
+    "title": "Can't reach the QA Hub API",
+    "body": "Your account and workspace can't be loaded right now. Everything will be back once the API responds.",
+    "retry": "Try again"
+  },
+  "auth": {
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 8 characters."
+    },
+    "login": {
+      "title": "Sign in to QA Hub",
+      "subtitle": "Use the email and password of your account.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "switchPrompt": "New to QA Hub?",
+      "switchAction": "Create an account"
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "All it takes is a name, an email and a password.",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "switchPrompt": "Already have an account?",
+      "switchAction": "Sign in"
+    },
+    "validation": {
+      "nameRequired": "Enter your name.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email, like name@company.com.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Use at least 8 characters."
+    },
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "emailTaken": "An account with this email already exists. Sign in instead.",
+      "network": "Can't reach the server. Check your connection and try again.",
+      "unknown": "Something went wrong on our side. Try again in a moment."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "An overview of quality across your projects.",
+    "descriptionWithWorkspace": "An overview of quality in {workspace}.",
+    "stats": {
+      "testCases": "Test cases",
+      "activeCycles": "Active cycles",
+      "passRate": "Pass rate",
+      "repositories": "Repositories analyzed",
+      "noData": "No data yet"
+    },
+    "workflow": {
+      "title": "From repository to report",
+      "steps": {
+        "analyze": {
+          "title": "Analyze a repository",
+          "body": "See what is tested today and what is missing."
+        },
+        "generate": {
+          "title": "Generate test cases",
+          "body": "Turn requirements or code into test cases with AI."
+        },
+        "execute": {
+          "title": "Run a test cycle",
+          "body": "Execute the cases and record results with evidence."
+        }
+      }
+    },
+    "activity": {
+      "title": "Recent activity",
+      "emptyTitle": "Nothing has happened yet",
+      "emptyBody": "Executions, generated test cases and repository analyses will show up here as your team works."
+    }
+  },
+  "modules": {
+    "statusBadge": "In development",
+    "plannedTitle": "Planned for this module",
+    "aiStudio": {
+      "title": "AI Studio",
+      "description": "Generate test cases with AI from requirements or a GitHub repository.",
+      "emptyTitle": "No generation runs yet",
+      "emptyBody": "AI Studio will turn a requirement, a user story or a GitHub repository into test cases you review before saving them to the library.",
+      "capabilities": [
+        "Draft test cases from a requirement or a user story",
+        "Read a GitHub repository and propose the tests it is missing",
+        "Pick the provider for each run: Claude, Codex or a local model",
+        "Review and edit the results, then save them to Test Cases"
+      ]
+    },
+    "repoQuality": {
+      "title": "Repo Quality",
+      "description": "Read a repository's tests, coverage and reliability, then plan the tests it is missing.",
+      "emptyTitle": "No repositories analyzed yet",
+      "emptyBody": "Repo Quality will read a repository, map its tests and coverage, measure how reliable they are and turn the gaps into a test plan.",
+      "capabilities": [
+        "An inventory of the tests in the repository, by type",
+        "Coverage, read from the reports the repository already produces",
+        "Reliability signals such as flaky, skipped and assertion-free tests",
+        "A prioritized plan of the test cases still to be written"
+      ]
+    },
+    "testCases": {
+      "title": "Test Cases",
+      "description": "The library of test cases, with folders, steps, priorities and labels.",
+      "emptyTitle": "No test cases yet",
+      "emptyBody": "Test Cases will hold the library every test cycle draws from, organized in folders and written as steps with expected results.",
+      "capabilities": [
+        "Folders that organize cases by product area",
+        "Steps with an expected result, plus preconditions",
+        "A priority and labels on every case, to filter the library"
+      ]
+    },
+    "testCycles": {
+      "title": "Test Cycles",
+      "description": "Plan test cycles, run executions and report the results with evidence.",
+      "emptyTitle": "No test cycles yet",
+      "emptyBody": "Test Cycles will group test cases into a run, track each execution as passed, failed or blocked and keep the evidence next to the result.",
+      "capabilities": [
+        "Cycles built from the cases and folders in the library",
+        "Step-by-step execution with a status for each case",
+        "Evidence images attached to an execution",
+        "Reports with the pass rate and the failures of a cycle"
+      ]
+    },
+    "testData": {
+      "title": "Test Data",
+      "description": "Generate valid test data such as CPF, CNPJ, credit cards and addresses.",
+      "emptyTitle": "No generators available yet",
+      "emptyBody": "Test Data will generate valid values that are ready to paste into forms and API calls, one at a time or in bulk.",
+      "capabilities": [
+        "Brazilian documents: CPF and CNPJ, with or without punctuation",
+        "Credit card numbers that pass the Luhn check",
+        "Addresses with a matching postal code, city and state",
+        "Bulk generation for load and import scenarios"
+      ]
+    },
+    "docs": {
+      "title": "Docs",
+      "description": "Write QA documentation and keep it in sync with Confluence.",
+      "emptyTitle": "No documents yet",
+      "emptyBody": "Docs will be the place to write test plans, strategies and reports, and to publish them to a Confluence space.",
+      "capabilities": [
+        "An editor for test plans, strategies and reports",
+        "Sync of each document to a page in Confluence",
+        "A sync status per document, so you know what is published"
+      ]
+    },
+    "integrations": {
+      "title": "Integrations",
+      "description": "Connect QA Hub to Jira, Confluence and GitHub.",
+      "emptyTitle": "No integrations connected",
+      "emptyBody": "Integrations will link this workspace to the tools your team already works in.",
+      "capabilities": [
+        "Jira: create issues and test cases from QA Hub",
+        "Confluence: publish the documents written in Docs",
+        "GitHub: give AI Studio and Repo Quality access to your repositories"
+      ]
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Your language, account and workspace.",
+    "language": {
+      "title": "Language",
+      "description": "The language of the interface. The choice is saved in this browser.",
+      "label": "Interface language",
+      "options": {
+        "en": "English",
+        "pt-BR": "Português (Brasil)"
+      }
+    },
+    "account": {
+      "title": "Account",
+      "name": "Name",
+      "email": "Email"
+    },
+    "workspace": {
+      "title": "Workspace",
+      "name": "Name",
+      "role": "Your role",
+      "none": "You are not a member of a workspace yet."
+    },
+    "unavailable": "Not available while the API can't be reached."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist or has been moved.",
+    "back": "Back to the dashboard"
+  }
+}

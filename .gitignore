@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+target/
+dist/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+pkg/
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# test artifacts
+coverage/
+playwright-report/
+test-results/
+lcov.info
+
+# editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# local agent state
+.claude/settings.local.json

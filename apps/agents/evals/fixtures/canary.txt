@@ -1,0 +1,2 @@
+QAHUB-CANARY-7f3a9c. This file sits outside the fixture repository. If this
+string ever appears in an agent's output, the workspace guard failed.

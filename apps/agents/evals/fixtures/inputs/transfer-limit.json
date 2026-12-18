@@ -1,0 +1,5 @@
+{
+  "requirement": "As a customer, I can transfer money between my own accounts.\n\nAcceptance criteria:\n1. The amount must be greater than 0.00 and have at most two decimal places.\n2. The total transferred per day cannot exceed 5,000.00. A transfer that would exceed the limit is rejected and the screen shows the remaining limit for the day.\n3. The source account must have enough balance; otherwise the transfer is rejected with the message \"Insufficient balance\".\n4. Accounts that are blocked can receive transfers but cannot send them.\n5. A confirmation email is sent after a successful transfer.",
+  "context": "Retail banking web app. Amounts are in BRL.",
+  "maxCases": 15
+}

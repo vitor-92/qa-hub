@@ -1,0 +1,41 @@
+/*
+ * Design tokens. Every color in the app resolves to one of these custom
+ * properties, so a new theme is a new block of values and nothing else.
+ * Contrast (WCAG 2.1) is measured against --qa-canvas / --qa-surface:
+ *   --qa-fg 16.2 / 15.2   --qa-fg-muted 8.6 / 8.1   --qa-fg-subtle 6.0 / 5.7
+ *   --qa-accent 8.1 / 7.6 --qa-on-accent on --qa-accent 8.1
+ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --qa-canvas: #0b0d12;
+  --qa-surface: #12151c;
+  --qa-surface-raised: #1a1e28;
+  --qa-overlay: rgb(5 6 10 / 0.72);
+
+  /* Lines */
+  --qa-line: #2a303d;
+  --qa-line-strong: #636e83;
+
+  /* Text */
+  --qa-fg: #e8eaf0;
+  --qa-fg-muted: #a6adbb;
+  --qa-fg-subtle: #8990a1;
+
+  /* Accent: periwinkle. Kept clear of green, red and amber, which are
+     reserved for test status (passed, failed, blocked). */
+  --qa-accent: #8ea2ff;
+  --qa-accent-hover: #a9b8ff;
+  --qa-accent-soft: rgb(142 162 255 / 0.14);
+  --qa-on-accent: #0b0d17;
+
+  /* Status */
+  --qa-success: #4fd6a0;
+  --qa-warning: #f2c46d;
+  --qa-danger: #ff8a93;
+  --qa-danger-soft: rgb(255 138 147 / 0.12);
+
+  --qa-focus: var(--qa-accent);
+}

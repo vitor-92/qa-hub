@@ -1,0 +1,13 @@
+# Architecture decision records
+
+Each record states a decision, the context that forced it, and what it costs.
+Records are immutable once accepted; a later record supersedes an earlier one.
+
+| # | Decision |
+|---|---|
+| [0001](0001-polyglot-monorepo.md) | One monorepo with a Rust API and TypeScript web and agents |
+| [0002](0002-rust-api-axum-sqlx.md) | Axum and SQLx with compile-time checked queries for the API |
+| [0003](0003-opaque-sessions.md) | Opaque server-side sessions instead of JWTs |
+| [0004](0004-generated-api-contract.md) | The Rust API generates the TypeScript client |
+| [0005](0005-agents-service-and-plugin.md) | A separate agent service, skills in a Claude Code plugin |
+| [0006](0006-untrusted-repositories.md) | Repositories under analysis are untrusted input |

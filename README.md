@@ -11,14 +11,15 @@ agents to work on the parts that are slow to do by hand: reading a
 repository to find what is not tested, judging whether the existing tests can
 be trusted, and turning requirements or code into executable test cases.
 
-> Status: foundation, AI layer and the test case library are in place (see
-> [what works today](#what-works-today)). Test cycles and executions, test data
-> in the app and the Atlassian integrations are next; see the
-> [roadmap](docs/roadmap.md).
+> Status: foundation, AI layer and test management (case library, test
+> cycles, executions with evidence and reports) are in place (see
+> [what works today](#what-works-today)). Test data in the app and the
+> Atlassian integrations are next; see the [roadmap](docs/roadmap.md).
 
 | | |
 |---|---|
-| ![Test case library with the folder tree, filters and the case table](docs/screenshots/test-cases.png) | ![Dashboard of the seeded "Acme QA" workspace](docs/screenshots/dashboard.png) |
+| ![Execution player with step results, a screenshot attached to a failed step and a linked Jira defect](docs/screenshots/execution-player.png) | ![A test cycle with its stacked progress bar, pass rate and executions](docs/screenshots/test-cycle.png) |
+| ![Dashboard of the seeded "Acme QA" workspace with active cycles, the latest pass rate and flaky cases](docs/screenshots/dashboard.png) | ![Test case library with the folder tree, filters and the case table](docs/screenshots/test-cases.png) |
 | ![Members settings with a role picker per member](docs/screenshots/members.png) | ![Projects settings with the create form and active projects](docs/screenshots/projects.png) |
 
 <sub>Screenshots of the seeded demo data, captured by the Playwright suite
@@ -41,6 +42,10 @@ be trusted, and turning requirements or code into executable test cases.
   exfiltrate a file from outside the repository.
 - **Test case library**, modeled on Zephyr Scale (details
   [below](#test-case-library)).
+- **Test cycles, executions and evidence**: plan a run, execute it step by
+  step from the keyboard, attach screenshots, link defects, and read the
+  pass rate, trends, requirement coverage and flaky cases in the reports
+  (details [below](#test-cycles-and-reports)).
 - **Workspace administration** in the web app, in English and Brazilian
   Portuguese: switch and create workspaces, add members, change roles, remove
   members or leave, create, rename, archive and restore projects. Actions a
@@ -94,6 +99,47 @@ Tests > Cases holds each project's test cases:
 Design notes: [data model](docs/architecture.md#test-case-library) and
 [ADR 0007](docs/adr/0007-test-case-versioning.md) on snapshot versioning and
 optimistic concurrency.
+
+### Test cycles and reports
+
+Tests > Cycles runs the library:
+
+- **Cycles** (`CHK-C3`) with an environment, a build, planned dates, an owner
+  and a status. Cases come in one by one, by folder with its subfolders, or
+  by any library filter. Each execution is **pinned to the case version** it
+  was added with; "Use the latest version" moves it forward explicitly.
+- **Execution player**: preconditions and steps, a result and an actual
+  result per step, marked with `P` `F` `B` `S` and the arrow keys. The
+  overall result is suggested from the steps (any failed step fails it, then
+  any blocked step blocks it, all passed passes it) and a different choice
+  is recorded as an override. A timer, a comment, defect links (Jira keys or
+  URLs), "Save and go to next", and a Markdown bug report built from the
+  failed steps.
+- **Evidence** by drag and drop, paste (`Ctrl+V` attaches a screenshot to the
+  current step) or upload, with thumbnails and a lightbox. Files are checked
+  by their magic bytes, capped at 20 MB, stored under random keys on S3 (or
+  MinIO), the local disk or in memory, and served only through an endpoint
+  that checks access.
+- **Re-runs keep history**: each attempt is a run of its own, which is what
+  the flaky-test detection reads.
+- **Cycle page**: a stacked progress bar, pass rate, filters by status,
+  assignee and text, bulk assign and bulk status.
+- **Reports** (Tests > Reports): a cycle report (by status, assignee and
+  priority, failed and blocked list, daily timeline) with CSV, Markdown and
+  printable exports; the pass rate per cycle and executions per day; which
+  linked requirements pass, fail or were never verified; and **flaky
+  cases**, scored by how often the result flips between passed and failed
+  over the last ten attempts. Charts are inline SVG with a data table
+  behind each one.
+- **Roles**: a lead plans cycles, a tester executes them, a viewer reads.
+
+| | |
+|---|---|
+| ![Trend report with the pass rate per cycle and executions per day](docs/screenshots/report-trend.png) | ![Flaky tests report with the flip rate and recent results of each case](docs/screenshots/report-flaky.png) |
+| ![Test cycles of a project with progress and pass rate](docs/screenshots/test-cycles.png) | ![Cycle report with the status breakdown and results by assignee and priority](docs/screenshots/report-cycle.png) |
+
+Design notes: [data model](docs/architecture.md#test-cycles-and-executions)
+and [ADR 0008](docs/adr/0008-evidence-storage.md) on evidence storage.
 
 ## Architecture
 
@@ -160,7 +206,7 @@ tasks, Claude Code signed in (`claude`), or `ANTHROPIC_API_KEY`.
 cp .env.example .env              # then set AGENTS_TOKEN to a random string
 pnpm install
 pnpm infra:up                     # Postgres, test Postgres, Redis, MinIO
-pnpm db:seed                      # demo accounts, workspace, projects and test cases
+pnpm db:seed                      # demo accounts, workspace, projects, test cases and cycles
 pnpm api:dev                      # API on http://127.0.0.1:4000, docs on /docs
 pnpm web:dev                      # web on http://127.0.0.1:3100
 pnpm agents:dev                   # agents on http://127.0.0.1:4100
@@ -179,6 +225,10 @@ runs against a database on this machine; set `QA_HUB_ALLOW_SEED=true` for a
 disposable remote one. Anything that looks like production (`APP_ENV`, or
 "prod" in the database name) is refused, and `pnpm db:seed --force` skips
 every check.
+
+Evidence files (screenshots and other attachments) go to `./data/evidence`
+by default (`STORAGE_BACKEND=fs`, git-ignored). Set `STORAGE_BACKEND=s3` to
+use the MinIO bucket from `S3_BUCKET` instead; create the bucket first.
 
 Run the end-to-end suite (Playwright starts the API and the web app, or
 reuses them if they are already running):

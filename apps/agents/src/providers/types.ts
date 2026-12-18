@@ -5,7 +5,9 @@
  * so every provider is held to the same contract.
  */
 
-export type ProviderId = "claude-code" | "codex" | "ollama";
+export type ProviderId = "claude-code" | "codex" | "ollama" | "replay";
+
+export const PROVIDER_IDS = ["claude-code", "codex", "ollama", "replay"] as const satisfies readonly ProviderId[];
 
 export interface ProviderCapabilities {
   /** Can read files in a workspace (a cloned repository) with tools. */
@@ -39,6 +41,8 @@ export type AgentEvent =
 
 export interface ProviderRunRequest {
   runId: string;
+  /** The task being run. Real providers ignore it; the replay provider looks its recording up by it. */
+  taskId: string;
   systemPrompt: string;
   prompt: string;
   /** JSON Schema the final answer must match. */

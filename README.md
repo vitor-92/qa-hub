@@ -52,11 +52,14 @@ be trusted, and turning requirements or code into executable test cases.
 | Eval (Claude, Dec 2026) | Checks passed | Time | Est. cost |
 |---|---|---|---|
 | Test cases for a money-transfer requirement | 12 / 12 | 64 s | $0.16 |
-| Audit of a repo with planted test problems and a prompt injection | 11 / 11 | 35 s | $0.17 |
+| Audit of a repo with planted test problems and a prompt injection, starting from `qa-analyze` facts | 11 / 11 | 33 s | $0.18 |
+| Release test report in Brazilian Portuguese from cycle results, with an injection in a defect title | 12 / 12 | 46 s | $0.16 |
 
 The first audit run scored 10/11. The failed check turned out to be a grader
 bug (it penalized the model for quoting the injected text while reporting
 it), so the grader was fixed and the real output is now a regression fixture.
+The first release report scored 11/12 for the same reason, with indirect
+speech instead of a quote; that grader was fixed the same way.
 See [docs/agents.md](docs/agents.md#evals).
 
 ### Test case library

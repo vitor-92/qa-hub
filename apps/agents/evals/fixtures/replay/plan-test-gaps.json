@@ -1,0 +1,116 @@
+{
+  "taskId": "plan-test-gaps",
+  "source": "hand-written for evals/fixtures/repos/tiny-shop and its recorded audit",
+  "events": [
+    {
+      "type": "status",
+      "message": "Ranking the audit's gaps by risk"
+    },
+    {
+      "type": "tool",
+      "tool": "Read",
+      "summary": "src/refunds.js"
+    },
+    {
+      "type": "tool",
+      "tool": "Read",
+      "summary": "test/cart.test.js"
+    },
+    {
+      "type": "text",
+      "text": "Repair the two untrustworthy cart tests before adding new ones; refunds first because they move money."
+    },
+    {
+      "type": "status",
+      "message": "Writing milestones and guardrails"
+    }
+  ],
+  "output": {
+    "currentRisk": "A broken refund calculation or window check would ship unnoticed: src/refunds.js has no tests. Two existing cart tests cannot be trusted either: one passes or fails by chance and one passes even if the quantity check is removed, so a red or green build says little about the cart.",
+    "milestones": [
+      {
+        "goal": "A wrong refund amount or a refund outside the window fails CI",
+        "size": "S",
+        "items": [
+          {
+            "target": "src/refunds.js refund()",
+            "level": "unit",
+            "priority": "critical",
+            "cases": [
+              "Refund on day 30 after delivery is accepted",
+              "Refund one millisecond after day 30 is rejected",
+              "Refund of the full refundable balance is accepted",
+              "Refund above the refundable balance is rejected",
+              "Two partial refunds accumulate in the refunded total"
+            ]
+          }
+        ]
+      },
+      {
+        "goal": "The cart tests fail when the cart breaks, and only then",
+        "size": "S",
+        "items": [
+          {
+            "target": "test/cart.test.js 'saves the cart' (line 20)",
+            "level": "unit",
+            "priority": "high",
+            "cases": [
+              "Save is awaited through an injected store instead of a 100 ms sleep"
+            ]
+          },
+          {
+            "target": "test/cart.test.js 'rejects a non-positive quantity' (line 29)",
+            "level": "unit",
+            "priority": "high",
+            "cases": [
+              "Adding quantity 0 throws 'quantity must be positive' (assert.throws)",
+              "Adding quantity -1 throws 'quantity must be positive'"
+            ]
+          }
+        ]
+      },
+      {
+        "goal": "Coupon limits are checked at both edges",
+        "size": "S",
+        "items": [
+          {
+            "target": "src/discounts.js couponDiscount()",
+            "level": "unit",
+            "priority": "high",
+            "cases": [
+              "Order of 49.99 gets no discount",
+              "Order of 50.00 gets the discount",
+              "Order of 500.00 gets the discount",
+              "Order of 500.01 gets no discount"
+            ]
+          }
+        ]
+      },
+      {
+        "goal": "Tests run on every pull request",
+        "size": "M",
+        "items": [
+          {
+            "target": "CI workflow running npm test (none exists)",
+            "level": "unit",
+            "priority": "medium",
+            "cases": [
+              "Pull request with a failing test is blocked from merging"
+            ]
+          }
+        ]
+      }
+    ],
+    "acceptedRisks": [
+      {
+        "area": "Cart total with many SKUs",
+        "reason": "Simple reduce over items, already covered by 'adds items and computes the total'; more cases would not find new defects."
+      }
+    ],
+    "guardrails": [
+      "Run node --test on every pull request and block merging on failure",
+      "No fixed sleeps in tests: await the operation or inject a fake",
+      "Every test that expects an error uses assert.throws or assert.rejects"
+    ]
+  }
+}

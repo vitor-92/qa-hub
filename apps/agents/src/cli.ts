@@ -1,7 +1,10 @@
 /**
  * Runs one task from the command line and prints the validated result.
  *
- *   pnpm agent <task-id> <input.json> [--provider claude-code|codex|ollama] [--out result.json]
+ *   pnpm agent <task-id> <input.json> [--provider claude-code|codex|ollama|replay] [--out result.json]
+ *
+ * `--provider replay` (or QA_HUB_REPLAY=true) plays back a recorded run and
+ * calls no model.
  *
  * Example:
  *   pnpm agent generate-test-cases evals/fixtures/inputs/transfer-limit.json
@@ -9,7 +12,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
-import { createProviders, type ProviderId } from "./providers/index.ts";
+import { createProviders, replayForced, type ProviderId } from "./providers/index.ts";
 import { runTask } from "./runner.ts";
 import { TASKS, isTaskId } from "./tasks/index.ts";
 
@@ -28,7 +31,7 @@ if (taskId === undefined || inputFile === undefined || !isTaskId(taskId)) {
 }
 
 const task = TASKS.get(taskId);
-const provider = createProviders().get(values.provider as ProviderId);
+const provider = createProviders().get(replayForced() ? "replay" : (values.provider as ProviderId));
 if (task === undefined || provider === undefined) {
   console.error(`unknown provider ${values.provider}`);
   process.exit(2);

@@ -1,0 +1,23 @@
+{
+  "taskId": "generate-test-cases",
+  "source": "Claude (Claude Code), Dec 2026, evals/fixtures/inputs/transfer-limit.json",
+  "events": [
+    {
+      "type": "status",
+      "message": "Reading the requirement and its acceptance criteria"
+    },
+    {
+      "type": "text",
+      "text": "Five rules: positive amount with two decimals, 5,000.00 daily limit, sufficient balance, blocked accounts cannot send, confirmation email."
+    },
+    {
+      "type": "text",
+      "text": "Boundaries on the amount (0.00, 0.01, 5,000.00, 5,000.01) and on the cumulative daily total; a decision table for balance and blocked status."
+    },
+    {
+      "type": "status",
+      "message": "Writing test cases and open questions"
+    }
+  ],
+  "outputFile": "../recorded/test-cases-transfer-limit.claude-code.json"
+}

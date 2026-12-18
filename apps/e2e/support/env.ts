@@ -6,6 +6,15 @@ export const BASE_URL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3100";
 /** The API itself, used only to know when it is up. */
 export const API_URL = process.env.E2E_API_URL ?? "http://127.0.0.1:4000";
 
+/** The agents service. The suite starts it in replay mode: no model is called. */
+export const AGENTS_URL = process.env.E2E_AGENTS_URL ?? "http://127.0.0.1:4100";
+
+/**
+ * The token the API and the agents service share. A fixed test value: the
+ * replay service it guards runs only for the suite.
+ */
+export const AGENTS_TOKEN = process.env.E2E_AGENTS_TOKEN ?? "e2e-agents-token-not-a-secret";
+
 export const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 
 const AUTH_DIR = path.resolve(__dirname, "..", ".auth");

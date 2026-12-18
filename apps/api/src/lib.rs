@@ -10,8 +10,10 @@
 //! - [`domain`]: pure rules (roles and permissions, slugs, project keys)
 //! - [`storage`]: the evidence blob store (S3, local disk or memory)
 //!
-//! [`seed`] holds the demo data behind `pnpm db:seed`.
+//! [`agents`] talks to the agents service and follows AI runs in the
+//! background. [`seed`] holds the demo data behind `pnpm db:seed`.
 
+pub mod agents;
 pub mod auth;
 pub mod config;
 pub mod db;

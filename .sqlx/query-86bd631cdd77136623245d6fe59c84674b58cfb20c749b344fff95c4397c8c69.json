@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update agent_runs\n        set status = 'running', remote_run_id = $2, provider = $3, started_at = now()\n        where id = $1 and status = 'queued'\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "86bd631cdd77136623245d6fe59c84674b58cfb20c749b344fff95c4397c8c69"
+}

@@ -189,4 +189,33 @@ describe("agents HTTP API with the replay provider", () => {
     expect(provider).toBe("replay");
     expect(((await waitForStatus(app, id))).status).toBe("succeeded");
   });
+
+  it("offers only the replay provider when replay is forced", async () => {
+    const list = (await (await replayApp({ replayOnly: true }).request("/v1/providers", { headers: auth })).json()) as {
+      id: string;
+    }[];
+    expect(list.map((provider) => provider.id)).toEqual(["replay"]);
+  });
+
+  it("reads the fixture repository instead of cloning a GitHub URL when told to skip the clone", async () => {
+    const analyzer = new FakeAnalyzer();
+    const tinyShop = path.resolve(import.meta.dirname, "../../evals/fixtures/repos/tiny-shop");
+    const app = replayApp({ replayOnly: true, replayWorkspaceDir: tinyShop, staticAnalyzer: analyzer });
+    const started = await app.request("/v1/runs", {
+      method: "POST",
+      headers: auth,
+      body: JSON.stringify({
+        taskId: "audit-repository",
+        provider: "claude-code",
+        // Does not exist: a clone would fail.
+        input: { repository: { kind: "github", url: "https://github.com/qa-hub-e2e/does-not-exist" } },
+      }),
+    });
+    const { id } = (await started.json()) as { id: string };
+
+    const run = (await waitForStatus(app, id)) as { status: string; events: { message?: string }[] };
+    expect(run.status).toBe("succeeded");
+    expect(analyzer.requests[0]?.workspaceDir).toBe(tinyShop);
+    expect(run.events.some((event) => event.message?.includes("instead of cloning"))).toBe(true);
+  });
 });

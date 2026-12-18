@@ -178,7 +178,7 @@ async fn load_test_case(
 
 /// Normalizes the content and checks every rule, including that the owner
 /// belongs to the workspace.
-async fn validated(
+pub(crate) async fn validated(
     conn: &mut sqlx::PgConnection,
     workspace_id: Uuid,
     content: CaseContent,
@@ -209,7 +209,7 @@ async fn validated(
 /// Checks that `folder_id`, when given, is a folder of the project. Takes the
 /// project's folder lock first, so the folder cannot be deleted before the
 /// caller's transaction files a case in it.
-async fn check_folder(
+pub(crate) async fn check_folder(
     conn: &mut sqlx::PgConnection,
     project_id: Uuid,
     folder_id: Option<Uuid>,

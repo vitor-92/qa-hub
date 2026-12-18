@@ -852,6 +852,302 @@
       }
     }
   },
+  "agents": {
+    "status": {
+      "queued": "Na fila",
+      "running": "Em execução",
+      "succeeded": "Concluída",
+      "failed": "Falhou",
+      "cancelled": "Cancelada"
+    },
+    "tasks": {
+      "generate-test-cases": "Casos de teste a partir de requisito",
+      "design-tests-from-repository": "Casos de teste a partir de repositório",
+      "audit-repository": "Auditoria de repositório",
+      "plan-test-gaps": "Plano para lacunas de teste",
+      "write-test-documentation": "Documento de teste"
+    },
+    "progress": {
+      "title": "Progresso",
+      "elapsed": "Tempo decorrido",
+      "provider": "Provedor: {provider}",
+      "cancel": "Cancelar execução",
+      "cancelling": "Cancelando…",
+      "reconnecting": "Conexão perdida. Reconectando…",
+      "log": "Atividade da execução",
+      "waiting": "Aguardando o agente começar…",
+      "working": "Trabalhando…",
+      "failed": "A execução falhou: {message}",
+      "cancelled": "A execução foi cancelada. Nada foi salvo.",
+      "kinds": {
+        "status": "status",
+        "text": "nota",
+        "tool": "ferramenta",
+        "subagent": "subagente",
+        "denied": "bloqueado"
+      }
+    },
+    "errors": {
+      "network": "Não foi possível acessar a API. Verifique sua conexão e tente de novo.",
+      "unknown": "Algo deu errado. Tente de novo em instantes.",
+      "agentsUnavailable": "O serviço de IA não está disponível agora. Peça a um administrador para iniciá-lo ou tente mais tarde.",
+      "tooManyRuns": "Este workspace já tem o máximo de execuções em andamento. Aguarde uma terminar ou cancele uma.",
+      "projectArchived": "Esse projeto está arquivado. Escolha outro.",
+      "forbidden": "Seu papel não permite isso."
+    },
+    "form": {
+      "provider": "Provedor",
+      "providerUnavailable": "{provider} (indisponível)",
+      "noProviders": "Nenhum provedor disponível",
+      "language": "Idioma do resultado",
+      "languages": {
+        "en": "Inglês",
+        "ptBR": "Português do Brasil"
+      }
+    },
+    "recent": {
+      "title": "Execuções recentes",
+      "empty": "Nenhuma execução ainda.",
+      "score": "Nota {score}"
+    },
+    "aiBadge": {
+      "label": "IA",
+      "title": "Rascunho feito por IA e salvo após revisão"
+    },
+    "techniques": {
+      "equivalence_partitioning": "Partição de equivalência",
+      "boundary_values": "Valores-limite",
+      "decision_table": "Tabela de decisão",
+      "state_transition": "Transição de estados",
+      "pairwise": "Pairwise",
+      "flow": "Fluxo",
+      "error_guessing": "Suposição de erro",
+      "permissions": "Permissões"
+    },
+    "review": {
+      "title": "{count, plural, =0 {Nenhum caso de teste proposto} one {# caso de teste proposto} other {# casos de teste propostos}}",
+      "untrusted": "Escrito por IA a partir da sua entrada. Revise cada caso antes de salvar.",
+      "openQuestions": "Perguntas em aberto",
+      "saved": "{count, plural, one {# caso de teste salvo} other {# casos de teste salvos}} na biblioteca.",
+      "openLibrary": "Abrir a biblioteca",
+      "select": "Salvar “{title}”",
+      "fields": {
+        "title": "Título",
+        "priority": "Prioridade",
+        "technique": "Técnica",
+        "objective": "Objetivo",
+        "preconditions": "Pré-condições",
+        "steps": "Passos",
+        "action": "Passo {n}",
+        "expected": "Resultado esperado {n}",
+        "testData": "Dados de teste"
+      },
+      "onePerLine": "Um por linha.",
+      "removeStep": "Remover passo {n}",
+      "addStep": "Adicionar passo",
+      "coverageNotes": "Notas de cobertura",
+      "noProject": "Crie um projeto antes de salvar casos de teste.",
+      "project": "Projeto",
+      "folder": "Pasta",
+      "rootFolder": "Sem pasta (raiz da biblioteca)",
+      "saving": "Salvando…",
+      "save": "{count, plural, =0 {Selecione casos de teste para salvar} one {Salvar # caso de teste} other {Salvar # casos de teste}}",
+      "readOnly": "Seu papel pode ler estes resultados, mas não salvá-los.",
+      "noCases": "A execução não retornou casos de teste."
+    },
+    "aiStudio": {
+      "title": "AI Studio",
+      "description": "Transforme requisitos em casos de teste e documentos de teste com IA e revise tudo antes de salvar.",
+      "readOnly": "Seu papel pode ver execuções anteriores, mas não iniciar novas.",
+      "unavailable": "O serviço de IA não está disponível agora, então novas execuções não podem começar.",
+      "startOver": "Nova execução",
+      "tabs": {
+        "label": "O que gerar",
+        "cases": "Casos de teste",
+        "docs": "Documentação"
+      },
+      "form": {
+        "label": "Requisito",
+        "title": "Título",
+        "titlePlaceholder": "Checkout com cupom de desconto",
+        "story": "Requisito ou história de usuário",
+        "storyPlaceholder": "Como comprador, quero aplicar um cupom no checkout para…",
+        "criteria": "Critérios de aceite",
+        "criteriaHint": "Opcional. Um por linha.",
+        "context": "Contexto",
+        "contextHint": "Opcional: regras de negócio, restrições ou o que está fora do escopo.",
+        "project": "Projeto",
+        "noProject": "Nenhum projeto",
+        "maxCases": "Até",
+        "casesOption": "{count} casos de teste",
+        "starting": "Iniciando…",
+        "submit": "Gerar casos de teste",
+        "errors": {
+          "title": "Dê um título ao requisito.",
+          "story": "Descreva o requisito com pelo menos 20 caracteres."
+        }
+      },
+      "docs": {
+        "label": "Documento de teste",
+        "kind": "Documento",
+        "kinds": {
+          "test_plan": "Plano de testes",
+          "test_strategy": "Estratégia de testes",
+          "release_test_report": "Relatório de testes da release"
+        },
+        "title": "Título",
+        "titlePlaceholder": "Plano de testes do Checkout 2.0",
+        "context": "O que ele cobre",
+        "contextHint": "Escopo, riscos, ambientes, datas, resultados: tudo em que o documento deve se basear.",
+        "audience": "Público",
+        "audiencePlaceholder": "Lideranças de produto e engenharia",
+        "starting": "Iniciando…",
+        "submit": "Escrever o documento",
+        "errors": {
+          "title": "Dê ao documento um título com pelo menos 3 caracteres.",
+          "context": "Descreva o que o documento cobre com pelo menos 20 caracteres."
+        },
+        "result": {
+          "title": "Documento",
+          "empty": "A execução não retornou documento.",
+          "copy": "Copiar Markdown",
+          "copied": "Copiado",
+          "download": "Baixar .md",
+          "publish": "Publicar no Confluence",
+          "publishSoon": "A publicação no Confluence chega com a integração Atlassian.",
+          "untrusted": "Escrito por IA. Leia antes de compartilhar."
+        }
+      }
+    },
+    "repoQuality": {
+      "title": "Qualidade de repositórios",
+      "description": "Audite os testes de um repositório do GitHub: o que é medido, o que a IA conclui e um plano para as lacunas.",
+      "readOnly": "Seu papel pode ver auditorias anteriores, mas não iniciar novas.",
+      "unavailable": "O serviço de IA não está disponível agora, então novas auditorias não podem começar.",
+      "startOver": "Nova auditoria",
+      "unreadable": "Não foi possível ler o resultado.",
+      "form": {
+        "label": "Repositório a auditar",
+        "url": "Repositório do GitHub",
+        "urlHint": "Um repositório público, por exemplo https://github.com/dono/repo.",
+        "ref": "Branch, tag ou commit",
+        "focus": "Foco",
+        "focusPlaceholder": "Opcional, por exemplo pagamentos e reembolsos",
+        "coverage": "Relatório de cobertura",
+        "coverageHint": "Opcional: LCOV, Cobertura ou JaCoCo, até 1,5 MB. É lido no seu navegador e enviado como texto.",
+        "coverageLoaded": "{name} será enviado com a auditoria.",
+        "starting": "Iniciando…",
+        "submit": "Auditar repositório",
+        "errors": {
+          "url": "Informe a URL de um repositório do GitHub, como https://github.com/dono/repo.",
+          "ref": "Use um nome de branch, tag ou commit sem espaços.",
+          "coverageSize": "O relatório de cobertura tem mais de 1,5 MB."
+        }
+      },
+      "dashboard": {
+        "score": "Confiabilidade {score}/100",
+        "scoreLabel": "Nota de confiabilidade: {score} de 100",
+        "band": {
+          "danger": "Um build verde é evidência fraca",
+          "warning": "Um build verde merece confiança parcial",
+          "success": "Um build verde merece confiança"
+        }
+      },
+      "measured": {
+        "title": "Medido",
+        "description": "Contado nos arquivos pelo qa-analyze. Determinístico: o mesmo repositório dá os mesmos números.",
+        "badge": "Medido",
+        "none": "Nenhuma análise estática foi registrada para esta execução.",
+        "unavailable": "A análise estática não rodou: {reason}",
+        "testFiles": "Arquivos de teste",
+        "testCases": "Casos de teste",
+        "sourceFiles": "Arquivos de código",
+        "smells": "Test smells",
+        "untested": "Módulos sem testes",
+        "byLevel": "Testes por nível",
+        "level": "Nível",
+        "noTests": "Nenhum teste encontrado.",
+        "frameworks": "Frameworks",
+        "ci": "Integração contínua",
+        "noCi": "Nenhuma configuração de CI encontrada.",
+        "ciProviders": "{providers}: {runsTests, select, yes {roda os testes} other {não roda os testes}}",
+        "coverage": "Cobertura",
+        "noCoverage": "Nenhum relatório de cobertura.",
+        "coverageLine": "{format}: linhas {lines} ({hit} de {found}), branches {branches}",
+        "topSmells": "Principais test smells ({shown} de {total})",
+        "analyzer": "qa-analyze {version}"
+      },
+      "assessed": {
+        "title": "Avaliado pela IA",
+        "description": "O julgamento do modelo, com as evidências que ele cita. Confira as evidências antes de agir.",
+        "badge": "Avaliação da IA",
+        "languages": "Linguagens",
+        "frameworks": "Frameworks de teste",
+        "commands": "Comandos de teste",
+        "findings": "{count, plural, =0 {Achados} one {# achado} other {# achados}}",
+        "noFindings": "Nenhum achado.",
+        "evidence": "Evidências",
+        "impact": "Impacto",
+        "recommendation": "Recomendação",
+        "untested": "Módulos sem testes",
+        "risk": "Risco: {risk}",
+        "strengths": "Pontos fortes",
+        "limitations": "Limitações"
+      },
+      "categories": {
+        "untested_code": "Código sem testes",
+        "flaky_test": "Testes instáveis",
+        "vacuous_test": "Testes que não verificam nada",
+        "test_shape": "Forma dos testes",
+        "pipeline": "Pipeline",
+        "tooling": "Ferramentas",
+        "suspicious_content": "Conteúdo suspeito"
+      },
+      "severity": {
+        "high": "Alto",
+        "medium": "Médio",
+        "low": "Baixo"
+      },
+      "priority": {
+        "critical": "Crítica",
+        "high": "Alta",
+        "medium": "Média",
+        "low": "Baixa"
+      },
+      "levels": {
+        "unit": "Unitário",
+        "integration": "Integração",
+        "api": "API",
+        "ui": "UI",
+        "e2e": "Ponta a ponta",
+        "manual_only": "Manual"
+      },
+      "next": {
+        "title": "Próximos passos",
+        "description": "Use esta auditoria para planejar os testes que faltam ou rascunhar casos de teste para a biblioteca.",
+        "plan": "Gerar plano de testes",
+        "design": "Projetar casos de teste",
+        "starting": "Iniciando…"
+      },
+      "plan": {
+        "title": "Plano de testes",
+        "currentRisk": "Risco hoje",
+        "milestone": "Marco {number}",
+        "size": "Tamanho {size}",
+        "acceptedRisks": "Riscos aceitos",
+        "guardrails": "Salvaguardas"
+      },
+      "design": {
+        "title": "Casos de teste a partir do repositório"
+      },
+      "history": {
+        "trendTitle": "Evolução da nota",
+        "trend": "{count, plural, one {# auditoria} other {# auditorias}} de {repository}",
+        "change": "{from} → {to}",
+        "trendLabel": "Notas de confiabilidade, da mais antiga à mais recente: {scores}"
+      }
+    }
+  },
   "testCycles": {
     "title": "Ciclos de teste",
     "description": "Planeje uma rodada de casos de teste, execute passo a passo e guarde as evidências junto de cada resultado.",

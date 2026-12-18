@@ -114,17 +114,29 @@ jobs:
       LOG_FORMAT: json
       # Web: baked into the /api rewrite at build time, read again at runtime.
       API_URL: http://127.0.0.1:4000
-      # Playwright starts both servers from these commands (apps/e2e/web-servers.ts).
+      # Playwright starts the servers from these commands (apps/e2e/web-servers.ts).
+      # The agents service (`pnpm --filter @qa-hub/agents start`) runs in replay
+      # mode there: recorded outputs, no model, no clone. It and the API share
+      # this throwaway token.
       E2E_API_CMD: ./target/debug/qa-hub-api
       E2E_WEB_CMD: pnpm --filter @qa-hub/web start
+      E2E_AGENTS_URL: http://127.0.0.1:4100
+      E2E_AGENTS_TOKEN: ci-e2e-agents-token-not-a-secret
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # A debug build compiles much faster than release, and the hashing
       # crates are optimized even in debug (see Cargo.toml).
-      - name: Build the API
-        run: cargo build -p qa-hub-api --bin qa-hub-api
+      # qa-analyze gives Repo Quality its measured facts; the agents service
+      # finds it in target/debug. Name both binaries: a `--bin` filter applies
+      # to every `-p` package, so `--bin qa-hub-api` alone skips qa-analyze.
+      - name: Build the API and qa-analyze
+        run: cargo build -p qa-hub-api -p qa-hub-repo-analyzer --bin qa-hub-api --bin qa-analyze
+      # Without the binary the agents service degrades quietly ("static
+      # analysis unavailable"); fail here with a clear message instead.
+      - name: Check qa-analyze runs
+        run: ./target/debug/qa-analyze --version
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:

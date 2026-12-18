@@ -18,15 +18,14 @@ product around it.
   evidence on S3, disk or memory, defect links, re-runs with history, bug
   reports in Markdown; reports for a cycle, the project trend, requirement
   coverage and flaky cases; real dashboard stats; demo cycles in the seed.
+- AI in the product: agent runs through the API (permissions, run history in
+  Postgres, live progress over server-sent events); AI Studio (test cases
+  from a requirement, reviewed and saved to the library; test documents);
+  Repo Quality (audit with measured facts and AI findings, test plan, test
+  cases from the code, score history); replay demo mode.
 
 ## Next: AI in the product
 
-- API endpoints for agent runs: permission check, run history in Postgres,
-  live progress in the web app over server-sent events.
-- AI Studio screen: generate test cases from a requirement or a repository,
-  review and edit them, save them to the test case library.
-- Repo Quality screen: connect a GitHub repository, run an audit, show the
-  findings and reliability score, generate a test plan from it.
 - Deterministic repository analyzer in Rust (tree-sitter, parallel file
   walking, coverage report parsing for lcov, Cobertura and JaCoCo) so counts
   come from code, and the model spends its effort on judgement.

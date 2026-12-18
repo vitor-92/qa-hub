@@ -5,11 +5,11 @@
 | Component | Responsibility | Talks to |
 |---|---|---|
 | `apps/web` (Next.js) | UI, server-side rendering, i18n. Holds no business rules. | API, through a same-origin `/api` rewrite |
-| `apps/api` (Rust) | Identity, sessions, workspaces, RBAC, audit log, the test case library, test cycles, executions, evidence and reports, and soon integrations. The only component that writes the database and the evidence store. | Postgres, evidence storage, agents service, Jira/Confluence/GitHub |
+| `apps/api` (Rust) | Identity, sessions, workspaces, RBAC, audit log, the test case library, test cycles, executions, evidence and reports, agent runs, and soon integrations. The only component that writes the database and the evidence store. | Postgres, evidence storage, agents service, Jira/Confluence/GitHub |
 | `apps/agents` (TypeScript) | Runs AI tasks with a chosen provider; validates input and output. Stateless apart from in-flight runs. | Claude Code, Codex CLI, Ollama |
 | `plugins/qa-hub` | QA skills and subagents shared by every provider and installable in Claude Code. | loaded by the agents service |
 | Postgres | System of record. | |
-| Redis | Job queue for agent runs and integration syncs (next phase). | |
+| Redis | Job queue for integration syncs (next phase). Agent runs do not need it: see [Agent runs](#agent-runs). | |
 | Evidence storage | Execution evidence such as screenshots: an S3-compatible bucket (RustFS locally), a folder on disk, or memory in tests. See [Evidence storage](#evidence-storage). | |
 
 ## Request path
@@ -19,10 +19,11 @@
 2. The API authenticates the session cookie (an opaque 256-bit token; only
    its SHA-256 is stored), then each handler asks
    `user.authorize(workspace_id, Permission::X)`.
-3. For AI work, the API will check `Permission::RunAgents`, create a run row,
-   and call the agents service with a shared service token. The agents
+3. For AI work, the API checks `Permission::RunAgents`, creates a run row
+   and calls the agents service with a shared service token. The agents
    service streams progress over server-sent events and returns
-   schema-validated output, which the API persists.
+   schema-validated output, which the API persists and streams on to the
+   browser. See [Agent runs](#agent-runs).
 
 ## Authorization model
 
@@ -329,6 +330,83 @@ workspace like any other route. Images are sent `inline` (thumbnails), the
 rest as `attachment`, always with `X-Content-Type-Options: nosniff`, a
 `Content-Security-Policy` of `default-src 'none'` plus `sandbox`, and
 `Cross-Origin-Resource-Policy: same-origin`.
+
+## Agent runs
+
+The browser never talks to the agents service; every run goes through the
+API, which owns permissions, persistence and the audit log
+([ADR 0009](adr/0009-agent-runs-through-the-api.md)).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant W as Web (Next.js)
+    participant A as API (Rust)
+    participant DB as Postgres
+    participant G as Agents service
+
+    B->>W: POST /api/v1/workspaces/{id}/agent-runs
+    W->>A: same request (rewrite, session cookie)
+    A->>A: RunAgents permission, task allowlist, input checks
+    A->>DB: lock workspace, count active runs (429 over the limit)
+    A->>DB: insert run (queued)
+    A->>G: POST /v1/runs (service token)
+    G-->>A: 202 {id}
+    A->>DB: running, remote id, audit agent_run.started
+    A-->>B: 201 AgentRun
+    A-)G: follower task: GET /v1/runs/{id}/events (SSE)
+    B->>W: EventSource /api/.../agent-runs/{id}/events
+    W->>A: proxied, not buffered
+    A->>DB: stored events after Last-Event-ID
+    A-->>B: progress events (replay)
+    loop while the run is active
+        G--)A: progress
+        A->>DB: insert event (run_id, seq)
+        A--)B: progress (live, via an in-memory hub)
+    end
+    G--)A: done
+    A->>G: GET /v1/runs/{id} (output, usage, static analysis)
+    A->>DB: succeeded or failed, output, usage
+    A--)B: done (run summary), stream closes
+```
+
+- **Persistence.** `agent_runs` holds the input, status, output, static
+  analysis facts, usage and error of every run; `agent_run_events` holds its
+  progress events keyed by `(run_id, seq)`, so a repeated event from a
+  reconnect is written once. Finishing is conditional on the run still being
+  queued or running, so the first terminal state wins: a cancel that races
+  a success cannot flip it.
+- **Following.** One tokio task per active run reads the agents service's
+  SSE stream, writes each event and publishes it on an in-memory broadcast
+  hub. A dropped stream is retried with backoff (8 attempts); the agents
+  service replays a run's events from the start, and the `seq` key drops the
+  duplicates. After the last attempt the run fails as `agents_unreachable`.
+- **Browser stream.** `GET .../agent-runs/{id}/events` subscribes to the hub
+  first, then sends the stored events after `Last-Event-ID`, so nothing falls
+  in the gap between the two. It sends `done` with the run summary and
+  closes when the run ends; a finished run replays its events and closes at
+  once. A keep-alive comment goes out every 15 s, and the response carries
+  `Cache-Control: no-transform` and `X-Accel-Buffering: no` so neither the
+  Next.js rewrite nor a proxy buffers or compresses it. If the stream cannot
+  be kept open, the web app polls the run instead.
+- **Restarts.** On start, the API looks for runs left queued or running. Those
+  with a remote id are followed again (the agents service still has them in
+  memory); those the agents service no longer knows, or that never got a
+  remote id, fail as `interrupted`. This assumes a single API instance;
+  several instances would need a lease per run.
+- **Limits.** At most `AGENT_RUNS_PER_WORKSPACE` (default 3) active runs per
+  workspace, checked under a transaction-scoped advisory lock on the
+  workspace so two concurrent starts cannot both pass.
+- **Saving cases.** `POST .../projects/{project_id}/agent-runs/{id}/save-cases`
+  turns selected generated cases, with the reviewer's edits, into draft test
+  cases in one transaction, through the same functions the case library
+  uses. Each gets `source = ai` and `source_meta` naming the run, task,
+  provider, model and index, and a first version like any other case.
+- **Untrusted output.** Everything a model wrote is rendered as text. The
+  test document's Markdown goes through `react-markdown` with raw HTML
+  skipped and its URL filter on (no `javascript:` links); images show their
+  alt text instead of loading a remote URL.
 
 ## Local infrastructure notes
 

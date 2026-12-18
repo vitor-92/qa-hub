@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
+import { AiBadge } from "@/features/agents/ai-badge";
 import type { TestCaseSummary } from "@/lib/api";
 
 import { PriorityBadge, StatusBadge } from "./badges";
@@ -143,6 +144,7 @@ export function CaseTable({ rows, filters, selection, onSort, labelHref }: CaseT
                     {row.title}
                   </Link>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <AiBadge source={row.source} />
                     {row.archived_at ? <Badge tone="muted">{t("archived")}</Badge> : null}
                     {row.labels.map((label) => (
                       <Link

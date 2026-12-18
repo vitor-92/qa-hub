@@ -11,8 +11,9 @@ agents to work on the parts that are slow to do by hand: reading a
 repository to find what is not tested, judging whether the existing tests can
 be trusted, and turning requirements or code into executable test cases.
 
-> Status: foundation, AI layer and test management (case library, test
-> cycles, executions with evidence and reports) are in place (see
+> Status: foundation, the AI layer with AI Studio and Repo Quality in the
+> app, and test management (case library, test cycles, executions with
+> evidence and reports) are in place (see
 > [what works today](#what-works-today)). Test data in the app and the
 > Atlassian integrations are next; see the [roadmap](docs/roadmap.md).
 
@@ -30,6 +31,9 @@ be trusted, and turning requirements or code into executable test cases.
 - **Accounts, workspaces and role-based access** (owner, admin, lead, tester,
   viewer) in a Rust API, with tenant isolation, audit log and session
   security covered by integration tests.
+- **AI in the app**: AI Studio and Repo Quality (details
+  [below](#ai-studio-and-repo-quality)), with live progress and a review step
+  before anything is saved.
 - **AI tasks** that run on Claude (through a Claude Code subscription or an
   API key), the Codex CLI, or a local model through Ollama:
   - generate test cases from a requirement;
@@ -66,6 +70,39 @@ it), so the grader was fixed and the real output is now a regression fixture.
 The first release report scored 11/12 for the same reason, with indirect
 speech instead of a quote; that grader was fixed the same way.
 See [docs/agents.md](docs/agents.md#evals).
+
+### AI Studio and Repo Quality
+
+- **AI Studio** turns a requirement (user story and acceptance criteria) into
+  test cases. Progress streams in live: status, the tools the agent uses,
+  elapsed time, and a cancel button. The result comes back as editable cards
+  (title, priority, technique, preconditions, steps) with the model's open
+  questions; untick what you do not want and save the rest to a folder. Saved
+  cases are drafts marked **AI**, and each points back to the run that wrote
+  it. A Documentation tab writes a test plan, strategy or release report as
+  Markdown to copy or download.
+- **Repo Quality** audits a GitHub repository, optionally with a coverage
+  report from its CI (LCOV, Cobertura or JaCoCo). The dashboard keeps two
+  things apart: what `qa-analyze` **measured** (test files and cases by
+  level, frameworks, CI, coverage, test smells with `file:line`), which is
+  deterministic, and what the AI **assessed** (a 0-100 reliability score,
+  findings with evidence and a fix, untested modules, strengths and
+  limitations). From an audit, one click plans the missing tests by risk or
+  drafts test cases for the library. Past audits of a repository show the
+  score trend.
+- **Runs go through the API**, never from the browser to the agents service:
+  the API checks permissions, stores every run and its events, limits active
+  runs per workspace, and streams progress to the browser over SSE
+  ([ADR 0009](docs/adr/0009-agent-runs-through-the-api.md)).
+- **Replay demo mode** runs all of it without a model: recorded outputs from
+  real runs, played back with their progress events, and the bundled
+  `tiny-shop` repository instead of a clone (`pnpm dev:all --replay`). The
+  end-to-end suite uses it.
+
+| | |
+|---|---|
+| ![AI Studio review step: generated test cases as editable cards, open questions, and a save bar with project and folder](docs/screenshots/ai-studio-review.png) | ![Repo Quality: measured facts from qa-analyze, with test smells by file and line](docs/screenshots/repo-quality-measured.png) |
+| ![Repo Quality: the AI assessment with a reliability gauge, verdict and findings with evidence](docs/screenshots/repo-quality-assessment.png) | ![AI Studio Documentation tab: a release test report rendered from Markdown, with copy and download](docs/screenshots/ai-studio-document.png) |
 
 ### Test case library
 
@@ -207,10 +244,21 @@ cp .env.example .env              # then set AGENTS_TOKEN to a random string
 pnpm install
 pnpm infra:up                     # Postgres, test Postgres, Redis
 pnpm db:seed                      # demo accounts, workspace, projects, test cases and cycles
-pnpm api:dev                      # API on http://127.0.0.1:4000, docs on /docs
-pnpm web:dev                      # web on http://127.0.0.1:3100
-pnpm agents:dev                   # agents on http://127.0.0.1:4100
+pnpm dev:all                      # API, web and agents together (Ctrl+C stops all)
 ```
+
+`pnpm dev:all` starts the API on http://127.0.0.1:4000 (docs on `/docs`), the
+web app on http://127.0.0.1:3100 and the agents service on
+http://127.0.0.1:4100, with each line prefixed by its service. To try AI
+Studio and Repo Quality without a model or a network, use replay mode:
+
+```sh
+pnpm dev:all --replay             # recorded runs, no model, no clone, no cost
+```
+
+Or run each service in its own terminal: `pnpm api:dev`, `pnpm web:dev` and
+`pnpm agents:dev` (the agents service reads `AGENTS_TOKEN` from the
+environment).
 
 Sign in at http://127.0.0.1:3100 with the demo account:
 
@@ -237,8 +285,9 @@ curl --aws-sigv4 "aws:amz:us-east-1:s3" --user qahub:qahub-secret \
   -X PUT http://127.0.0.1:9100/qa-hub-evidence
 ```
 
-Run the end-to-end suite (Playwright starts the API and the web app, or
-reuses them if they are already running):
+Run the end-to-end suite (Playwright starts the API, the web app and the
+agents service in replay mode, or reuses them if they are already running;
+build `qa-analyze` first with `cargo build -p qa-hub-repo-analyzer`):
 
 ```sh
 pnpm --filter @qa-hub/e2e exec playwright install chromium   # once

@@ -2,6 +2,7 @@ import { test as base } from "@playwright/test";
 
 import { QaHubApi, type Project, type Workspace } from "./api";
 import { BASE_URL } from "./env";
+import { AiStudioPage } from "./pages/ai-studio-page";
 import { AppShell } from "./pages/app-shell";
 import { CaseLibraryPage } from "./pages/case-library-page";
 import { CasePage } from "./pages/case-page";
@@ -11,6 +12,7 @@ import { LoginPage } from "./pages/login-page";
 import { MembersPage } from "./pages/members-page";
 import { ProjectsPage } from "./pages/projects-page";
 import { RegisterPage } from "./pages/register-page";
+import { RepoQualityPage } from "./pages/repo-quality-page";
 import { readRunData, type RunData } from "./run-data";
 import { uniqueId, type TestUser } from "./users";
 
@@ -37,6 +39,8 @@ interface Fixtures {
   casePage: CasePage;
   cyclePage: CyclePage;
   player: ExecutionPlayer;
+  aiStudioPage: AiStudioPage;
+  repoQualityPage: RepoQualityPage;
 }
 
 export const test = base.extend<Fixtures>({
@@ -96,6 +100,12 @@ export const test = base.extend<Fixtures>({
   },
   player: async ({ page }, use) => {
     await use(new ExecutionPlayer(page));
+  },
+  aiStudioPage: async ({ page }, use) => {
+    await use(new AiStudioPage(page));
+  },
+  repoQualityPage: async ({ page }, use) => {
+    await use(new RepoQualityPage(page));
   },
 });
 

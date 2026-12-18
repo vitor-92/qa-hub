@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select remote_run_id from agent_runs where id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "remote_run_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "remote_run_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "af09f8eb76984c714d13ee1353b712985a5fe2664dd74a5de8cfce8b59d3360d"
+}

@@ -82,6 +82,7 @@ pub struct CaseSummaryRow {
     pub owner_id: Option<Uuid>,
     pub owner_name: Option<String>,
     pub step_count: i64,
+    pub source: Source,
     pub version: i32,
     pub updated_at: OffsetDateTime,
     pub archived_at: Option<OffsetDateTime>,
@@ -141,6 +142,7 @@ pub async fn list(
                c.type as "case_type: CaseType", c.automation as "automation: Automation",
                c.labels, c.owner_id, o.name as "owner_name?",
                (select count(*) from test_case_steps s where s.case_id = c.id) as "step_count!",
+               c.source as "source: Source",
                c.version, c.updated_at, c.archived_at
         from test_cases c
         left join users o on o.id = c.owner_id

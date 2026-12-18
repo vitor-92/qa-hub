@@ -2,11 +2,30 @@
  * The only door to the QA Hub API. Client code imports from here; server-only
  * calls live in `./server` so they never reach a browser bundle.
  */
-export { authApi, evidenceHref, projectsApi, testCyclesApi, testLibraryApi, workspacesApi } from "./browser";
-export type { TestCyclesApi, TestLibraryApi } from "./browser";
+export { agentRunsApi, authApi, evidenceHref, projectsApi, testCyclesApi, testLibraryApi, workspacesApi } from "./browser";
+export type { AgentRunsApi, TestCyclesApi, TestLibraryApi } from "./browser";
+export { followRunEvents } from "./run-events";
+export type { RunEventHandlers } from "./run-events";
 export { ApiError, ApiUnreachableError } from "./errors";
 export type { ApiFieldError } from "./errors";
 export type {
+  AgentProvider,
+  AgentRun,
+  AgentRunEvent,
+  AgentRunPage,
+  AgentRunStatus,
+  AgentRunSummary,
+  AgentTask,
+  AuditRepositoryInput,
+  CaseEdits,
+  DesignTestsFromRepositoryInput,
+  GenerateTestCasesInput,
+  PlanTestGapsInput,
+  SaveGeneratedCasesRequest,
+  SaveGeneratedCasesResult,
+  SavedCase,
+  StartAgentRunRequest,
+  WriteTestDocumentationInput,
   Activity,
   AddCasesInput,
   AddCasesResult,

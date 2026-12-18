@@ -99,6 +99,28 @@ pub async fn find_role(
     .await
 }
 
+/// Like [`find_role`], but locks the membership row until the transaction
+/// ends, so the role cannot change between this read and the write that
+/// depends on it.
+pub async fn find_role_for_update(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+    user_id: Uuid,
+) -> sqlx::Result<Option<Role>> {
+    sqlx::query_scalar!(
+        r#"
+        select role as "role: Role"
+        from workspace_members
+        where workspace_id = $1 and user_id = $2
+        for update
+        "#,
+        workspace_id,
+        user_id,
+    )
+    .fetch_optional(db)
+    .await
+}
+
 pub async fn list_for_user(
     db: impl PgExecutor<'_>,
     user_id: Uuid,
@@ -140,6 +162,11 @@ pub async fn list_members(
 /// Number of owners, locking their membership rows until the transaction
 /// ends. Two concurrent demotions of the last two owners then run one after
 /// the other, and the second one sees a single owner left.
+///
+/// Every membership change takes this lock first and then locks its target
+/// with [`find_role_for_update`]. The common first lock serializes the
+/// changes, so the target's role cannot be read stale and two changes cannot
+/// deadlock on each other's rows.
 pub async fn find_member(
     db: impl PgExecutor<'_>,
     workspace_id: Uuid,

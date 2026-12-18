@@ -122,6 +122,7 @@ pub async fn list(
     request_body = CreateWorkspaceRequest,
     responses(
         (status = 201, description = "Workspace created", body = Workspace),
+        (status = 400, description = "Malformed request body", body = ErrorBody),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 409, description = "Name collides with an existing workspace", body = ErrorBody),
         (status = 422, description = "Invalid input", body = ErrorBody),
@@ -250,6 +251,7 @@ pub async fn list_members(
     request_body = AddMemberRequest,
     responses(
         (status = 204, description = "Member added or role updated"),
+        (status = 400, description = "Malformed request body or unknown role", body = ErrorBody),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 403, description = "Caller may not manage members or grant this role", body = ErrorBody),
         (status = 404, description = "Workspace or user not found", body = ErrorBody),
@@ -278,8 +280,9 @@ pub async fn add_member(
         .ok_or(ApiError::NotFound("user"))?;
 
     let mut tx = state.db.begin().await?;
-    let previous_role = db::workspaces::find_role(&mut *tx, workspace_id, target.id).await?;
     let owner_count = db::workspaces::count_owners_for_update(&mut *tx, workspace_id).await?;
+    let previous_role =
+        db::workspaces::find_role_for_update(&mut *tx, workspace_id, target.id).await?;
     membership::check(
         Actor {
             role: actor_role,
@@ -325,6 +328,7 @@ pub async fn add_member(
     request_body = UpdateMemberRequest,
     responses(
         (status = 200, description = "Role changed", body = Member),
+        (status = 400, description = "Malformed request body or unknown role", body = ErrorBody),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 403, description = "Caller may not manage this member or grant this role", body = ErrorBody),
         (status = 404, description = "Workspace or member not found", body = ErrorBody),
@@ -343,10 +347,10 @@ pub async fn update_member(
         .await?;
 
     let mut tx = state.db.begin().await?;
-    let previous_role = db::workspaces::find_role(&mut *tx, workspace_id, member_id)
+    let owner_count = db::workspaces::count_owners_for_update(&mut *tx, workspace_id).await?;
+    let previous_role = db::workspaces::find_role_for_update(&mut *tx, workspace_id, member_id)
         .await?
         .ok_or(ApiError::NotFound("member"))?;
-    let owner_count = db::workspaces::count_owners_for_update(&mut *tx, workspace_id).await?;
     membership::check(
         Actor {
             role: actor_role,
@@ -411,15 +415,17 @@ pub async fn remove_member(
         .await?;
     let leaving = member_id == user.id;
 
-    let mut tx = state.db.begin().await?;
-    let target_role = db::workspaces::find_role(&mut *tx, workspace_id, member_id).await?;
     // Someone who may not manage members learns nothing about who is or is
     // not a member from this endpoint.
     if !leaving && !actor_role.allows(Permission::ManageMembers) {
         return Err(ApiError::Forbidden);
     }
-    let target_role = target_role.ok_or(ApiError::NotFound("member"))?;
+
+    let mut tx = state.db.begin().await?;
     let owner_count = db::workspaces::count_owners_for_update(&mut *tx, workspace_id).await?;
+    let target_role = db::workspaces::find_role_for_update(&mut *tx, workspace_id, member_id)
+        .await?
+        .ok_or(ApiError::NotFound("member"))?;
     membership::check(
         Actor {
             role: actor_role,

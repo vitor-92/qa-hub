@@ -171,6 +171,26 @@ async fn archiving_an_archived_project_keeps_the_original_date(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn an_empty_patch_changes_nothing_and_writes_no_audit_entry(db: PgPool) {
+    let app = TestApp::new(db);
+    let ana = app.register("Ana Souza").await;
+    let id = app.create_project(&ana, "WEB", "Web").await;
+    let before = app.audit_actions().await;
+
+    let response = app
+        .patch(
+            &project_path(&ana.workspace_id, &id),
+            json!({}),
+            Some(&ana.cookie),
+        )
+        .await;
+
+    assert_eq!(response.status, StatusCode::OK);
+    assert_eq!(response.body["name"], "Web");
+    assert_eq!(app.audit_actions().await, before);
+}
+
+#[sqlx::test]
 async fn an_invalid_name_is_reported_on_the_name_field(db: PgPool) {
     let app = TestApp::new(db);
     let ana = app.register("Ana Souza").await;

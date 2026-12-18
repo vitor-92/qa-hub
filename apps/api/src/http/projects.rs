@@ -116,6 +116,7 @@ pub async fn list(
     request_body = CreateProjectRequest,
     responses(
         (status = 201, description = "Project created", body = Project),
+        (status = 400, description = "Malformed request body", body = ErrorBody),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 403, description = "Caller may not manage projects", body = ErrorBody),
         (status = 404, description = "Workspace not found or caller is not a member", body = ErrorBody),
@@ -185,6 +186,7 @@ pub async fn create(
     request_body = UpdateProjectRequest,
     responses(
         (status = 200, description = "Project updated", body = Project),
+        (status = 400, description = "Malformed request body", body = ErrorBody),
         (status = 401, description = "Not signed in", body = ErrorBody),
         (status = 403, description = "Caller may not manage projects", body = ErrorBody),
         (status = 404, description = "Workspace or project not found", body = ErrorBody),

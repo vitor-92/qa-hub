@@ -8,6 +8,7 @@ import { SpawnError, type spawnCapped } from "./spawn-capped.ts";
 import {
   AnalyzerReport,
   PROMPT_LIMITS,
+  REPO_ROOT,
   createStaticAnalyzer,
   resolveAnalyzerBinary,
   summarizeReport,
@@ -71,6 +72,19 @@ describe("resolveAnalyzerBinary", () => {
   it("says how to build it when nothing is found", () => {
     const result = resolveAnalyzerBinary({ env: {}, repoRoot, platform: "linux", isFile: () => false });
     expect(result).toMatchObject({ found: false, reason: expect.stringContaining("cargo build") as unknown });
+  });
+
+  it("looks under the Cargo workspace's target directory by default", () => {
+    // cargo writes target/ next to the workspace Cargo.toml.
+    expect(existsSync(path.join(REPO_ROOT, "Cargo.toml"))).toBe(true);
+    expect(existsSync(path.join(REPO_ROOT, "crates", "repo-analyzer", "Cargo.toml"))).toBe(true);
+
+    const seen: string[] = [];
+    resolveAnalyzerBinary({ env: {}, platform: "linux", isFile: (file) => (seen.push(file), false) });
+    expect(seen).toEqual([
+      path.join(REPO_ROOT, "target", "release", "qa-analyze"),
+      path.join(REPO_ROOT, "target", "debug", "qa-analyze"),
+    ]);
   });
 });
 

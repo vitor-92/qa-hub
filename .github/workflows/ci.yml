@@ -129,9 +129,14 @@ jobs:
       # A debug build compiles much faster than release, and the hashing
       # crates are optimized even in debug (see Cargo.toml).
       # qa-analyze gives Repo Quality its measured facts; the agents service
-      # finds it in target/debug.
+      # finds it in target/debug. Name both binaries: a `--bin` filter applies
+      # to every `-p` package, so `--bin qa-hub-api` alone skips qa-analyze.
       - name: Build the API and qa-analyze
-        run: cargo build -p qa-hub-api --bin qa-hub-api -p qa-hub-repo-analyzer
+        run: cargo build -p qa-hub-api -p qa-hub-repo-analyzer --bin qa-hub-api --bin qa-analyze
+      # Without the binary the agents service degrades quietly ("static
+      # analysis unavailable"); fail here with a clear message instead.
+      - name: Check qa-analyze runs
+        run: ./target/debug/qa-analyze --version
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:

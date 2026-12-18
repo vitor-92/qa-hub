@@ -139,7 +139,7 @@ pub(crate) async fn project_for(
 
 /// The id named by a `{case_id}` path segment: a UUID, or a key such as
 /// `CHK-T12` (any case).
-async fn resolve_case(
+pub(crate) async fn resolve_case(
     db: impl sqlx::PgExecutor<'_>,
     project: &ProjectRow,
     case_ref: &str,
@@ -154,7 +154,7 @@ async fn resolve_case(
 
 /// A case with its steps and links, read with `conn` (inside the caller's
 /// transaction when there is one).
-async fn load_case(
+pub(crate) async fn load_case(
     conn: &mut sqlx::PgConnection,
     project_id: Uuid,
     case_id: Uuid,
@@ -167,7 +167,7 @@ async fn load_case(
     Ok((row, steps, links))
 }
 
-async fn load_test_case(
+pub(crate) async fn load_test_case(
     conn: &mut sqlx::PgConnection,
     project_id: Uuid,
     case_id: Uuid,
@@ -178,7 +178,7 @@ async fn load_test_case(
 
 /// Normalizes the content and checks every rule, including that the owner
 /// belongs to the workspace.
-async fn validated(
+pub(crate) async fn validated(
     conn: &mut sqlx::PgConnection,
     workspace_id: Uuid,
     content: CaseContent,

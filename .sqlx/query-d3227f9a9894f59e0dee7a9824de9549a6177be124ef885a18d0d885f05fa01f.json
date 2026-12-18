@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update documents\n        set project_id = $3, title = $4, kind = $5, body = $6, version = $2 + 1,\n            updated_by = $7, updated_at = now()\n        where id = $1\n        returning version\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Uuid",
+        "Text",
+        {
+          "Custom": {
+            "name": "document_kind",
+            "kind": {
+              "Enum": [
+                "test_plan",
+                "test_strategy",
+                "release_test_report",
+                "other"
+              ]
+            }
+          }
+        },
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d3227f9a9894f59e0dee7a9824de9549a6177be124ef885a18d0d885f05fa01f"
+}

@@ -4,8 +4,10 @@
 pub mod bug_report;
 pub mod case_csv;
 pub mod cycle_export;
+pub mod document;
 pub mod evidence;
 pub mod execution;
+pub mod integration;
 pub mod membership;
 pub mod project_key;
 pub mod reports;

@@ -48,6 +48,16 @@ pub enum ApiError {
     PayloadTooLarge(String),
     #[error("{0}")]
     BadRequest(String),
+    /// A failure with its own status and code, such as the integrations'
+    /// `jira_unauthorized` or `confluence_conflict`. See
+    /// [`crate::integrations::errors`].
+    #[error("{message}")]
+    Coded {
+        status: StatusCode,
+        code: &'static str,
+        message: String,
+        fields: Vec<FieldError>,
+    },
     #[error("internal server error")]
     Internal(#[from] anyhow::Error),
 }
@@ -110,6 +120,7 @@ impl ApiError {
             Self::PayloadTooLarge(_) => StatusCode::PAYLOAD_TOO_LARGE,
             Self::Validation(_) => StatusCode::UNPROCESSABLE_ENTITY,
             Self::BadRequest(_) => StatusCode::BAD_REQUEST,
+            Self::Coded { status, .. } => *status,
             Self::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
@@ -130,6 +141,7 @@ impl ApiError {
             Self::PayloadTooLarge(_) => "payload_too_large",
             Self::Validation(_) => "validation_failed",
             Self::BadRequest(_) => "bad_request",
+            Self::Coded { code, .. } => code,
             Self::Internal(_) => "internal_error",
         }
     }
@@ -146,7 +158,7 @@ impl IntoResponse for ApiError {
         let code = self.code();
         let message = self.to_string();
         let fields = match self {
-            Self::Validation(fields) => fields,
+            Self::Validation(fields) | Self::Coded { fields, .. } => fields,
             _ => Vec::new(),
         };
 

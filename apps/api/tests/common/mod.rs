@@ -8,6 +8,8 @@
     clippy::missing_panics_doc
 )]
 
+pub mod atlassian;
+
 use std::time::Duration;
 
 use axum::{
@@ -17,7 +19,7 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use qa_hub_api::{
-    config::{Config, EVIDENCE_MAX_BYTES_DEFAULT, LogFormat, StorageConfig},
+    config::{Config, EVIDENCE_MAX_BYTES_DEFAULT, IntegrationsConfig, LogFormat, StorageConfig},
     http,
     state::AppState,
     storage::MemoryStorage,
@@ -80,8 +82,21 @@ pub fn config() -> Config {
         log_format: LogFormat::Pretty,
         storage: StorageConfig::Memory,
         evidence_max_bytes: EVIDENCE_MAX_BYTES_DEFAULT,
+        integrations: IntegrationsConfig {
+            keyring: Some(qa_hub_api::integrations::crypto::Keyring::single(
+                1,
+                &TEST_ENCRYPTION_KEY,
+            )),
+            // Integration tests talk to a wiremock server on 127.0.0.1.
+            allow_insecure_base_url: true,
+            public_web_url: "http://127.0.0.1:3100".into(),
+            attachment_max_bytes: 1024 * 1024,
+        },
     }
 }
+
+/// The integrations key of [`config`]; a fixed test value, never a real one.
+pub const TEST_ENCRYPTION_KEY: [u8; 32] = [42; 32];
 
 impl TestApp {
     pub fn new(db: PgPool) -> Self {

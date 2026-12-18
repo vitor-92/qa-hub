@@ -767,7 +767,7 @@ async fn write_result(
 
 /// Loads everything the player shows, with `conn` (inside the caller's
 /// transaction when there is one).
-async fn load_detail(
+pub(crate) async fn load_detail(
     conn: &mut PgConnection,
     project_id: Uuid,
     execution_id: Uuid,
@@ -853,7 +853,7 @@ async fn load_detail(
 }
 
 /// Loads the detail after a change and commits.
-async fn finish(
+pub(crate) async fn finish(
     mut tx: sqlx::Transaction<'_, sqlx::Postgres>,
     project_id: Uuid,
     execution_id: Uuid,
@@ -864,7 +864,7 @@ async fn finish(
 }
 
 /// Starts a transaction with the execution locked.
-async fn locked(
+pub(crate) async fn locked(
     state: &AppState,
     project: &ProjectRow,
     execution_id: Uuid,
@@ -1574,7 +1574,14 @@ pub async fn bug_report(
     let project = project_for(&state, &user, workspace_id, project_id, Permission::Read).await?;
     let mut conn = state.db.acquire().await?;
     let detail = load_detail(&mut conn, project.id, execution_id).await?;
+    let report = build_bug_report(&detail);
+    let markdown = report.to_markdown();
+    Ok(Json(BugReportResponse { report, markdown }))
+}
 
+/// The bug report of an execution's latest attempt, as `bug_report` returns
+/// it and the Jira integration files it.
+pub(crate) fn build_bug_report(detail: &TestExecution) -> BugReport {
     let results: Vec<Option<(StepStatus, &str)>> = match &detail.run {
         Some(run) => run
             .step_results
@@ -1636,7 +1643,7 @@ pub async fn bug_report(
                 url: d.reference.clone(),
             }),
     );
-    let report = bug_report::build(&BugReportInput {
+    bug_report::build(&BugReportInput {
         case_key: &detail.summary.case_key,
         case_title: &detail.case.title,
         case_version: detail.case.version,
@@ -1656,7 +1663,5 @@ pub async fn bug_report(
         comment: detail.run.as_ref().map_or("", |run| run.comment.as_str()),
         links,
         evidence,
-    });
-    let markdown = report.to_markdown();
-    Ok(Json(BugReportResponse { report, markdown }))
+    })
 }

@@ -17,6 +17,37 @@ pub struct Config {
     pub storage: StorageConfig,
     /// Largest evidence file accepted by an upload, in bytes.
     pub evidence_max_bytes: usize,
+    /// Jira and Confluence: the credential key and the outbound URL policy.
+    pub integrations: IntegrationsConfig,
+}
+
+/// Settings of the Atlassian integrations; see ADR 0010.
+#[derive(Debug, Clone)]
+pub struct IntegrationsConfig {
+    /// The keys that encrypt connection secrets. `None` turns integrations
+    /// off: their endpoints answer `503 integrations_disabled`.
+    pub keyring: Option<crate::integrations::crypto::Keyring>,
+    /// Accept any http(s) base URL instead of `https://*.atlassian.net`.
+    /// For tests against a mock server only.
+    pub allow_insecure_base_url: bool,
+    /// Where the web app is served, for links back from Jira and Confluence.
+    pub public_web_url: String,
+    /// Largest evidence file attached to a Jira bug, in bytes.
+    pub attachment_max_bytes: usize,
+}
+
+/// Default for `JIRA_ATTACHMENT_MAX_BYTES`: 10 MiB.
+pub const JIRA_ATTACHMENT_MAX_BYTES_DEFAULT: usize = 10 * 1024 * 1024;
+
+impl Default for IntegrationsConfig {
+    fn default() -> Self {
+        Self {
+            keyring: None,
+            allow_insecure_base_url: false,
+            public_web_url: "http://127.0.0.1:3100".into(),
+            attachment_max_bytes: JIRA_ATTACHMENT_MAX_BYTES_DEFAULT,
+        }
+    }
 }
 
 /// Default for `EVIDENCE_MAX_BYTES`: 20 MiB.
@@ -82,8 +113,37 @@ impl Config {
             },
             storage: storage_from_env()?,
             evidence_max_bytes: parse_var("EVIDENCE_MAX_BYTES", EVIDENCE_MAX_BYTES_DEFAULT)?,
+            integrations: integrations_from_env()?,
         })
     }
+}
+
+fn integrations_from_env() -> Result<IntegrationsConfig> {
+    let keyring = match env::var("INTEGRATIONS_ENCRYPTION_KEY") {
+        Ok(current) if !current.trim().is_empty() => Some(
+            crate::integrations::crypto::Keyring::from_env_values(
+                &current,
+                &var_or("INTEGRATIONS_ENCRYPTION_OLD_KEYS", ""),
+            )
+            .context(
+                "INTEGRATIONS_ENCRYPTION_KEY or INTEGRATIONS_ENCRYPTION_OLD_KEYS is invalid",
+            )?,
+        ),
+        _ => None,
+    };
+    let public_web_url = var_or("PUBLIC_WEB_URL", "http://127.0.0.1:3100")
+        .trim()
+        .trim_end_matches('/')
+        .to_owned();
+    Ok(IntegrationsConfig {
+        keyring,
+        allow_insecure_base_url: parse_var("INTEGRATIONS_ALLOW_INSECURE_BASE_URL", false)?,
+        public_web_url,
+        attachment_max_bytes: parse_var(
+            "JIRA_ATTACHMENT_MAX_BYTES",
+            JIRA_ATTACHMENT_MAX_BYTES_DEFAULT,
+        )?,
+    })
 }
 
 fn storage_from_env() -> Result<StorageConfig> {

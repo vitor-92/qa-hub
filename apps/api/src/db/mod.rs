@@ -3,7 +3,9 @@
 //! is checked against the real schema at compile time.
 
 pub mod audit;
+pub mod documents;
 pub mod evidence;
+pub mod integrations;
 pub mod projects;
 pub mod reports;
 pub mod sessions;

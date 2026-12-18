@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into documents (\n            id, workspace_id, project_id, title, kind, body, source, source_meta,\n            created_by, updated_by, created_at, updated_at\n        )\n        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, coalesce($10, now()), coalesce($10, now()))\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        {
+          "Custom": {
+            "name": "document_kind",
+            "kind": {
+              "Enum": [
+                "test_plan",
+                "test_strategy",
+                "release_test_report",
+                "other"
+              ]
+            }
+          }
+        },
+        "Text",
+        {
+          "Custom": {
+            "name": "document_source",
+            "kind": {
+              "Enum": [
+                "manual",
+                "cycle_report",
+                "ai"
+              ]
+            }
+          }
+        },
+        "Jsonb",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a25af0502333747e7626d5cd6c5834dd79140924e10853c3b01401a6fad395a0"
+}

@@ -182,7 +182,7 @@ enum Access {
 
 /// Authorizes the caller, loads the project and resolves the `{cycle_id}`
 /// segment: an id or a key such as `CHK-C3`.
-async fn cycle_for(
+pub(crate) async fn cycle_for(
     state: &AppState,
     user: &CurrentUser,
     workspace_id: Uuid,
@@ -228,7 +228,7 @@ async fn find_cycle(
 
 /// Authorizes the caller and loads an execution of the project with its
 /// cycle. Changes to an execution of an archived cycle are refused.
-async fn execution_for(
+pub(crate) async fn execution_for(
     state: &AppState,
     user: &CurrentUser,
     workspace_id: Uuid,

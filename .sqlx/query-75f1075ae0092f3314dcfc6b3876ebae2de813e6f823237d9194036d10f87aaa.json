@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select issue_key, issue_url, created_at\n        from jira_issues_created\n        where run_id = $1 and purpose = 'bug'\n        order by created_at desc\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "issue_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "jira_issues_created",
+            "name": "issue_key"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "issue_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "jira_issues_created",
+            "name": "issue_url"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jira_issues_created",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "75f1075ae0092f3314dcfc6b3876ebae2de813e6f823237d9194036d10f87aaa"
+}

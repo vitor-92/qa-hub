@@ -11,6 +11,8 @@ pub struct AppState {
     pub config: Arc<Config>,
     /// Where evidence files are kept; see [`crate::storage`].
     pub storage: Arc<dyn Storage>,
+    /// Caches of the Jira and Confluence integrations.
+    pub integrations: Arc<crate::integrations::IntegrationsState>,
 }
 
 impl AppState {
@@ -20,6 +22,7 @@ impl AppState {
             db,
             config: Arc::new(config),
             storage,
+            integrations: Arc::default(),
         }
     }
 }

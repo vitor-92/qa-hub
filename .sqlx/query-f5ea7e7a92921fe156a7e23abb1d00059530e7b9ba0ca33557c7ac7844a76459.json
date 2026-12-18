@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into project_integration_settings (\n            project_id, workspace_id, jira_project_key, jira_bug_issue_type_id,\n            jira_bug_issue_type_name, jira_test_issue_type_id, jira_test_issue_type_name,\n            confluence_space_id, confluence_space_key, confluence_parent_page_id, updated_by\n        )\n        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)\n        on conflict (project_id) do update\n        set jira_project_key = excluded.jira_project_key,\n            jira_bug_issue_type_id = excluded.jira_bug_issue_type_id,\n            jira_bug_issue_type_name = excluded.jira_bug_issue_type_name,\n            jira_test_issue_type_id = excluded.jira_test_issue_type_id,\n            jira_test_issue_type_name = excluded.jira_test_issue_type_name,\n            confluence_space_id = excluded.confluence_space_id,\n            confluence_space_key = excluded.confluence_space_key,\n            confluence_parent_page_id = excluded.confluence_parent_page_id,\n            updated_by = excluded.updated_by,\n            updated_at = now()\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f5ea7e7a92921fe156a7e23abb1d00059530e7b9ba0ca33557c7ac7844a76459"
+}

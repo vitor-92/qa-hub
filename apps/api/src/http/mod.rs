@@ -1,5 +1,6 @@
 //! HTTP surface: routes, middleware and the OpenAPI document.
 
+mod agent_runs;
 mod auth;
 mod dto;
 mod health;
@@ -41,6 +42,7 @@ mod tags {
     pub const WORKSPACES: &str = "workspaces";
     pub const PROJECTS: &str = "projects";
     pub const TEST_CASES: &str = "test-cases";
+    pub const AGENTS: &str = "agents";
 }
 
 #[derive(OpenApi)]
@@ -56,7 +58,16 @@ mod tags {
         (name = tags::WORKSPACES, description = "Workspaces and their members"),
         (name = tags::PROJECTS, description = "Projects inside a workspace"),
         (name = tags::TEST_CASES, description = "The test case library of a project: folders, cases, versions, bulk edits and CSV"),
-    )
+        (name = tags::AGENTS, description = "AI agent runs: start, follow over SSE, cancel, and save generated cases"),
+    ),
+    // Input shapes of the agent tasks, for `StartAgentRunRequest.input`.
+    components(schemas(
+        crate::domain::agent_run::GenerateTestCasesInput,
+        crate::domain::agent_run::DesignTestsFromRepositoryInput,
+        crate::domain::agent_run::AuditRepositoryInput,
+        crate::domain::agent_run::PlanTestGapsInput,
+        crate::domain::agent_run::WriteTestDocumentationInput,
+    ))
 )]
 struct ApiDoc;
 
@@ -109,6 +120,13 @@ fn api_router() -> OpenApiRouter<AppState> {
         .routes(routes!(test_cases::history::list))
         .routes(routes!(test_cases::history::get))
         .routes(routes!(test_cases::history::restore))
+        // AI agent runs
+        .routes(routes!(agent_runs::runs::providers))
+        .routes(routes!(agent_runs::runs::list, agent_runs::runs::start))
+        .routes(routes!(agent_runs::runs::get))
+        .routes(routes!(agent_runs::runs::cancel))
+        .routes(routes!(agent_runs::events::events))
+        .routes(routes!(agent_runs::save_cases::save_cases))
 }
 
 /// The OpenAPI document, generated from the same route definitions the server

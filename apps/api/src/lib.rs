@@ -9,8 +9,10 @@
 //! - [`db`]: SQL, one module per aggregate
 //! - [`domain`]: pure rules (roles and permissions, slugs, project keys)
 //!
-//! [`seed`] holds the demo data behind `pnpm db:seed`.
+//! [`agents`] talks to the agents service and follows AI runs in the
+//! background. [`seed`] holds the demo data behind `pnpm db:seed`.
 
+pub mod agents;
 pub mod auth;
 pub mod config;
 pub mod db;

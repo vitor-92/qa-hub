@@ -57,6 +57,8 @@ pub struct TestCaseSummary {
     pub labels: Vec<String>,
     pub owner: Option<UserRef>,
     pub step_count: i64,
+    /// `ai` for cases saved from an AI Studio run.
+    pub source: Source,
     pub version: i32,
     #[serde(with = "time::serde::rfc3339")]
     pub updated_at: OffsetDateTime,
@@ -78,6 +80,7 @@ impl From<CaseSummaryRow> for TestCaseSummary {
             labels: row.labels,
             owner: UserRef::from_parts(row.owner_id, row.owner_name),
             step_count: row.step_count,
+            source: row.source,
             version: row.version,
             updated_at: row.updated_at,
             archived_at: row.archived_at,

@@ -1,6 +1,7 @@
 //! Pure domain types. Nothing in here touches the database or HTTP, which
 //! keeps the rules easy to unit test.
 
+pub mod agent_run;
 pub mod case_csv;
 pub mod membership;
 pub mod project_key;

@@ -8,6 +8,8 @@
     clippy::missing_panics_doc
 )]
 
+pub mod mock_agents;
+
 use std::time::Duration;
 
 use axum::{
@@ -17,7 +19,7 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use qa_hub_api::{
-    config::{Config, LogFormat},
+    config::{AgentsConfig, Config, LogFormat},
     http,
     state::AppState,
 };
@@ -30,6 +32,7 @@ pub const PASSWORD: &str = "a long test passphrase";
 pub struct TestApp {
     router: Router,
     pub db: PgPool,
+    pub state: AppState,
 }
 
 pub struct TestResponse {
@@ -67,6 +70,11 @@ pub struct TestUser {
 
 impl TestApp {
     pub fn new(db: PgPool) -> Self {
+        Self::with_agents(db, AgentsConfig::disabled())
+    }
+
+    /// An app that reaches the agents service described by `agents`.
+    pub fn with_agents(db: PgPool, agents: AgentsConfig) -> Self {
         let config = Config {
             database_url: String::new(),
             bind_addr: ([127, 0, 0, 1], 0).into(),
@@ -74,11 +82,31 @@ impl TestApp {
             cors_origins: vec!["http://localhost:3100".into()],
             cookie_secure: false,
             log_format: LogFormat::Pretty,
+            agents,
         };
+        let state = AppState::new(db.clone(), config);
         Self {
-            router: http::router(AppState::new(db.clone(), config)),
+            router: http::router(state.clone()),
             db,
+            state,
         }
+    }
+
+    /// A GET with extra headers, such as `Last-Event-ID`.
+    pub async fn get_with_headers(
+        &self,
+        path: &str,
+        headers: &[(&str, &str)],
+        cookie: Option<&str>,
+    ) -> TestResponse {
+        let mut request = Request::builder().method(Method::GET).uri(path);
+        if let Some(cookie) = cookie {
+            request = request.header(header::COOKIE, cookie);
+        }
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        self.dispatch(request.body(Body::empty()).unwrap()).await
     }
 
     pub async fn get(&self, path: &str, cookie: Option<&str>) -> TestResponse {

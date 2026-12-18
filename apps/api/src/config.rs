@@ -13,6 +13,61 @@ pub struct Config {
     /// served over HTTPS.
     pub cookie_secure: bool,
     pub log_format: LogFormat,
+    pub agents: AgentsConfig,
+}
+
+/// How the API reaches the agents service (`apps/agents`).
+#[derive(Clone)]
+pub struct AgentsConfig {
+    /// `AGENTS_URL`, default `http://127.0.0.1:4100`.
+    pub url: String,
+    /// `AGENTS_TOKEN`, the shared secret. Without it, AI features answer
+    /// `503 agents_unavailable`.
+    pub token: Option<String>,
+    /// `AGENT_RUNS_PER_WORKSPACE`: most runs queued or running at once in one
+    /// workspace. Default 3.
+    pub max_active_runs: i64,
+}
+
+impl AgentsConfig {
+    /// AI features off: no token.
+    #[must_use]
+    pub fn disabled() -> Self {
+        Self {
+            url: "http://127.0.0.1:4100".to_owned(),
+            token: None,
+            max_active_runs: 3,
+        }
+    }
+
+    fn from_env() -> Result<Self> {
+        let max_active_runs: i64 = parse_var("AGENT_RUNS_PER_WORKSPACE", 3)?;
+        anyhow::ensure!(
+            max_active_runs >= 1,
+            "AGENT_RUNS_PER_WORKSPACE must be at least 1"
+        );
+        Ok(Self {
+            url: var_or("AGENTS_URL", "http://127.0.0.1:4100")
+                .trim_end_matches('/')
+                .to_owned(),
+            token: env::var("AGENTS_TOKEN")
+                .ok()
+                .map(|token| token.trim().to_owned())
+                .filter(|token| !token.is_empty()),
+            max_active_runs,
+        })
+    }
+}
+
+// The token never reaches a log line.
+impl std::fmt::Debug for AgentsConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AgentsConfig")
+            .field("url", &self.url)
+            .field("token", &self.token.as_ref().map(|_| "<redacted>"))
+            .field("max_active_runs", &self.max_active_runs)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,6 +96,7 @@ impl Config {
                 "json" => LogFormat::Json,
                 _ => LogFormat::Pretty,
             },
+            agents: AgentsConfig::from_env()?,
         })
     }
 }

@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use qa_hub_api::{config::Config, db, http, state::AppState, telemetry};
+use qa_hub_api::{agents, config::Config, db, http, state::AppState, telemetry};
 use tokio::{net::TcpListener, signal};
 
 #[tokio::main]
@@ -14,7 +14,19 @@ async fn main() -> Result<()> {
     db::migrate(&pool).await?;
 
     let bind_addr = config.bind_addr;
-    let app = http::router(AppState::new(pool, config));
+    let state = AppState::new(pool, config);
+    if state.agents.client.is_none() {
+        tracing::warn!("AGENTS_TOKEN is not set: AI features answer 503 agents_unavailable");
+    }
+    // Runs left active by a previous process are followed again or failed.
+    let resumed = agents::recover(&state.db, &state.agents).await?;
+    if resumed > 0 {
+        tracing::info!(
+            resumed,
+            "following agent runs left running by the previous process"
+        );
+    }
+    let app = http::router(state);
 
     let listener = TcpListener::bind(bind_addr)
         .await

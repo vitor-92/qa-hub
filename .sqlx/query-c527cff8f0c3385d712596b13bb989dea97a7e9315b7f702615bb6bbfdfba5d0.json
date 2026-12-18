@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into agent_run_events (run_id, seq, type, payload, at)\n        values ($1, $2, $3, $4, coalesce($5, now()))\n        on conflict (run_id, seq) do nothing\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text",
+        "Jsonb",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c527cff8f0c3385d712596b13bb989dea97a7e9315b7f702615bb6bbfdfba5d0"
+}

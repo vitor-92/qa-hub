@@ -2,6 +2,7 @@
 //! async functions. Queries use the `sqlx::query!` family, so every statement
 //! is checked against the real schema at compile time.
 
+pub mod agent_runs;
 pub mod audit;
 pub mod projects;
 pub mod sessions;

@@ -401,6 +401,565 @@
         ]
       }
     },
+    "/v1/workspaces/{workspace_id}/agent-runs": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "List the agent runs of a workspace, newest first.",
+        "operationId": "list_agent_runs",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "task",
+            "in": "query",
+            "description": "Tasks, e.g. `audit-repository`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Statuses, e.g. `queued,running`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "repository",
+            "in": "query",
+            "description": "Only runs on this GitHub repository (any case, with or without `.git`).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "From 1. Default 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "1 to 100. Default 20.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of runs, without input or output",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed query string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown filter value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Start an agent run. The run is created, handed to the agents service and\nfollowed in the background; watch it on `/events`.",
+        "operationId": "start_agent_run",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAgentRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Run started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRun"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not run agents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown task or provider, or input that does not fit the task; repository tasks accept only GitHub URLs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The workspace has as many runs in progress as allowed (`too_many_runs`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The agents service is not configured or not reachable (`agents_unavailable`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/agent-runs/{run_id}": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "An agent run with its input and output.",
+        "operationId": "get_agent_run",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Agent run id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRun"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/agent-runs/{run_id}/cancel": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Cancel a queued or running run. The agents service stops it and the run\nends as `cancelled`; when the agents service no longer runs it, it is\nmarked cancelled at once.",
+        "operationId": "cancel_agent_run",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Agent run id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Cancellation requested; the run as it is now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRun"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not run agents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The run has already finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/agent-runs/{run_id}/events": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Live progress of a run as server-sent events.",
+        "description": "Sends every stored event after `Last-Event-ID` as `progress` events (the\nSSE `id` is the event's `seq`), then live ones as they arrive, then one\n`done` event whose data is the run summary, and closes. A comment is sent\nevery 15 seconds while nothing happens. Close the `EventSource` on `done`,\nor it reconnects and receives `done` again.",
+        "operationId": "stream_agent_run_events",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Agent run id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "description": "Resume after this event",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`text/event-stream`: `progress` events carrying an `AgentRunEvent`, then `done` carrying an `AgentRunSummary`",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunEvent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/agents/providers": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "The providers of the agents service and whether each can run now.",
+        "operationId": "list_agent_providers",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Providers; in demo mode only `replay`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgentProvider"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The agents service is not configured or not reachable (`agents_unavailable`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/v1/workspaces/{workspace_id}/members": {
       "get": {
         "tags": [
@@ -1043,6 +1602,134 @@
           },
           "422": {
             "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/agent-runs/{run_id}/save-cases": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Save generated test cases to the library of a project. The selected cases\nare created as drafts with `source = ai` and `source_meta` naming the run,\nin one transaction: all of them or none.",
+        "operationId": "save_generated_cases",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "description": "Workspace id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project whose library receives the cases",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "A succeeded run of `generate-test-cases` or `design-tests-from-repository`",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveGeneratedCasesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Cases created, in the order selected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveGeneratedCasesResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller may not write tests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace, project or run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The run did not succeed or does not generate cases, or the project is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown or repeated index, an unknown folder, or an edited case that breaks a rule",
             "content": {
               "application/json": {
                 "schema": {
@@ -3230,6 +3917,419 @@
           }
         }
       },
+      "AgentProvider": {
+        "type": "object",
+        "description": "A provider the agents service can run tasks on.",
+        "required": [
+          "id",
+          "label",
+          "available",
+          "detail",
+          "repository_access",
+          "subagents"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "Whether it can run now (signed in, model pulled…)."
+          },
+          "detail": {
+            "type": "string",
+            "description": "Version detected, or why it is unavailable."
+          },
+          "id": {
+            "type": "string",
+            "example": "claude-code"
+          },
+          "label": {
+            "type": "string",
+            "example": "Claude Code (Agent SDK)"
+          },
+          "repository_access": {
+            "type": "boolean",
+            "description": "Can run repository tasks."
+          },
+          "subagents": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AgentRun": {
+        "type": "object",
+        "description": "A run with its input and, once it succeeded, its output.",
+        "required": [
+          "id",
+          "workspace_id",
+          "task",
+          "provider",
+          "status",
+          "label",
+          "input",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentRunError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "input": {
+            "type": "object",
+            "description": "The task input that was sent, as the agents service defines it."
+          },
+          "label": {
+            "type": "string"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Model reported by the provider, e.g. `claude-sonnet-4-5` or `replay`."
+          },
+          "output": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The validated task output: a `TestCaseSet`, `RepoAudit`, `TestPlan` or\n`TestDocument` (with `markdown`). Model-written text: render it as\ntext, never as HTML."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "example": "claude-code"
+          },
+          "repository_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "static_analysis": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Deterministic facts from `qa-analyze` for repository tasks:\n`{ status: \"ok\", facts }`, or `{ status, reason }` when unavailable."
+          },
+          "status": {
+            "$ref": "#/components/schemas/AgentRunStatus"
+          },
+          "task": {
+            "$ref": "#/components/schemas/AgentTask"
+          },
+          "turns": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "usage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentRunUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "AgentRunError": {
+        "type": "object",
+        "description": "Why a run failed or was refused.",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "`interrupted`, `agents_unreachable`, `max_turns`, `timeout`,\n`invalid_output`, `validation_failed`…"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "AgentRunEvent": {
+        "type": "object",
+        "description": "One progress event, as sent in the `data` of an SSE `progress` event.",
+        "required": [
+          "seq",
+          "type",
+          "payload",
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "object",
+            "description": "The event as the agents service sent it: `{ type, message }`,\n`{ type, tool, summary }`, `{ type, text }`…"
+          },
+          "seq": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1, 2, 3… Also the SSE event id, sent back as `Last-Event-ID`."
+          },
+          "type": {
+            "type": "string",
+            "description": "`status`, `text`, `tool`, `subagent` or `denied`."
+          }
+        }
+      },
+      "AgentRunPage": {
+        "type": "object",
+        "description": "One page of runs, newest first.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "per_page"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentRunSummary"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "per_page": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AgentRunStatus": {
+        "type": "string",
+        "description": "Lifecycle of a run. `queued` and `running` are active; the others are final.",
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "AgentRunSummary": {
+        "type": "object",
+        "description": "A row of the run list.",
+        "required": [
+          "id",
+          "task",
+          "provider",
+          "status",
+          "label",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentRunError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "description": "The requirement's title, the document's title or the repository."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "description": "`claude-code`, `codex`, `ollama` or `replay`: the provider that ran it.",
+            "example": "claude-code"
+          },
+          "reliability_score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The 0-100 score of a succeeded audit."
+          },
+          "repository_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`https://github.com/owner/repo` in lower case, for repository tasks."
+          },
+          "status": {
+            "$ref": "#/components/schemas/AgentRunStatus"
+          },
+          "task": {
+            "$ref": "#/components/schemas/AgentTask"
+          }
+        }
+      },
+      "AgentRunUsage": {
+        "type": "object",
+        "description": "What the run spent, as the provider reported it.",
+        "properties": {
+          "cost_usd": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "The provider's own estimate. `0` for replayed runs."
+          },
+          "input_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "output_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "AgentTask": {
+        "type": "string",
+        "description": "An AI task the API may start. Mirrors the agents service's task ids.",
+        "enum": [
+          "generate-test-cases",
+          "design-tests-from-repository",
+          "audit-repository",
+          "plan-test-gaps",
+          "write-test-documentation"
+        ]
+      },
+      "AuditRepositoryInput": {
+        "type": "object",
+        "description": "Input of `audit-repository`.",
+        "required": [
+          "repository"
+        ],
+        "properties": {
+          "coverageReport": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text of an lcov, Cobertura, JaCoCo, Go or Istanbul report, up to 1.5 MiB."
+          },
+          "focus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Area to look at more closely. Up to 500 characters."
+          },
+          "repository": {
+            "$ref": "#/components/schemas/RepositoryInput"
+          }
+        },
+        "additionalProperties": false
+      },
       "AuthResponse": {
         "type": "object",
         "required": [
@@ -3368,6 +4468,86 @@
           },
           "type": {
             "$ref": "#/components/schemas/CaseType"
+          }
+        }
+      },
+      "CaseEdits": {
+        "type": "object",
+        "description": "Changes a reviewer made to a generated case before saving it. Omitted\nfields keep the generated value.",
+        "properties": {
+          "labels": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Replaces the generated labels."
+          },
+          "objective": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preconditions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The whole preconditions text."
+          },
+          "priority": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Priority"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "description": "Replaces the generated steps."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CaseSelection": {
+        "type": "object",
+        "description": "One generated case to save.",
+        "required": [
+          "index"
+        ],
+        "properties": {
+          "edits": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CaseEdits",
+                "description": "Changes made while reviewing it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "index": {
+            "type": "integer",
+            "description": "Position of the case in the run's `output.testCases`, from 0.",
+            "minimum": 0
           }
         }
       },
@@ -3536,6 +4716,54 @@
           }
         }
       },
+      "DesignTestsFromRepositoryInput": {
+        "type": "object",
+        "description": "Input of `design-tests-from-repository`.",
+        "required": [
+          "repository"
+        ],
+        "properties": {
+          "language": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxCases": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "3 to 60. Default 25.",
+            "minimum": 0
+          },
+          "repository": {
+            "$ref": "#/components/schemas/RepositoryInput"
+          },
+          "scope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Feature, directory or file to focus on. Up to 500 characters."
+          }
+        },
+        "additionalProperties": false
+      },
+      "DocumentKind": {
+        "type": "string",
+        "description": "Kind of test document.",
+        "enum": [
+          "test_plan",
+          "test_strategy",
+          "release_test_report"
+        ]
+      },
       "ErrorBody": {
         "type": "object",
         "description": "Error envelope returned by every endpoint.",
@@ -3589,6 +4817,46 @@
             "example": "must be a valid email address"
           }
         }
+      },
+      "GenerateTestCasesInput": {
+        "type": "object",
+        "description": "Input of `generate-test-cases`.",
+        "required": [
+          "requirement"
+        ],
+        "properties": {
+          "context": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Product or domain context, up to 10,000 characters."
+          },
+          "language": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxCases": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "3 to 60. Default 20.",
+            "minimum": 0
+          },
+          "requirement": {
+            "type": "string",
+            "description": "User story, acceptance criteria or spec excerpt. 20 to 30,000 characters."
+          }
+        },
+        "additionalProperties": false
       },
       "Health": {
         "type": "object",
@@ -3729,6 +4997,14 @@
             "type": "string"
           }
         }
+      },
+      "Language": {
+        "type": "string",
+        "description": "Language of generated cases and documents.",
+        "enum": [
+          "en",
+          "pt-BR"
+        ]
       },
       "Link": {
         "type": "object",
@@ -3874,6 +5150,31 @@
           "manage_workspace"
         ]
       },
+      "PlanTestGapsInput": {
+        "type": "object",
+        "description": "Input of `plan-test-gaps`.",
+        "required": [
+          "repository",
+          "audit"
+        ],
+        "properties": {
+          "audit": {
+            "type": "object",
+            "description": "The output of an `audit-repository` run for the same repository."
+          },
+          "capacity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Team capacity, e.g. \"two engineers, half time, 4 weeks\". Up to 300 characters."
+          },
+          "repository": {
+            "$ref": "#/components/schemas/RepositoryInput"
+          }
+        },
+        "additionalProperties": false
+      },
       "Priority": {
         "type": "string",
         "description": "How much a failure of this case would hurt. Sorted from most to least\nimportant, which is also the database enum's order.",
@@ -3963,6 +5264,34 @@
           }
         }
       },
+      "RepositoryInput": {
+        "type": "object",
+        "description": "A public GitHub repository. Local paths are never accepted from the web.",
+        "required": [
+          "kind",
+          "url"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Always `github`.",
+            "example": "github"
+          },
+          "ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Branch or tag; the default branch when omitted."
+          },
+          "url": {
+            "type": "string",
+            "description": "`https://github.com/<owner>/<repo>`.",
+            "example": "https://github.com/acme/shop"
+          }
+        },
+        "additionalProperties": false
+      },
       "RestoreVersionRequest": {
         "type": "object",
         "required": [
@@ -3987,6 +5316,70 @@
           "viewer"
         ]
       },
+      "SaveGeneratedCasesRequest": {
+        "type": "object",
+        "required": [
+          "cases"
+        ],
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseSelection"
+            }
+          },
+          "folder_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Folder of the project to file the cases in; omit for the root."
+          }
+        }
+      },
+      "SaveGeneratedCasesResult": {
+        "type": "object",
+        "required": [
+          "created"
+        ],
+        "properties": {
+          "created": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedCase"
+            }
+          }
+        }
+      },
+      "SavedCase": {
+        "type": "object",
+        "description": "A library case created from a generated one.",
+        "required": [
+          "index",
+          "id",
+          "key",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "index": {
+            "type": "integer",
+            "description": "Position in the run's `output.testCases`.",
+            "minimum": 0
+          },
+          "key": {
+            "type": "string",
+            "example": "CHK-T24"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "Source": {
         "type": "string",
         "description": "Who wrote the case: a person, the AI Studio, or a CSV import.",
@@ -3995,6 +5388,44 @@
           "ai",
           "import"
         ]
+      },
+      "StartAgentRunRequest": {
+        "type": "object",
+        "description": "Start an AI task. `input` follows the task's input schema\n(`GenerateTestCasesInput`, `DesignTestsFromRepositoryInput`,\n`AuditRepositoryInput`, `PlanTestGapsInput`, `WriteTestDocumentationInput`).",
+        "required": [
+          "task",
+          "input"
+        ],
+        "properties": {
+          "input": {
+            "type": "object"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A name for the run list; derived from the input when omitted."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A project of the workspace the run is about. Optional."
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`claude-code` (default), `codex`, `ollama` or `replay`."
+          },
+          "task": {
+            "$ref": "#/components/schemas/AgentTask"
+          }
+        }
       },
       "Status": {
         "type": "string",
@@ -4221,6 +5652,7 @@
           "automation",
           "labels",
           "step_count",
+          "source",
           "version",
           "updated_at"
         ],
@@ -4268,6 +5700,10 @@
           },
           "priority": {
             "$ref": "#/components/schemas/Priority"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source",
+            "description": "`ai` for cases saved from an AI Studio run."
           },
           "status": {
             "$ref": "#/components/schemas/Status"
@@ -4665,6 +6101,53 @@
             "$ref": "#/components/schemas/Workspace"
           }
         }
+      },
+      "WriteTestDocumentationInput": {
+        "type": "object",
+        "description": "Input of `write-test-documentation`.",
+        "required": [
+          "kind",
+          "title",
+          "context"
+        ],
+        "properties": {
+          "audience": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who reads it. Up to 200 characters."
+          },
+          "context": {
+            "type": "string",
+            "description": "Product, release, scope, constraints. 20 to 30,000 characters."
+          },
+          "data": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Structured facts as a JSON object, up to 200,000 characters."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DocumentKind"
+          },
+          "locale": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "3 to 200 characters."
+          }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -4695,6 +6178,10 @@
     {
       "name": "test-cases",
       "description": "The test case library of a project: folders, cases, versions, bulk edits and CSV"
+    },
+    {
+      "name": "agents",
+      "description": "AI agent runs: start, follow over SSE, cancel, and save generated cases"
     }
   ]
 }

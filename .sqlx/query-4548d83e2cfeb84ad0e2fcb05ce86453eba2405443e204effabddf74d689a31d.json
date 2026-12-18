@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update agent_runs\n        set status = $2, output = $3, static_analysis = $4, error_code = $5, error_message = $6,\n            model = $7, input_tokens = $8, output_tokens = $9, cost_usd = $10, turns = $11,\n            duration_ms = $12, finished_at = now()\n        where id = $1 and status in ('queued', 'running')\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "agent_run_status",
+            "kind": {
+              "Enum": [
+                "queued",
+                "running",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            }
+          }
+        },
+        "Jsonb",
+        "Jsonb",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8",
+        "Float8",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4548d83e2cfeb84ad0e2fcb05ce86453eba2405443e204effabddf74d689a31d"
+}

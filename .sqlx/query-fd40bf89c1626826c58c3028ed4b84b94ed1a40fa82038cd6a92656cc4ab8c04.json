@@ -1,0 +1,211 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select r.id, r.project_id, r.task as \"task: AgentTask\", r.provider,\n               r.status as \"status: AgentRunStatus\", r.label, r.repository_url,\n               case when r.task = 'audit-repository' and jsonb_typeof(r.output -> 'reliabilityScore') = 'number'\n                    then (r.output ->> 'reliabilityScore')::numeric::int end as \"reliability_score?\",\n               r.error_code, r.error_message, r.created_by, u.name as \"created_by_name?\",\n               r.created_at, r.finished_at\n        from agent_runs r\n        left join users u on u.id = r.created_by\n        where r.workspace_id = $1\n          and (cardinality($2::text[]) = 0 or r.task::text = any($2))\n          and (cardinality($3::text[]) = 0 or r.status::text = any($3))\n          and ($4::uuid is null or r.project_id = $4)\n          and ($5::text is null or r.repository_url = $5)\n        order by r.created_at desc, r.id desc\n        limit $6 offset $7\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "task: AgentTask",
+        "type_info": {
+          "Custom": {
+            "name": "agent_task",
+            "kind": {
+              "Enum": [
+                "generate-test-cases",
+                "design-tests-from-repository",
+                "audit-repository",
+                "plan-test-gaps",
+                "write-test-documentation"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "task"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "status: AgentRunStatus",
+        "type_info": {
+          "Custom": {
+            "name": "agent_run_status",
+            "kind": {
+              "Enum": [
+                "queued",
+                "running",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "repository_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "repository_url"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "reliability_score?",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "error_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "error_code"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "error_message",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "error_message"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "created_by_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "agent_runs",
+            "name": "finished_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "fd40bf89c1626826c58c3028ed4b84b94ed1a40fa82038cd6a92656cc4ab8c04"
+}

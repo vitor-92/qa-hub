@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { jiraKeysOf } from "@/features/integrations/jira-status";
 import { WorkspaceUnavailable } from "@/features/settings/workspace-unavailable";
 import { CaseDetail } from "@/features/test-cases/case-detail";
 import { projectKeyOf } from "@/features/test-cases/case-key";
 import { ApiError } from "@/lib/api";
+import { fetchIntegrationsOrNull, fetchIssueStatusesOrEmpty } from "@/lib/api/integrations-server";
 import { fetchCase, fetchFolders, fetchMembers, fetchVersions } from "@/lib/api/server";
 import { loadActiveProject } from "@/lib/project/server";
 
@@ -47,11 +49,15 @@ export default async function TestCasePage({ params }: PageProps<"/tests/cases/[
     throw error;
   }
 
-  const [folders, members, versions] = await Promise.all([
+  const [folders, members, versions, integrations] = await Promise.all([
     fetchFolders(token, workspaceId, project.id),
     fetchMembers(token, workspaceId),
     fetchVersions(token, workspaceId, project.id, testCase.id),
+    fetchIntegrationsOrNull(token, workspaceId),
   ]);
+  const connected = Boolean(integrations?.atlassian);
+  const settings = integrations?.projects.find((candidate) => candidate.project_id === project.id);
+  const statuses = connected ? await fetchIssueStatusesOrEmpty(token, workspaceId, jiraKeysOf(testCase.links)) : [];
   const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
 
   return (
@@ -68,6 +74,9 @@ export default async function TestCasePage({ params }: PageProps<"/tests/cases/[
         versions={versions.map((version) => ({ ...version, createdLabel: when(version.created_at) }))}
         updatedLabel={when(testCase.updated_at)}
         canWrite={workspace.detail.permissions.includes("write_tests") && project.archived_at == null}
+        jira={
+          integrations ? { connected, testsReady: connected && Boolean(settings?.jira_tests_ready), statuses } : null
+        }
       />
     </>
   );

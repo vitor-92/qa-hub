@@ -14,3 +14,4 @@ Records are immutable once accepted; a later record supersedes an earlier one.
 | [0007](0007-test-case-versioning.md) | Test case versions as immutable snapshots, edits guarded by optimistic concurrency |
 | [0008](0008-evidence-storage.md) | Evidence behind a storage trait, served only through the API |
 | [0009](0009-agent-runs-through-the-api.md) | Agent runs go through the API, which stores them and streams them to the browser over SSE |
+| [0010](0010-integration-credentials.md) | Integration credentials encrypted at rest with AES-256-GCM, sites limited to Atlassian Cloud |

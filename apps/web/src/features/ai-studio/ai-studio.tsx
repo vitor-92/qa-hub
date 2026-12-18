@@ -183,7 +183,15 @@ export function AiStudio({
           {panel(
             docs,
             <DocsForm providers={providers} pending={starting} onSubmit={(request) => void start(request, docs)} />,
-            (run) => <DocResult run={run} />,
+            (run) => (
+              <DocResult
+                key={run.id}
+                run={run}
+                workspaceId={workspaceId}
+                defaultProjectId={defaultProjectId}
+                canWrite={canWrite}
+              />
+            ),
           )}
         </TabPanel>
       </div>

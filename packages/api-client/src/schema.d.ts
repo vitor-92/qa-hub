@@ -353,6 +353,287 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspace_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the workspace's documents, most recently changed first. */
+        get: operations["list"];
+        put?: never;
+        /** Create a document. */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/documents/from-cycle-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a release test report from a cycle report: the same Markdown as
+         *     the report's export, ready to edit and publish.
+         */
+        post: operations["create_from_cycle_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/documents/from-markdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Markdown as a new document, e.g. one generated in AI Studio. The
+         *     document is marked `source: ai`.
+         */
+        post: operations["create_from_markdown"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A document with its body. */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        /** Delete a document. Its Confluence page, if any, is left in place. */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        /** Edit a document. */
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/documents/{document_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a document to Confluence as storage format: a new page under the
+         *     project's configured space and parent page, or an update of the page
+         *     published before. When the page changed in Confluence since the last
+         *     publish, the request fails with `409 confluence_conflict` unless `force`
+         *     is set.
+         */
+        post: operations["publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The workspace's integrations and per-project settings. */
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/integrations/atlassian": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect the workspace to an Atlassian Cloud site. The credentials are
+         *     checked with Jira's `myself` first and stored only when they work; the
+         *     token is encrypted with AES-256-GCM and never returned.
+         */
+        post: operations["connect"];
+        /**
+         * Disconnect the workspace: the encrypted token is deleted. Project
+         *     settings and links already created stay.
+         */
+        delete: operations["disconnect"];
+        options?: never;
+        head?: never;
+        /**
+         * Change the site, account or token. The result is checked with `myself`
+         *     before it is stored, and the token is re-encrypted with the current key.
+         */
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/integrations/atlassian/confluence/spaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Confluence spaces the connected account can see. */
+        get: operations["confluence_spaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/integrations/atlassian/jira/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Jira projects the connected account can see. */
+        get: operations["jira_projects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/integrations/atlassian/jira/projects/{project_key}/issue-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issue types that can be created in a Jira project (sub-tasks left out). */
+        get: operations["jira_issue_types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/integrations/atlassian/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the stored credentials with Jira's `myself`. The outcome is saved
+         *     on the connection: a failure answers 200 with `status: failing` and the
+         *     reason in `last_check_error`.
+         */
+        post: operations["test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/integrations/jira/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The live status, category and assignee of Jira issues, for the chips on
+         *     case and execution pages. Answers come from a 60-second cache per
+         *     workspace before Jira is asked; unknown keys come back with
+         *     `found: false`.
+         */
+        get: operations["issue_statuses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/integrations/jira/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The issue picker: issues whose summary matches the words, or whose key
+         *     is the one typed, newest first (at most 20).
+         */
+        get: operations["search_issues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/integrations/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set where a project files Jira issues and publishes Confluence pages.
+         *     The choices come from the Jira and Confluence listings; they are stored
+         *     as given.
+         */
+        put: operations["project_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspace_id}/members": {
         parameters: {
             query?: never;
@@ -584,6 +865,47 @@ export interface paths {
          *     `source_meta.duplicated_from`.
          */
         post: operations["duplicate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/jira-issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Push a test case to Jira as an issue of the project's test issue type,
+         *     with its steps as a table and a remote link back; the issue is linked
+         *     on the case. A second push needs `force: true`.
+         */
+        post: operations["push_case"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/cases/{case_id}/jira-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link an existing Jira issue to a test case. The issue must exist; its
+         *     summary becomes the link's title, and the case gets a new version.
+         */
+        post: operations["link_case_issue"];
         delete?: never;
         options?: never;
         head?: never;
@@ -915,6 +1237,29 @@ export interface paths {
          *     `manage_cycles`.
          */
         delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/projects/{project_id}/executions/{execution_id}/jira-bug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * File a Jira bug from the execution's latest attempt: the bug report as
+         *     the description (steps table, expected vs actual, environment), the
+         *     attempt's evidence as attachments, a remote link back to the execution,
+         *     and the issue recorded as a defect of the execution. A second bug for
+         *     the same attempt needs `force: true`.
+         */
+        post: operations["create_bug"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1312,6 +1657,32 @@ export interface components {
         AssigneeCounts: components["schemas"]["GroupCounts"] & {
             assignee?: components["schemas"]["UserRef"] | null;
         };
+        /**
+         * @description The workspace's Atlassian connection. The API token is never returned:
+         *     `token_hint` shows its last four characters at most.
+         */
+        AtlassianConnection: {
+            /** @example qa@acme.com */
+            account_email: string;
+            /** @description The account's display name, from the last successful check. */
+            account_name: string;
+            /** @example https://acme.atlassian.net */
+            base_url: string;
+            connected_by?: components["schemas"]["UserRef"] | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Why the last check failed; `null` when it passed. */
+            last_check_error?: string | null;
+            /** Format: date-time */
+            last_checked_at?: string | null;
+            status: components["schemas"]["ConnectionStatus"];
+            /** @example •••• 9f3a */
+            token_hint: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
         /** @description Input of `audit-repository`. */
         AuditRepositoryInput: {
             /** @description Text of an lcov, Cobertura, JaCoCo, Go or Istanbul report, up to 1.5 MiB. */
@@ -1488,6 +1859,30 @@ export interface components {
          * @enum {string}
          */
         ChangeKind: "created" | "edited" | "restored" | "imported" | "bulk_edited";
+        /** @description A Confluence space, for the settings dropdown. */
+        ConfluenceSpace: {
+            id: string;
+            /** @example QA */
+            key: string;
+            name: string;
+        };
+        /** @description Credentials of an Atlassian Cloud site. */
+        ConnectAtlassianRequest: {
+            /** @description An API token from id.atlassian.com. Stored encrypted, never returned. */
+            api_token: string;
+            /**
+             * @description `https://<your-site>.atlassian.net`.
+             * @example https://acme.atlassian.net
+             */
+            base_url: string;
+            /** @description The Atlassian account the token belongs to. */
+            email: string;
+        };
+        /**
+         * @description The result of the last connection check.
+         * @enum {string}
+         */
+        ConnectionStatus: "connected" | "failing";
         CoverageReport: {
             /** @description Failing first, then uncovered, then passing. */
             requirements: components["schemas"]["Requirement"][];
@@ -1534,6 +1929,16 @@ export interface components {
             /** @description Default `planned`. */
             status?: components["schemas"]["CycleStatus"];
         };
+        /** @description A new document. */
+        CreateDocumentRequest: {
+            /** @description Markdown. */
+            body?: string;
+            kind?: components["schemas"]["DocKind"];
+            /** Format: uuid */
+            project_id?: string | null;
+            /** @example Release 2.3 test plan */
+            title: string;
+        };
         CreateFolderRequest: {
             /**
              * @description 1 to 120 characters, without `/`.
@@ -1545,6 +1950,17 @@ export interface components {
              * @description Parent folder; omit or `null` for a top-level folder.
              */
             parent_id?: string | null;
+        };
+        /** @description Options of a bug filed from an execution. */
+        CreateJiraBugRequest: {
+            /** @description File another bug even though one exists for this attempt. */
+            force?: boolean;
+            /** @description Added to the `qa-hub` label; no spaces. */
+            labels?: string[];
+            /** @description A Jira priority name, e.g. `High`. */
+            priority?: string | null;
+            /** @description Replaces the suggested summary (the bug report's title). */
+            summary?: string | null;
         };
         CreateProjectRequest: {
             description?: string;
@@ -1591,6 +2007,21 @@ export interface components {
         CreateWorkspaceRequest: {
             /** @example Payments Squad */
             name: string;
+        };
+        /** @description The bug QA Hub filed. */
+        CreatedJiraBug: {
+            /** @description Evidence files left out, larger than the attachment cap. */
+            attachments_skipped: string[];
+            /** @description Evidence files of the attempt attached to the issue. */
+            attachments_uploaded: number;
+            /** @description The execution with the new defect link. */
+            execution: components["schemas"]["TestExecution"];
+            issue: components["schemas"]["JiraIssueRef"];
+            /**
+             * @description Steps that failed after the issue was created (an attachment, the
+             *     remote link); the issue exists regardless.
+             */
+            warnings: string[];
         };
         /** @description A cycle's place in the trend. */
         CyclePoint: {
@@ -1677,6 +2108,18 @@ export interface components {
             /** @description Feature, directory or file to focus on. Up to 500 characters. */
             scope?: string | null;
         };
+        /**
+         * @description What a document in Docs is.
+         * @enum {string}
+         */
+        DocKind: "test_plan" | "test_strategy" | "release_test_report" | "other";
+        /** @description A document with its Markdown body. */
+        Document: components["schemas"]["DocumentSummary"] & {
+            /** @description Markdown (GitHub flavour). */
+            body: string;
+            /** @description Where it came from, e.g. the cycle or the AI run. */
+            source_meta?: Record<string, never> | null;
+        };
         /** @description Information read out of a valid document. */
         DocumentDetails: {
             /**
@@ -1733,11 +2176,93 @@ export interface components {
             /** @description The state. */
             uf: components["schemas"]["Uf"];
         };
+        /** @description The cycle whose report becomes a document. */
+        DocumentFromCycleRequest: {
+            /**
+             * @description Cycle id, or its key such as `CHK-C3`.
+             * @example CHK-C3
+             */
+            cycle_id: string;
+            /** Format: uuid */
+            project_id: string;
+        };
+        /** @description Markdown produced elsewhere, such as a document AI Studio generated. */
+        DocumentFromMarkdownRequest: {
+            kind?: components["schemas"]["DocKind"];
+            /** @description The whole document. */
+            markdown: string;
+            /** Format: uuid */
+            project_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The agent run that produced it, kept in `source_meta`.
+             */
+            source_run_id?: string | null;
+            /** @description Defaults to the first `#` or `##` heading, then to "Untitled document". */
+            title?: string | null;
+        };
         /**
          * @description Kind of test document.
          * @enum {string}
          */
         DocumentKind: "test_plan" | "test_strategy" | "release_test_report";
+        /** @description The project a document belongs to. */
+        DocumentProject: {
+            /** Format: uuid */
+            id: string;
+            /** @example CHK */
+            key: string;
+        };
+        /**
+         * @description Where a document came from.
+         * @enum {string}
+         */
+        DocumentSource: "manual" | "cycle_report" | "ai";
+        /** @description A document without its body, for lists. */
+        DocumentSummary: {
+            /** Format: date-time */
+            created_at: string;
+            created_by?: components["schemas"]["UserRef"] | null;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["DocKind"];
+            project?: components["schemas"]["DocumentProject"] | null;
+            source: components["schemas"]["DocumentSource"];
+            sync: components["schemas"]["DocumentSync"];
+            /** @example Release 2.3 test plan */
+            title: string;
+            /** Format: date-time */
+            updated_at: string;
+            updated_by?: components["schemas"]["UserRef"] | null;
+            /**
+             * Format: int32
+             * @description Send it back when updating; every edit increments it.
+             */
+            version: number;
+        };
+        /** @description The document's Confluence page and when it was last published. */
+        DocumentSync: {
+            /** @description Why the last publish failed; `null` after a success. */
+            last_error?: string | null;
+            page_id?: string | null;
+            /** @description Where the page opens in Confluence. */
+            page_url?: string | null;
+            /** Format: date-time */
+            published_at?: string | null;
+            published_by?: components["schemas"]["UserRef"] | null;
+            /**
+             * Format: int32
+             * @description The document version last published.
+             */
+            published_version?: number | null;
+            /**
+             * Format: int32
+             * @description The page's version number in Confluence after that publish.
+             */
+            remote_version?: number | null;
+            space_id?: string | null;
+            state: components["schemas"]["SyncState"];
+        };
         /** @description A name and value describing where the test ran. */
         EnvironmentEntry: {
             name: string;
@@ -2114,6 +2639,20 @@ export interface components {
             title: string;
         };
         /**
+         * @description The Integrations page: the Atlassian connection and every active
+         *     project's settings.
+         */
+        IntegrationsOverview: {
+            atlassian?: components["schemas"]["AtlassianConnection"] | null;
+            /**
+             * @description The server accepts any http(s) site URL (a test-only setting). When
+             *     `false`, only `https://<site>.atlassian.net` is accepted.
+             */
+            custom_base_url_allowed: boolean;
+            /** @description One entry per active project, configured or not. */
+            projects: components["schemas"]["ProjectIntegrationSettings"][];
+        };
+        /**
          * @description Why a value is not valid. `code` is stable; clients translate it.
          * @enum {string}
          */
@@ -2135,6 +2674,57 @@ export interface components {
             position?: number | null;
             /** @description `unknown_code`: the code found in the input. */
             unknown_code?: string | null;
+        };
+        /** @description A Jira issue type chosen for a project. */
+        IssueTypeRef: {
+            /** @example 10004 */
+            id: string;
+            /** @example Bug */
+            name: string;
+        };
+        /** @description A Jira issue QA Hub created. */
+        JiraIssueRef: {
+            id: string;
+            /** @example PAY-124 */
+            key: string;
+            url: string;
+        };
+        /** @description The live state of a Jira issue, for status chips. */
+        JiraIssueStatus: {
+            assignee?: string | null;
+            /** @description Colors the chip: to do, in progress, done. */
+            category: components["schemas"]["StatusCategory"];
+            /**
+             * @description `false` when Jira has no such issue, or the account cannot see it;
+             *     the other fields are then empty.
+             */
+            found: boolean;
+            /** @example Bug */
+            issue_type: string;
+            /** @example PAY-123 */
+            key: string;
+            /**
+             * @description The status name, e.g. `In Review`.
+             * @example In Progress
+             */
+            status: string;
+            summary: string;
+            /** @description Where the issue opens in Jira. */
+            url: string;
+        };
+        /** @description A Jira issue type, for the settings dropdowns. */
+        JiraIssueType: {
+            description?: string | null;
+            id: string;
+            /** @example Bug */
+            name: string;
+        };
+        /** @description A Jira project, for the settings dropdown. */
+        JiraProject: {
+            id: string;
+            /** @example PAY */
+            key: string;
+            name: string;
         };
         /**
          * @description Group the generator is listed under.
@@ -2185,6 +2775,17 @@ export interface components {
              */
             ref: string;
             title?: string;
+        };
+        /** @description An existing Jira issue to link to a case. */
+        LinkJiraIssueRequest: {
+            /** @example PAY-123 */
+            key: string;
+            /**
+             * Format: int32
+             * @description The case version the link was chosen on; when sent and no longer
+             *     current, `409 version_conflict`.
+             */
+            version?: number | null;
         };
         /**
          * @description What a link points at.
@@ -2327,6 +2928,63 @@ export interface components {
             /** Format: uuid */
             workspace_id: string;
         };
+        /** @description Where a project files Jira issues and publishes Confluence pages. */
+        ProjectIntegrationSettings: {
+            /** @description The page new documents are published under; `null` for the space root. */
+            confluence_parent_page_id?: string | null;
+            /** @description Documents of this project can be published. */
+            confluence_ready: boolean;
+            confluence_space?: components["schemas"]["SpaceRef"] | null;
+            jira_bug_issue_type?: components["schemas"]["IssueTypeRef"] | null;
+            /** @description Bugs can be filed from this project's executions. */
+            jira_bugs_ready: boolean;
+            /**
+             * @description The Jira project issues are created in.
+             * @example PAY
+             */
+            jira_project_key?: string | null;
+            jira_test_issue_type?: components["schemas"]["IssueTypeRef"] | null;
+            /** @description Test cases can be pushed to Jira. */
+            jira_tests_ready: boolean;
+            /** Format: uuid */
+            project_id: string;
+            /** @example CHK */
+            project_key: string;
+            project_name: string;
+        };
+        /**
+         * @description Where a project files Jira issues and publishes Confluence pages. The
+         *     whole set is replaced; `null` clears a setting.
+         */
+        ProjectSettingsRequest: {
+            /** @description Numeric page id; `null` publishes at the space's root. */
+            confluence_parent_page_id?: string | null;
+            confluence_space?: components["schemas"]["SpaceRef"] | null;
+            jira_bug_issue_type?: components["schemas"]["IssueTypeRef"] | null;
+            /** @example PAY */
+            jira_project_key?: string | null;
+            jira_test_issue_type?: components["schemas"]["IssueTypeRef"] | null;
+        };
+        /** @description Options of a publish. */
+        PublishDocumentRequest: {
+            /**
+             * @description Overwrite the page even though someone edited it in Confluence since
+             *     the last publish.
+             */
+            force?: boolean;
+        };
+        /** @description Options of a push. */
+        PushCaseRequest: {
+            /** @description Create another issue even though the case was pushed before. */
+            force?: boolean;
+        };
+        /** @description The issue a case was pushed to. */
+        PushedCase: {
+            /** @description The case with the link to the new issue. */
+            case: components["schemas"]["TestCase"];
+            issue: components["schemas"]["JiraIssueRef"];
+            warnings: string[];
+        };
         /** @description Changes to the current attempt's result. Omitted fields keep their value. */
         RecordResultRequest: {
             comment?: string | null;
@@ -2433,6 +3091,13 @@ export interface components {
          * @enum {string}
          */
         Source: "manual" | "ai" | "import";
+        /** @description A Confluence space chosen for a project. */
+        SpaceRef: {
+            /** @example 98304 */
+            id: string;
+            /** @example QA */
+            key: string;
+        };
         /**
          * @description Start an AI task. `input` follows the task's input schema
          *     (`GenerateTestCasesInput`, `DesignTestsFromRepositoryInput`,
@@ -2456,6 +3121,11 @@ export interface components {
          * @enum {string}
          */
         Status: "draft" | "ready" | "deprecated";
+        /**
+         * @description Jira's status categories, which color a status chip.
+         * @enum {string}
+         */
+        StatusCategory: "to_do" | "in_progress" | "done" | "unknown";
         /** @description How many executions are in each status. */
         StatusCounts: {
             /** Format: int64 */
@@ -2494,6 +3164,11 @@ export interface components {
          * @enum {string}
          */
         StepStatus: "not_run" | "passed" | "failed" | "blocked" | "skipped";
+        /**
+         * @description Where a document stands against its Confluence page.
+         * @enum {string}
+         */
+        SyncState: "not_published" | "published" | "outdated";
         /** @description A test case with its steps and links. */
         TestCase: {
             /**
@@ -2784,6 +3459,15 @@ export interface components {
          */
         Uf: "AC" | "AL" | "AP" | "AM" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MT" | "MS" | "MG" | "PA" | "PB" | "PR" | "PE" | "PI" | "RJ" | "RN" | "RS" | "RO" | "RR" | "SC" | "SP" | "SE" | "TO";
         /**
+         * @description Changes to the connection. Omitted fields keep their value; a new token
+         *     replaces the stored one.
+         */
+        UpdateAtlassianRequest: {
+            api_token?: string | null;
+            base_url?: string | null;
+            email?: string | null;
+        };
+        /**
          * @description Changes to a cycle. Omitted fields keep their value; `null` clears the
          *     optional ones.
          */
@@ -2802,6 +3486,23 @@ export interface components {
             /** @description `YYYY-MM-DD`; `null` clears it. */
             planned_start?: string | null;
             status?: components["schemas"]["CycleStatus"] | null;
+        };
+        /** @description Changes to a document; omitted fields keep their value. */
+        UpdateDocumentRequest: {
+            body?: string | null;
+            kind?: components["schemas"]["DocKind"] | null;
+            /**
+             * Format: uuid
+             * @description `null` makes it a workspace-wide document.
+             */
+            project_id?: string | null;
+            title?: string | null;
+            /**
+             * Format: int32
+             * @description The version the change was made on; when it is no longer current the
+             *     update is refused with `409 version_conflict`.
+             */
+            version: number;
         };
         UpdateExecutionRequest: {
             /**
@@ -3982,6 +4683,1522 @@ export interface operations {
             };
             /** @description Workspace not found or caller is not a member */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                /** @description Kinds, comma-separated, e.g. `test_plan,test_strategy`. */
+                kind?: string;
+                /** @description Only documents of this project. */
+                project_id?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Documents without their bodies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSummary"][];
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unknown kind */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDocumentRequest"];
+            };
+        };
+        responses: {
+            /** @description The new document */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_from_cycle_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentFromCycleRequest"];
+            };
+        };
+        responses: {
+            /** @description The new document */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_from_markdown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentFromMarkdownRequest"];
+            };
+        };
+        responses: {
+            /** @description The new document */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Document id */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or document not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Document id */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or document not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Document id */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDocumentRequest"];
+            };
+        };
+        responses: {
+            /** @description The document after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or document not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The document changed since `version` (`version_conflict`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Document id */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishDocumentRequest"];
+            };
+        };
+        responses: {
+            /** @description The document with its sync state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or document not found, or the parent page or space is gone (`confluence_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The page changed in Confluence (`confluence_conflict`), or no project with a Confluence space (`integration_not_configured`), or Atlassian is not connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Confluence rejected the page (`confluence_validation`), e.g. a title already used in the space */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Confluence is rate limiting (`confluence_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Confluence refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Connections (secrets masked) and project settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationsOverview"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server (`integrations_disabled`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    connect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectAtlassianRequest"];
+            };
+        };
+        responses: {
+            /** @description Connected */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtlassianConnection"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage integrations */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Already connected; change it with PATCH */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input, e.g. a site that is not `https://*.atlassian.net` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Atlassian refused the credentials (`jira_unauthorized`) or could not be reached (`jira_unreachable`) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage integrations */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not connected (`integration_not_connected`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAtlassianRequest"];
+            };
+        };
+        responses: {
+            /** @description The connection after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtlassianConnection"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage integrations */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not connected (`integration_not_connected`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Atlassian refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    confluence_spaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Spaces */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfluenceSpace"][];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage integrations */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found, or Confluence answered not found (`confluence_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Confluence is rate limiting (`confluence_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Confluence refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    jira_projects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Jira projects, by key */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JiraProject"][];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage integrations */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found, or Jira answered not found (`jira_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    jira_issue_types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Jira project key, e.g. `PAY` */
+                project_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Issue types */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JiraIssueType"][];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage integrations */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or Jira project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not a Jira project key */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The connection with the result of the check */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtlassianConnection"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage integrations */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not connected, or the stored token cannot be decrypted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    issue_statuses: {
+        parameters: {
+            query: {
+                /** @description Comma-separated issue keys, at most 50, e.g. `PAY-1,PAY-7`. */
+                keys: string;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One entry per distinct key, in the order asked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JiraIssueStatus"][];
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not connected (`integration_not_connected`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A malformed key, or too many */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    search_issues: {
+        parameters: {
+            query: {
+                /** @description Words of the summary, or an issue key. */
+                q: string;
+                /** @description Search only the Jira project configured for this QA Hub project. */
+                project_id?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Matching issues */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JiraIssueStatus"][];
+                };
+            };
+            /** @description Malformed query string */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found, or Jira answered not found (`jira_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira rejected the query (`jira_validation`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    project_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description QA Hub project id */
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description The project's settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectIntegrationSettings"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not manage integrations */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5226,6 +7443,230 @@ export interface operations {
             };
             /** @description The project is archived */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    push_case: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushCaseRequest"];
+            };
+        };
+        responses: {
+            /** @description The issue was created and linked */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushedCase"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or case not found, or Jira answered not found (`jira_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Already pushed (`jira_issue_exists`), Jira not connected or not configured, or the project is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira rejected a field (`jira_validation`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    link_case_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Test case id, or its key such as `CHK-T12` */
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkJiraIssueRequest"];
+            };
+        };
+        responses: {
+            /** @description The case with the link */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestCase"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not write tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project, case or Jira issue (`jira_not_found`) not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The case changed (`version_conflict`), the project is archived, or Jira is not connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not an issue key, or too many links */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6763,6 +9204,118 @@ export interface operations {
             };
             /** @description The project or the cycle is archived */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_bug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace id */
+                workspace_id: string;
+                /** @description Project id */
+                project_id: string;
+                /** @description Execution id */
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateJiraBugRequest"];
+            };
+        };
+        responses: {
+            /** @description The issue was created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedJiraBug"];
+                };
+            };
+            /** @description Malformed request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Caller may not execute tests */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Workspace, project or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A bug exists for this attempt (`jira_bug_exists`), no result yet, Jira not connected or not configured for the project, or the cycle is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Invalid input, or Jira rejected a field (`jira_validation`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira is rate limiting (`jira_rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Jira refused the credentials or could not be reached */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Integrations are turned off on this server */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -12,10 +12,11 @@ repository to find what is not tested, judging whether the existing tests can
 be trusted, and turning requirements or code into executable test cases.
 
 > Status: foundation, the AI layer with AI Studio and Repo Quality in the
-> app, and test management (case library, test cycles, executions with
-> evidence and reports) are in place (see
-> [what works today](#what-works-today)). Test data in the app and the
-> Atlassian integrations are next; see the [roadmap](docs/roadmap.md).
+> app, test management (case library, test cycles, executions with evidence
+> and reports), and Jira and Confluence with a Docs module are in place (see
+> [what works today](#what-works-today)). The Atlassian integrations are
+> verified against a mock Atlassian server, not a live site yet. Test data in
+> the app is next; see the [roadmap](docs/roadmap.md).
 
 | | |
 |---|---|
@@ -50,6 +51,10 @@ be trusted, and turning requirements or code into executable test cases.
   step from the keyboard, attach screenshots, link defects, and read the
   pass rate, trends, requirement coverage and flaky cases in the reports
   (details [below](#test-cycles-and-reports)).
+- **Jira, Confluence and Docs**: Jira bugs from failed executions with their
+  evidence, live Jira status on cases and executions, and test documents
+  written in QA Hub and published to Confluence (details
+  [below](#jira-confluence-and-docs)).
 - **Workspace administration** in the web app, in English and Brazilian
   Portuguese: switch and create workspaces, add members, change roles, remove
   members or leave, create, rename, archive and restore projects. Actions a
@@ -80,7 +85,8 @@ See [docs/agents.md](docs/agents.md#evals).
   questions; untick what you do not want and save the rest to a folder. Saved
   cases are drafts marked **AI**, and each points back to the run that wrote
   it. A Documentation tab writes a test plan, strategy or release report as
-  Markdown to copy or download.
+  Markdown to copy, download or save to Docs, where it can be edited and
+  published to Confluence.
 - **Repo Quality** audits a GitHub repository, optionally with a coverage
   report from its CI (LCOV, Cobertura or JaCoCo). The dashboard keeps two
   things apart: what `qa-analyze` **measured** (test files and cases by
@@ -177,6 +183,63 @@ Tests > Cycles runs the library:
 
 Design notes: [data model](docs/architecture.md#test-cycles-and-executions)
 and [ADR 0008](docs/adr/0008-evidence-storage.md) on evidence storage.
+
+### Jira, Confluence and Docs
+
+> Verified against a mock Atlassian server (Rust tests with wiremock, and a
+> mock Jira and Confluence in the end-to-end suite), not a live Atlassian
+> site yet.
+
+- **Connection per workspace**: site URL, account email and an API token.
+  The token is encrypted with AES-256-GCM before it is stored, and the API
+  never returns it: the page shows only its last four characters. Only
+  `https://<site>.atlassian.net` is accepted, so the API cannot be pointed at
+  an internal host. "Test connection" checks the token, and each project
+  picks its Jira project, bug and test issue types, and Confluence space.
+- **Jira bug from a failed execution**: summary, an Atlassian Document
+  Format description with the failed steps, expected and actual results,
+  environment and build, the evidence files as attachments, a link back to
+  the execution in QA Hub, and the issue added to the execution's defects.
+  If the execution already has a Jira defect, the player says so before
+  creating another.
+- **Jira on test cases**: an issue picker that searches by key or text,
+  linked issues with their live status (cached for 60 seconds), and "Push to
+  Jira" that creates an issue from a case with its steps as a table.
+- **Docs**: test plans, strategies, release reports and notes in Markdown,
+  with a side-by-side preview (raw HTML is not rendered) and the same
+  `409 version_conflict` protection as test cases. A document can start from
+  a cycle report or from AI Studio's Documentation tab.
+- **Publish to Confluence** creates or updates a page in the project's space
+  and shows its state: "Published v3 · 2 h ago · Open in Confluence", or
+  "Changed since v3 was published". If someone edited the page in Confluence
+  since the last publish, QA Hub stops with `409 confluence_conflict` and
+  asks before overwriting it.
+- **Roles**: owners and admins manage the connection; leads and testers
+  create bugs and documents; viewers see status only. Jira errors come back
+  as clear codes (`jira_unauthorized`, `jira_forbidden`, `jira_validation`,
+  `jira_rate_limited`, `jira_unreachable`) with a message in the UI.
+
+| | |
+|---|---|
+| ![Integrations page connected to an Atlassian site, with the masked token, per-project Jira and Confluence settings, and GitHub coming soon](docs/screenshots/integrations.png) | ![Docs editor with Markdown and preview side by side, published to Confluence](docs/screenshots/docs-editor.png) |
+
+To connect your own free Atlassian Cloud site:
+
+1. Create a site at https://www.atlassian.com/software/free (Jira and
+   Confluence are both free for up to 10 users) and a Jira project and a
+   Confluence space in it.
+2. Create an API token at
+   https://id.atlassian.com/manage-profile/security/api-tokens.
+3. Set `INTEGRATIONS_ENCRYPTION_KEY` in `.env` to 32 random bytes in base64
+   (`openssl rand -base64 32`) and restart the API. Without it the
+   integration endpoints answer `503 integrations_disabled`.
+4. In QA Hub, open Integrations, enter `https://<site>.atlassian.net`, your
+   Atlassian email and the token, and click Connect, then Test connection.
+5. Configure each project: Jira project, issue types and Confluence space.
+
+Design notes: [integrations](docs/architecture.md#integrations-jira-and-confluence)
+and [ADR 0010](docs/adr/0010-integration-credentials.md) on credential
+encryption and outbound request safety.
 
 ## Architecture
 
@@ -285,8 +348,9 @@ curl --aws-sigv4 "aws:amz:us-east-1:s3" --user qahub:qahub-secret \
   -X PUT http://127.0.0.1:9100/qa-hub-evidence
 ```
 
-Run the end-to-end suite (Playwright starts the API, the web app and the
-agents service in replay mode, or reuses them if they are already running;
+Run the end-to-end suite (Playwright starts the API, the web app, the
+agents service in replay mode and a mock Atlassian server, or reuses them if
+they are already running;
 build `qa-analyze` first with `cargo build -p qa-hub-repo-analyzer`):
 
 ```sh

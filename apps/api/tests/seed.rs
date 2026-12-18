@@ -61,7 +61,20 @@ async fn seeding_twice_creates_everything_once(db: PgPool) {
                 updated: 0,
                 unchanged: 3
             },
+            SectionReport {
+                section: "documents",
+                created: 0,
+                updated: 0,
+                unchanged: 2
+            },
         ]
+    );
+    assert_eq!(first[5].created, 2);
+    assert_eq!(count(&db, "select count(*) from documents").await, 2);
+    // No Atlassian connection: there are no real credentials to seed.
+    assert_eq!(
+        count(&db, "select count(*) from integration_connections").await,
+        0
     );
     assert_eq!(first[4].created, 3);
     assert!(first[3].created >= 30, "{:?}", first[3]);

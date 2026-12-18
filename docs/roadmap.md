@@ -23,6 +23,12 @@ product around it.
   from a requirement, reviewed and saved to the library; test documents);
   Repo Quality (audit with measured facts and AI findings, test plan, test
   cases from the code, score history); replay demo mode.
+- Jira and Confluence (verified against a mock Atlassian server, not a live
+  site yet): encrypted credentials per workspace, per-project settings, Jira
+  bugs from failed executions with evidence, an issue picker and live status
+  on test cases, cases pushed as Jira issues; a Docs module with a Markdown
+  editor, documents from cycle reports and AI Studio, and publishing to
+  Confluence with conflict detection.
 
 ## Next: AI in the product
 
@@ -52,8 +58,7 @@ companies, plus validators for each. Bulk export to CSV and JSON.
 
 ## Then: integrations and docs
 
-- Jira: create issues from failed executions, link test cases to stories,
-  sync status.
-- Confluence: author test strategies and reports in QA Hub, publish and keep
-  pages in sync.
+- Jira: OAuth 2.0 (3LO) as an alternative to API tokens, webhooks instead of
+  polling for status, Xray or Zephyr test issue types.
+- Confluence: pull edits made in Confluence back into QA Hub.
 - GitHub: repository connection for audits, PR comments with test plans.

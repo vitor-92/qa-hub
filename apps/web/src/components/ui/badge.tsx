@@ -4,7 +4,8 @@ import { cn } from "@/lib/cn";
 
 export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger" | "muted";
 
-const tones: Record<BadgeTone, string> = {
+/** Border, background and text classes of each tone, for elements that look like a badge but are links. */
+export const BADGE_TONES: Record<BadgeTone, string> = {
   neutral: "border-line-strong text-fg",
   accent: "border-accent/50 bg-accent-soft text-accent",
   success: "border-success/50 bg-success/10 text-success",
@@ -27,7 +28,7 @@ export function Badge({ tone = "neutral", children, className, title }: BadgePro
       title={title}
       className={cn(
         "inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium",
-        tones[tone],
+        BADGE_TONES[tone],
         className,
       )}
     >

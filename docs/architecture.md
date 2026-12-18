@@ -5,7 +5,7 @@
 | Component | Responsibility | Talks to |
 |---|---|---|
 | `apps/web` (Next.js) | UI, server-side rendering, i18n. Holds no business rules. | API, through a same-origin `/api` rewrite |
-| `apps/api` (Rust) | Identity, sessions, workspaces, RBAC, audit log, the test case library, test cycles, executions, evidence and reports, agent runs, and soon integrations. The only component that writes the database and the evidence store. | Postgres, evidence storage, agents service, Jira/Confluence/GitHub |
+| `apps/api` (Rust) | Identity, sessions, workspaces, RBAC, audit log, the test case library, test cycles, executions, evidence and reports, agent runs, documents, and the Jira and Confluence integrations. The only component that writes the database and the evidence store. | Postgres, evidence storage, agents service, Jira/Confluence/GitHub |
 | `apps/agents` (TypeScript) | Runs AI tasks with a chosen provider; validates input and output. Stateless apart from in-flight runs. | Claude Code, Codex CLI, Ollama |
 | `plugins/qa-hub` | QA skills and subagents shared by every provider and installable in Claude Code. | loaded by the agents service |
 | Postgres | System of record. | |
@@ -407,6 +407,130 @@ sequenceDiagram
   test document's Markdown goes through `react-markdown` with raw HTML
   skipped and its URL filter on (no `javascript:` links); images show their
   alt text instead of loading a remote URL.
+
+## Integrations: Jira and Confluence
+
+A workspace connects one Atlassian Cloud site. The API calls it through
+`crates/atlassian` (Jira REST v3, Confluence v2 and the Markdown-to-ADF and
+Markdown-to-storage converters). The browser never talks to Atlassian.
+
+```mermaid
+flowchart LR
+    Web["apps/web"] -->|/api, session cookie| API["apps/api"]
+    API -->|decrypt token per call| Keyring["Keyring<br/>INTEGRATIONS_ENCRYPTION_KEY"]
+    API -->|Basic e-mail + token, https| Site["your-site.atlassian.net"]
+    API --> PG[(Postgres<br/>ciphertext only)]
+```
+
+### Credentials
+
+See [ADR 0010](adr/0010-integration-credentials.md).
+`integration_connections` holds:
+
+- the site URL, the account e-mail and display name;
+- the API token encrypted with AES-256-GCM, plus its key version;
+- a four-character hint, and the status of the last check.
+
+The associated data binds each ciphertext to its connection and workspace.
+Responses show `•••• 9f3a`, never the token. Without
+`INTEGRATIONS_ENCRYPTION_KEY`, the integration routes answer
+`503 integrations_disabled` and the rest of the app works as before.
+
+Site URLs must be `https://<name>.atlassian.net`, and the check runs on
+connect and again on every use. `INTEGRATIONS_ALLOW_INSECURE_BASE_URL=true`
+lifts the check for the wiremock tests and the end-to-end mock only. It is
+off by default, the API logs a warning at startup when it is on, and the
+Integrations page shows a "test mode" badge.
+
+### Per-project settings
+
+`project_integration_settings` maps a QA Hub project to:
+
+- a Jira project key;
+- a bug issue type and a test case issue type, stored as id and name;
+- a Confluence space (id and key) and an optional parent page.
+
+The Integrations page fills its dropdowns from the site, using `project/search`,
+`createmeta/{key}/issuetypes` without sub-tasks, and `spaces`. A project is
+"ready" for bugs, test cases or docs once the matching settings are present.
+
+### Jira
+
+| Action | Route | Permission |
+|---|---|---|
+| File a bug from an execution | `POST .../projects/{p}/executions/{e}/jira-bug` | `execute_tests` |
+| Link an issue to a case (picker) | `GET .../integrations/jira/search?q=`, `POST .../cases/{c}/jira-links` | `write_tests` |
+| Push a case as an issue | `POST .../cases/{c}/jira-issue` | `write_tests` |
+| Live status of keys | `GET .../integrations/jira/issues?keys=` | `read` |
+
+- **Bugs from executions.**
+  - The description is the execution's bug report as ADF: steps, expected
+    and actual results, test data, environment, and links back to QA Hub.
+    It uses the absolute `PUBLIC_WEB_URL`.
+  - Evidence from that attempt is attached, capped by
+    `JIRA_ATTACHMENT_MAX_BYTES` and 10 files. A web link points back to the
+    execution.
+  - The new key is appended to the execution's defects, and the issue is
+    recorded in `jira_issues_created`. A second bug for the same attempt
+    answers `409 jira_bug_exists` unless the request has `force`.
+  - A failed upload or remote link becomes a warning in the response. The
+    issue already exists, so the call doesn't fail for it.
+- **The picker.**
+  - The search runs `project = "PAY" AND (summary ~ "…" OR key = "…")`.
+    Quotes and backslashes are escaped, and control characters and Lucene
+    operators are turned into spaces, so typed text can't change the
+    query.
+  - Linking checks that the issue exists, then saves a new case version with
+    the link.
+- **Pushing a case** creates an issue of the test type, with the steps as an
+  ADF table and a link back, and links it on the case.
+- **Statuses** are cached in process for 60 seconds per workspace and key,
+  for up to 5,000 entries. "Not found" is cached too. Chips are colored by
+  Jira's status category (to do, in progress, done), and the status name is
+  always written out.
+
+### Docs and Confluence
+
+`documents` holds Markdown with a title, a kind (test plan, test strategy,
+release test report, other), an optional project and a version.
+
+- **Optimistic concurrency.** A save sends the version it started from.
+  A stale save answers `409 version_conflict`, and so does a save racing
+  another one.
+- **Sources.** Documents come from three places:
+  - written in Docs;
+  - created from a cycle report (`from-cycle-report`, the same Markdown as
+    the report's export);
+  - created from Markdown (`from-markdown`), which AI Studio's "Save to Docs"
+    uses, recording the agent run in `source_meta`.
+- **Publishing** (`POST .../documents/{id}/publish`, `write_tests`) converts
+  the Markdown to Confluence storage format and creates a page under the
+  project's space and parent page, or updates the page it created before.
+  - QA Hub keeps the page version it last published. If Confluence's
+    version is newer, someone edited the page there, and the API answers
+    `409 confluence_conflict` instead of overwriting it.
+  - `force: true` overwrites.
+  - A page deleted in Confluence is created again.
+  - A failure is stored as `last_sync_error` and shown in the editor.
+- **The editor's preview** renders with `react-markdown` and `remark-gfm`.
+  Raw HTML is skipped and links open with `noopener`, so a document can't
+  inject markup into the app.
+
+### Errors
+
+Failures from Atlassian keep a stable code and a message without secrets:
+
+| Code | HTTP |
+|---|---|
+| `jira_unauthorized` / `confluence_unauthorized` | 502 |
+| `jira_forbidden` / `confluence_forbidden` | 502 |
+| `jira_not_found` / `confluence_not_found` | 404 |
+| `jira_validation` / `confluence_validation`, with field messages | 422 |
+| `jira_rate_limited` / `confluence_rate_limited` | 429 |
+| `jira_unreachable` / `confluence_unreachable` (timeouts, 5xx, bad JSON) | 502 |
+
+A 401 from Atlassian also marks the connection as failing, so the
+Integrations page shows the problem before the next person runs into it.
 
 ## Local infrastructure notes
 

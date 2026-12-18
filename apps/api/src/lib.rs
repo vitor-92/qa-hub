@@ -9,6 +9,7 @@
 //! - [`db`]: SQL, one module per aggregate
 //! - [`domain`]: pure rules (roles and permissions, slugs, project keys)
 //! - [`storage`]: the evidence blob store (S3, local disk or memory)
+//! - [`integrations`]: Jira and Confluence clients, secret encryption and caches
 //!
 //! [`agents`] talks to the agents service and follows AI runs in the
 //! background. [`seed`] holds the demo data behind `pnpm db:seed`.
@@ -20,6 +21,7 @@ pub mod db;
 pub mod domain;
 pub mod error;
 pub mod http;
+pub mod integrations;
 pub mod seed;
 pub mod state;
 pub mod storage;

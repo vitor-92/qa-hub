@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select project_id, jira_project_key, jira_bug_issue_type_id, jira_bug_issue_type_name,\n               jira_test_issue_type_id, jira_test_issue_type_name, confluence_space_id,\n               confluence_space_key, confluence_parent_page_id,\n               updated_at as \"updated_at?\"\n        from project_integration_settings\n        where workspace_id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "jira_project_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "jira_project_key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "jira_bug_issue_type_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "jira_bug_issue_type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "jira_bug_issue_type_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "jira_bug_issue_type_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "jira_test_issue_type_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "jira_test_issue_type_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "jira_test_issue_type_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "jira_test_issue_type_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "confluence_space_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "confluence_space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "confluence_space_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "confluence_space_key"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "confluence_parent_page_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "confluence_parent_page_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "updated_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project_integration_settings",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "3995f5fca76d5fa51725bbf985444e6e07e2a1d318a076dc39796417ea489602"
+}

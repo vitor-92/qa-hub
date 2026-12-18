@@ -13,15 +13,18 @@ default-run = "qa-hub-api"
 workspace = true
 
 [dependencies]
+aes-gcm = "0.10.3"
 anyhow = "1.0.105"
 async-trait = "0.1.89"
 argon2 = "0.6.0"
 axum = { version = "0.8.9", features = ["macros", "multipart"] }
 axum-extra = { version = "0.12.6", features = ["cookie", "typed-header"] }
+base64 = "0.22.1"
 csv = "1.4.0"
 dotenvy = "0.15.7"
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
 hex = "0.4.3"
+qa-hub-atlassian = { path = "../../crates/atlassian" }
 qa-hub-datagen = { path = "../../crates/datagen", features = ["openapi"] }
 http-body-util = "0.1.5"
 # S3-compatible evidence storage (MinIO, AWS). Only the S3 client: the local
@@ -48,3 +51,4 @@ validator = { version = "0.21.0", features = ["derive"] }
 
 [dev-dependencies]
 tower = { version = "0.5.3", features = ["util"] }
+wiremock = "0.6.5"

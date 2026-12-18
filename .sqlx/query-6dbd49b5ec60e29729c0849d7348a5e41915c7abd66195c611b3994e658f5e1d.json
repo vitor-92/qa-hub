@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        insert into integration_connections (\n            id, workspace_id, kind, base_url, account_email, account_name,\n            secret_ciphertext, key_version, secret_hint, status, last_checked_at, created_by\n        )\n        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'connected', now(), $10)\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "integration_kind",
+            "kind": {
+              "Enum": [
+                "atlassian"
+              ]
+            }
+          }
+        },
+        "Text",
+        "Text",
+        "Text",
+        "Bytea",
+        "Int2",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6dbd49b5ec60e29729c0849d7348a5e41915c7abd66195c611b3994e658f5e1d"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update integration_connections\n        set base_url = $2, account_email = $3, account_name = $4, secret_ciphertext = $5,\n            key_version = $6, secret_hint = $7, status = 'connected', last_checked_at = now(),\n            last_check_error = null, updated_at = now()\n        where id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Bytea",
+        "Int2",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dbf0998d2da0b089c7091e74de34f58027abca8f6e1d87e9c641bccfe606737b"
+}

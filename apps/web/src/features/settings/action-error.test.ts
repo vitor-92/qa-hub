@@ -15,6 +15,10 @@ describe("describeActionError", () => {
     ["folder_not_empty", 409, "folderNotEmpty"],
     ["project_archived", 409, "projectArchived"],
     ["payload_too_large", 413, "fileTooLarge"],
+    ["integrations_disabled", 503, "integrationsDisabled"],
+    ["jira_unauthorized", 502, "atlassianUnauthorized"],
+    ["confluence_unreachable", 502, "atlassianUnreachable"],
+    ["jira_rate_limited", 429, "atlassianRateLimited"],
   ] as const)("has copy for the %s code", (code, status, key) => {
     expect(describeActionError(new ApiError(status, code, "from the API"))).toEqual({ kind: "translated", key });
   });

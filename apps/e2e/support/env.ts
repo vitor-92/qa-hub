@@ -15,6 +15,19 @@ export const AGENTS_URL = process.env.E2E_AGENTS_URL ?? "http://127.0.0.1:4100";
  */
 export const AGENTS_TOKEN = process.env.E2E_AGENTS_TOKEN ?? "e2e-agents-token-not-a-secret";
 
+/**
+ * The mock Atlassian site (`mock-atlassian/server.mts`) the suite connects
+ * workspaces to. No test ever calls a real Atlassian site.
+ */
+export const ATLASSIAN_URL = process.env.E2E_ATLASSIAN_URL ?? "http://127.0.0.1:4150";
+
+/**
+ * The key the API encrypts stored Atlassian tokens with during the suite:
+ * 32 fixed bytes, base64. Test-only, like the mock it protects tokens for.
+ */
+export const INTEGRATIONS_ENCRYPTION_KEY =
+  process.env.E2E_INTEGRATIONS_ENCRYPTION_KEY ?? Buffer.from("e2e-only-key-not-a-secret-012345").toString("base64");
+
 export const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 
 const AUTH_DIR = path.resolve(__dirname, "..", ".auth");

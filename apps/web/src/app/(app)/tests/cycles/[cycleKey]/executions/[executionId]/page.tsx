@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { jiraKeysOf } from "@/features/integrations/jira-status";
 import { WorkspaceUnavailable } from "@/features/settings/workspace-unavailable";
 import { ExecutionPlayer } from "@/features/test-cycles/execution-player";
 import { projectKeyOfCycle } from "@/features/test-cycles/execution-filters";
 import { executionHref } from "@/features/test-cycles/status";
 import { ApiError } from "@/lib/api";
+import { fetchIntegrationsOrNull, fetchIssueStatusesOrEmpty } from "@/lib/api/integrations-server";
 import { fetchExecution } from "@/lib/api/server";
 import { loadActiveProject } from "@/lib/project/server";
 
@@ -47,6 +49,12 @@ export default async function ExecutionPage({ params }: PageProps<"/tests/cycles
 
   const permissions = workspace.detail.permissions;
   const writable = project.archived_at == null;
+  const integrations = await fetchIntegrationsOrNull(workspace.sessionToken, workspaceId);
+  const settings = integrations?.projects.find((candidate) => candidate.project_id === project.id);
+  const connected = Boolean(integrations?.atlassian);
+  const statuses = connected
+    ? await fetchIssueStatusesOrEmpty(workspace.sessionToken, workspaceId, jiraKeysOf(execution.defects))
+    : [];
   return (
     <ExecutionPlayer
       key={execution.id}
@@ -56,6 +64,16 @@ export default async function ExecutionPage({ params }: PageProps<"/tests/cycles
       currentUserId={workspace.me.user.id}
       canExecute={permissions.includes("execute_tests") && writable}
       canManage={permissions.includes("manage_cycles") && writable}
+      jira={
+        integrations
+          ? {
+              connected,
+              bugsReady: connected && Boolean(settings?.jira_bugs_ready),
+              jiraProjectKey: settings?.jira_project_key ?? null,
+              statuses,
+            }
+          : null
+      }
     />
   );
 }

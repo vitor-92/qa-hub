@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { markdownFileName } from "./doc-result";
+import { markdownFileName, runDocumentKind } from "./doc-result";
 import { requirementText } from "./requirement-form";
 
 describe("requirementText", () => {
@@ -17,5 +17,13 @@ describe("markdownFileName", () => {
     expect(markdownFileName("Plano de Testes: Checkout 2.0")).toBe("plano-de-testes-checkout-2-0.md");
     expect(markdownFileName("../../etc/passwd")).toBe("etc-passwd.md");
     expect(markdownFileName("???")).toBe("test-document.md");
+  });
+});
+
+describe("runDocumentKind", () => {
+  it("keeps the kind the run was asked for, and falls back to other", () => {
+    expect(runDocumentKind({ kind: "release_test_report", title: "R" })).toBe("release_test_report");
+    expect(runDocumentKind({ kind: "novel" })).toBe("other");
+    expect(runDocumentKind(null)).toBe("other");
   });
 });

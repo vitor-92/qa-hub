@@ -17,7 +17,13 @@ use uuid::Uuid;
 use super::{TestCycle, TestExecutionSummary, cycle_for, format_date, summaries};
 use crate::{
     auth::CurrentUser,
-    db::{self, reports::DailyResults, test_cycles::CycleFilter, test_executions::ExecutionFilter},
+    db::{
+        self,
+        projects::ProjectRow,
+        reports::DailyResults,
+        test_cycles::{CycleFilter, CycleRow},
+        test_executions::ExecutionFilter,
+    },
     domain::{
         Permission,
         cycle_export::{CycleExport, ExportExecution},
@@ -259,47 +265,7 @@ pub async fn export_cycle_report(
         Permission::Read,
     )
     .await?;
-    let counts = db::test_cycles::counts(&state.db, cycle.id).await?;
-    let rows = db::test_executions::list(&state.db, cycle.id, &ExecutionFilter::default()).await?;
-    let executions = summaries(&state, rows).await?;
-    let by_assignee = db::reports::cycle_by_assignee(&state.db, cycle.id)
-        .await?
-        .into_iter()
-        .map(|(_, name, counts)| (name.unwrap_or_else(|| "Unassigned".into()), counts))
-        .collect();
-    let period = match (cycle.planned_start, cycle.planned_end) {
-        (Some(start), Some(end)) => format!("{} – {}", format_date(start), format_date(end)),
-        (Some(start), None) => format!("from {}", format_date(start)),
-        (None, Some(end)) => format!("until {}", format_date(end)),
-        (None, None) => String::new(),
-    };
-    let export = CycleExport {
-        key: cycle.key.clone(),
-        name: cycle.name.clone(),
-        project: format!("{} ({})", project.name, project.key),
-        status: cycle_status_label(cycle.status).into(),
-        environment: cycle.environment.clone(),
-        build: cycle.build.clone(),
-        period,
-        generated_at: timestamp(OffsetDateTime::now_utc()),
-        counts,
-        by_assignee,
-        executions: executions
-            .into_iter()
-            .map(|e| ExportExecution {
-                case_key: e.case_key,
-                case_title: e.case_title,
-                priority: priority_label(e.case_priority).into(),
-                assignee: e.assignee.map(|a| a.name).unwrap_or_default(),
-                status: e.status,
-                attempts: e.attempts,
-                executed_by: e.executed_by.map(|u| u.name).unwrap_or_default(),
-                executed_at: e.executed_at.map(timestamp).unwrap_or_default(),
-                case_version: e.case_version,
-                defects: e.defects.into_iter().map(|d| d.reference).collect(),
-            })
-            .collect(),
-    };
+    let export = cycle_export(&state, &project, &cycle).await?;
 
     let format = query.format.unwrap_or_default();
     let (body, content_type, extension) = match format {
@@ -697,4 +663,53 @@ pub async fn flaky(
         threshold: config.threshold,
         cases,
     }))
+}
+
+/// The cycle report as the exports render it.
+pub(crate) async fn cycle_export(
+    state: &AppState,
+    project: &ProjectRow,
+    cycle: &CycleRow,
+) -> ApiResult<CycleExport> {
+    let counts = db::test_cycles::counts(&state.db, cycle.id).await?;
+    let rows = db::test_executions::list(&state.db, cycle.id, &ExecutionFilter::default()).await?;
+    let executions = summaries(state, rows).await?;
+    let by_assignee = db::reports::cycle_by_assignee(&state.db, cycle.id)
+        .await?
+        .into_iter()
+        .map(|(_, name, counts)| (name.unwrap_or_else(|| "Unassigned".into()), counts))
+        .collect();
+    let period = match (cycle.planned_start, cycle.planned_end) {
+        (Some(start), Some(end)) => format!("{} – {}", format_date(start), format_date(end)),
+        (Some(start), None) => format!("from {}", format_date(start)),
+        (None, Some(end)) => format!("until {}", format_date(end)),
+        (None, None) => String::new(),
+    };
+    Ok(CycleExport {
+        key: cycle.key.clone(),
+        name: cycle.name.clone(),
+        project: format!("{} ({})", project.name, project.key),
+        status: cycle_status_label(cycle.status).into(),
+        environment: cycle.environment.clone(),
+        build: cycle.build.clone(),
+        period,
+        generated_at: timestamp(OffsetDateTime::now_utc()),
+        counts,
+        by_assignee,
+        executions: executions
+            .into_iter()
+            .map(|e| ExportExecution {
+                case_key: e.case_key,
+                case_title: e.case_title,
+                priority: priority_label(e.case_priority).into(),
+                assignee: e.assignee.map(|a| a.name).unwrap_or_default(),
+                status: e.status,
+                attempts: e.attempts,
+                executed_by: e.executed_by.map(|u| u.name).unwrap_or_default(),
+                executed_at: e.executed_at.map(timestamp).unwrap_or_default(),
+                case_version: e.case_version,
+                defects: e.defects.into_iter().map(|d| d.reference).collect(),
+            })
+            .collect(),
+    })
 }

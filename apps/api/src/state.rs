@@ -11,6 +11,8 @@ pub struct AppState {
     pub config: Arc<Config>,
     /// Where evidence files are kept; see [`crate::storage`].
     pub storage: Arc<dyn Storage>,
+    /// Caches of the Jira and Confluence integrations.
+    pub integrations: Arc<crate::integrations::IntegrationsState>,
     /// The agents service client and the live run hub; see [`crate::agents`].
     pub agents: Agents,
 }
@@ -23,6 +25,7 @@ impl AppState {
             agents: Agents::new(&config.agents),
             config: Arc::new(config),
             storage,
+            integrations: Arc::default(),
         }
     }
 }

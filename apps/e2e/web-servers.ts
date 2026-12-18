@@ -1,6 +1,16 @@
+import path from "node:path";
+
 import type { PlaywrightTestConfig } from "@playwright/test";
 
-import { AGENTS_TOKEN, AGENTS_URL, API_URL, BASE_URL, REPO_ROOT } from "./support/env";
+import {
+  AGENTS_TOKEN,
+  AGENTS_URL,
+  API_URL,
+  ATLASSIAN_URL,
+  BASE_URL,
+  INTEGRATIONS_ENCRYPTION_KEY,
+  REPO_ROOT,
+} from "./support/env";
 
 const CI = Boolean(process.env.CI);
 
@@ -16,15 +26,26 @@ const CI = Boolean(process.env.CI);
  * model, and repository tasks read a bundled fixture instead of cloning, so
  * the suite is free, deterministic and offline. Its static analysis uses the
  * `qa-analyze` binary from `target/` (`cargo build -p qa-hub-repo-analyzer`).
+ *
+ * Jira and Confluence are a mock site (`mock-atlassian/server.mts`). The API
+ * gets a test encryption key and INTEGRATIONS_ALLOW_INSECURE_BASE_URL=true,
+ * the test-only switch that lets it accept the mock's http://127.0.0.1 URL.
  */
 const agentsPort = new URL(AGENTS_URL).port || "4100";
+const atlassianPort = new URL(ATLASSIAN_URL).port || "4150";
 export const webServers: PlaywrightTestConfig["webServer"] = [
   {
     name: "api",
     command: process.env.E2E_API_CMD ?? "cargo run -q -p qa-hub-api",
     cwd: REPO_ROOT,
     url: `${API_URL}/health`,
-    env: { AGENTS_URL, AGENTS_TOKEN },
+    env: {
+      AGENTS_URL,
+      AGENTS_TOKEN,
+      INTEGRATIONS_ENCRYPTION_KEY,
+      INTEGRATIONS_ALLOW_INSECURE_BASE_URL: "true",
+      PUBLIC_WEB_URL: BASE_URL,
+    },
     reuseExistingServer: !CI,
     // A cold `cargo run` compiles the API first.
     timeout: 300_000,
@@ -45,6 +66,17 @@ export const webServers: PlaywrightTestConfig["webServer"] = [
     },
     reuseExistingServer: !CI,
     timeout: 60_000,
+    stdout: "ignore",
+    stderr: "pipe",
+  },
+  {
+    name: "atlassian",
+    command: "node mock-atlassian/server.mts",
+    cwd: path.resolve(__dirname),
+    url: `${ATLASSIAN_URL}/__mock/health`,
+    env: { MOCK_ATLASSIAN_PORT: atlassianPort },
+    reuseExistingServer: !CI,
+    timeout: 30_000,
     stdout: "ignore",
     stderr: "pipe",
   },

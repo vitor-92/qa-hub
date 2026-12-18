@@ -7,6 +7,7 @@
 //! with an `async fn seed(conn, ctx)` and call it from [`run`] after the
 //! sections it depends on.
 
+mod documents;
 pub mod guard;
 mod png;
 mod projects;
@@ -106,6 +107,9 @@ pub async fn run(pool: &PgPool, storage: &dyn Storage) -> Result<Vec<SectionRepo
     test_cycles::seed(&mut tx, &mut ctx, storage)
         .await
         .context("seeding test cycles")?;
+    documents::seed(&mut tx, &mut ctx)
+        .await
+        .context("seeding documents")?;
 
     tx.commit().await?;
     Ok(ctx.report)

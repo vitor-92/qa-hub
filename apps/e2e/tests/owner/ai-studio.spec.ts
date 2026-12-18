@@ -77,10 +77,16 @@ test.describe("AI Studio", () => {
 
     await expect(aiStudioPage.document.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy Markdown" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Publish to Confluence" })).toBeDisabled();
 
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download .md" }).click();
     expect((await download).suggestedFilename()).toMatch(/\.md$/);
+
+    // Saved to Docs, where it can be edited and published to Confluence.
+    await page.getByRole("button", { name: "Save to Docs" }).click();
+    await expect(page).toHaveURL(/\/docs\/[0-9a-f-]{36}$/);
+    await expect(page.getByText("From AI Studio")).toBeVisible();
+    await expect(page.getByText("Release test report", { exact: true }).first()).toBeVisible();
+    await expect(page.getByTestId("document-preview").getByRole("heading", { level: 1 })).toBeVisible();
   });
 });

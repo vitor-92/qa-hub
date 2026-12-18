@@ -16,6 +16,15 @@ async fn main() -> Result<()> {
     let storage = storage::from_config(&config.storage)?;
     tracing::info!(backend = storage.backend(), "evidence storage ready");
 
+    if config.integrations.keyring.is_none() {
+        tracing::info!("integrations disabled: INTEGRATIONS_ENCRYPTION_KEY is not set");
+    }
+    if config.integrations.allow_insecure_base_url {
+        tracing::warn!(
+            "INTEGRATIONS_ALLOW_INSECURE_BASE_URL is on: Atlassian connections may use any http(s) URL. For tests against a mock server only; never enable it in production"
+        );
+    }
+
     let bind_addr = config.bind_addr;
     let state = AppState::new(pool, config, storage);
     if state.agents.client.is_none() {

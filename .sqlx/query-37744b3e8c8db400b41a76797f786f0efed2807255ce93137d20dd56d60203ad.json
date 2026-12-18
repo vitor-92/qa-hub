@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        update documents\n        set confluence_page_id = $2, confluence_space_id = $3,\n            confluence_page_url = coalesce($4, confluence_page_url),\n            published_version = $5, remote_version = $6, published_at = now(),\n            published_by = $7, last_sync_error = null\n        where id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "37744b3e8c8db400b41a76797f786f0efed2807255ce93137d20dd56d60203ad"
+}

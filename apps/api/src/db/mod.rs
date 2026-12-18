@@ -4,7 +4,9 @@
 
 pub mod agent_runs;
 pub mod audit;
+pub mod documents;
 pub mod evidence;
+pub mod integrations;
 pub mod projects;
 pub mod reports;
 pub mod sessions;

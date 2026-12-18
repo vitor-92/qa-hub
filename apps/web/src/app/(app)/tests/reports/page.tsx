@@ -5,6 +5,7 @@ import { ChartColumn } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/ui/empty-state";
+import { CreateFromCycleButton } from "@/features/docs/create-from-cycle-button";
 import { CyclePicker } from "@/features/reports/cycle-picker";
 import { CoverageSection, CycleReportSection, FlakySection, TrendSection } from "@/features/reports/sections";
 import { WorkspaceUnavailable } from "@/features/settings/workspace-unavailable";
@@ -81,6 +82,11 @@ export default async function ReportsPage({ searchParams }: PageProps<"/tests/re
                 markdown: api.exportUrl(cycle.id, "markdown"),
                 html: api.exportUrl(cycle.id, "html"),
               }}
+              actions={
+                workspace.detail.permissions.includes("write_tests") ? (
+                  <CreateFromCycleButton workspaceId={workspaceId} projectId={project.id} cycleId={cycle.id} />
+                ) : null
+              }
             />
           ) : null}
         </div>

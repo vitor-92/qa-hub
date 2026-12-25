@@ -13,13 +13,13 @@ default-run = "qa-hub-api"
 workspace = true
 
 [dependencies]
-aes-gcm = "0.10.3"
+aes-gcm = "0.11.1"
 anyhow = "1.0.105"
 async-trait = "0.1.89"
 argon2 = "0.6.0"
 axum = { version = "0.8.9", features = ["macros", "multipart"] }
 axum-extra = { version = "0.12.6", features = ["cookie", "typed-header"] }
-base64 = "0.22.1"
+base64 = "0.23.1"
 csv = "1.4.0"
 dotenvy = "0.15.7"
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }

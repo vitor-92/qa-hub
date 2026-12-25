@@ -3,7 +3,7 @@
 # Web image. Build from the repository root so the pnpm workspace is visible:
 #   docker build -f apps/web/Dockerfile --build-arg API_URL=http://api:4000 .
 
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     NEXT_TELEMETRY_DISABLED=1
@@ -28,7 +28,7 @@ ARG API_URL=http://api:4000
 ENV API_URL=$API_URL
 RUN pnpm --filter @qa-hub/web build
 
-FROM node:24-alpine AS runner
+FROM node:26-alpine AS runner
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
